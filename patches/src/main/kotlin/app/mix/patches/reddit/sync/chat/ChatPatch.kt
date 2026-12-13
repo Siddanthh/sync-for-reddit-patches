@@ -107,6 +107,7 @@ val chatPatch = patch(
     dependsOn(app.morphe.patches.reddit.customclients.sync.syncforreddit.api.spoofClientPatch, app.mix.patches.reddit.sync.web.webSessionFallbackPatch, app.mix.patches.reddit.sync.extension.syncPreferencesPatch, chatActivityManifestPatch, themePatch, recyclerViewPatch)
 
     execute {
+        app.mix.patches.reddit.sync.shared.captureOkHttpClient("Lapp/mix/extension/syncforreddit/web/InboxRequests;")
         // Messages between people are listed in Chat, under Legacy PMs.
         installOkHttpInterceptor("Lapp/mix/extension/syncforreddit/chat/data/InboxInterceptor;")
         MessagingChipsFingerprint.method.addInstructions(1,

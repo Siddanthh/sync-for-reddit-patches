@@ -468,7 +468,8 @@ public final class ChatStore {
         JSONObject json = new JSONObject().put("id", message.id).put("sender", message.sender)
                 .put("name", message.senderName).putOpt("avatar", message.avatar).put("body", message.body)
                 .put("ts", message.timestamp).put("mine", message.mine).putOpt("reply", message.replyId)
-                .putOpt("html", message.html).put("reactions", new JSONObject(message.reactions))
+                .putOpt("html", message.html).putOpt("richText", message.richText)
+                .put("reactions", new JSONObject(message.reactions))
                 .put("own", new JSONObject(message.myReactions));
         if (message.threadReplies > 0) json.put("thread", message.threadReplies);
         if (message.media != null) json.put("media", new JSONObject().put("url", message.media.url)
@@ -479,10 +480,17 @@ public final class ChatStore {
     private static ChatRepository.Message message(String raw) {
         try {
             JSONObject json = new JSONObject(raw);
+            String html = json.optString("html", null);
+            String richText = json.optString("richText", null);
+            // Older builds saved RTJSON in the HTML field without its format.
+            if (richText == null && html != null && html.trim().startsWith("{")) {
+                richText = html;
+                html = null;
+            }
             ChatRepository.Message message = new ChatRepository.Message(json.getString("id"),
                     json.optString("sender"), json.optString("name"), json.optString("avatar", null),
                     json.optString("body"), json.optLong("ts"), json.optBoolean("mine"),
-                    json.optString("reply", null), json.optString("html", null));
+                    json.optString("reply", null), html, richText);
             JSONObject reactions = json.optJSONObject("reactions");
             if (reactions != null) for (java.util.Iterator<String> it = reactions.keys(); it.hasNext(); ) {
                 String reaction = it.next();

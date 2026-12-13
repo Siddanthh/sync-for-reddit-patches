@@ -69,7 +69,13 @@ internal enum class ExtrasPage(val id: String, val title: String, val summary: S
     }
 }
 
-internal val settingsResourcePatch = patch {
+internal fun settingsXml(file: String) = app.morphe.patcher.patch.resourcePatch {
+    execute {
+        copyResources("reddit/sync/settings", ResourceGroup("xml", file))
+    }
+}
+
+internal val settingsResourcePatch = app.morphe.patcher.patch.resourcePatch {
     execute {
         copyResources(
             "reddit/sync/settings",

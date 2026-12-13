@@ -24,12 +24,14 @@ import android.widget.TextView;
 
 import java.util.Map;
 
+import app.mix.extension.reddit.Diagnostics;
 import app.mix.extension.syncforreddit.chat.data.ChatImages;
 import app.mix.extension.syncforreddit.chat.data.ChatReactions;
 import app.mix.extension.syncforreddit.chat.data.ChatRepository;
 
 /** A full-width transcript row grouped by sender, like Reddit's native conversation. */
 final class ChatBubble {
+    private static final String LOG_TAG = "MixChatFormat";
     private static final int AVATAR_DP = 32;
     private static final int GUTTER_DP = 12;
     private static final int SWIPE_REPLY_DP = 56;
@@ -98,7 +100,9 @@ final class ChatBubble {
 
         int maxWidth = Math.round(context.getResources().getDisplayMetrics().widthPixels * MAX_WIDTH_SHARE);
         boolean sticker = message.media != null && message.media.sticker;
-        LinearLayout bubble = new LinearLayout(context);
+        android.text.Spannable text = messageText(message);
+        boolean divider = message.media == null && text.getSpans(0, text.length(), ChatRichText.Divider.class).length != 0;
+        LinearLayout bubble = divider ? new DividerBubble(context) : new LinearLayout(context);
         bubble.setOrientation(LinearLayout.VERTICAL);
         int inset = Chat.dp(context, message.media != null ? 4 : 10);
         bubble.setPadding(inset, Chat.dp(context, message.media != null ? 4 : 6), inset, Chat.dp(context, 4));
@@ -125,10 +129,6 @@ final class ChatBubble {
         body.setLineSpacing(Chat.dp(context, 2), 1f);
         body.setLinkTextColor(Chat.accent(context));
         body.setMaxWidth(maxWidth);
-        android.text.Spannable text = message.html != null && !message.html.isEmpty()
-                ? new android.text.SpannableString(html(
-                        message.html.replaceFirst("(?is)<mx-reply>.*?</mx-reply>", "")))
-                : new android.text.SpannableString(message.body);
         // A quote often arrives as one span per paragraph. Merged, the gap goes only around the whole block.
         android.text.style.QuoteSpan[] quotes = text.getSpans(0, text.length(), android.text.style.QuoteSpan.class);
         java.util.Arrays.sort(quotes, (a, b) -> Integer.compare(text.getSpanStart(a), text.getSpanStart(b)));
@@ -153,6 +153,7 @@ final class ChatBubble {
         View content = message.media != null ? media(context, message.media) : body;
         if (content == body) bubble.addView(body, wrap());
         else bubble.addView(content);
+        if (divider) ((DividerBubble) bubble).body = body;
 
         TextView time = Chat.line(context, 11, Typeface.NORMAL);
         time.setTextColor(Chat.secondaryText(context));
@@ -510,6 +511,39 @@ final class ChatBubble {
                     return swiping;
             }
         }
+    }
+
+    private static final class DividerBubble extends LinearLayout {
+        TextView body;
+
+        DividerBubble(Context context) { super(context); }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            super.onMeasure(widthSpec, heightSpec);
+            int width = getMeasuredWidth();
+            int innerWidth = width - getPaddingLeft() - getPaddingRight();
+            if (innerWidth <= body.getMeasuredWidth()) return;
+            // Let the text set the bubble's natural width before filling it for the divider.
+            android.view.ViewGroup.LayoutParams params = body.getLayoutParams();
+            params.width = innerWidth;
+            try {
+                super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightSpec);
+            } finally {
+                params.width = LayoutParams.WRAP_CONTENT;
+            }
+        }
+    }
+
+    private static android.text.Spannable messageText(ChatRepository.Message message) {
+        if (message.richText != null) {
+            android.text.Spannable styled = ChatRichText.render(message.richText);
+            if (Diagnostics.tracing()) Diagnostics.trace(LOG_TAG, "reddit-rich-text render=" + (styled == null ? "plain" : "styled"));
+            if (styled != null) return styled;
+        }
+        return message.html != null && !message.html.isEmpty()
+                ? new android.text.SpannableString(html(message.html.replaceFirst("(?is)<mx-reply>.*?</mx-reply>", "")))
+                : new android.text.SpannableString(message.body);
     }
 
     @SuppressWarnings("deprecation")

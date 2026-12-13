@@ -12,8 +12,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
-import app.morphe.util.ResourceGroup
-import app.morphe.util.copyResources
 import app.morphe.patcher.util.registersUsed
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.iface.Method
@@ -35,13 +33,13 @@ val webSessionFallbackPatch = patch(
             "cannot reach, and retries requests Reddit blocks through it.",
     default = false,
 ) {
+    dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_web.xml"))
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)
     dependsOn(app.mix.patches.reddit.sync.shared.apiClientHook)
     dependsOn(webSessionJobPatch, app.mix.patches.reddit.sync.settings.settingsPatch)
 
     execute {
-        copyResources("reddit/sync/settings", ResourceGroup("xml", "morphe_web.xml"))
         app.mix.patches.reddit.sync.settings.ExtrasPage.WEB.register()
         installOkHttpInterceptor(INTERCEPTOR)
 

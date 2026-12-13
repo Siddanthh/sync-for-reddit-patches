@@ -201,6 +201,7 @@ public final class ChatRepository {
         public final boolean mine;
         public final String replyId;
         public final String html;
+        public final String richText;
         public final Map<String, Integer> reactions = new HashMap<>();
         /** The reaction event the user sent for each key, so tapping it again removes it. */
         public final Map<String, String> myReactions = new HashMap<>();
@@ -211,6 +212,11 @@ public final class ChatRepository {
 
         Message(String id, String sender, String senderName, String avatar, String body,
                 long timestamp, boolean mine, String replyId, String html) {
+            this(id, sender, senderName, avatar, body, timestamp, mine, replyId, html, null);
+        }
+
+        Message(String id, String sender, String senderName, String avatar, String body,
+                long timestamp, boolean mine, String replyId, String html, String richText) {
             this.id = id;
             this.sender = sender;
             this.senderName = senderName;
@@ -220,6 +226,7 @@ public final class ChatRepository {
             this.mine = mine;
             this.replyId = replyId;
             this.html = html;
+            this.richText = richText;
         }
 
         /** The user's [body], shown at once while it is sent. */
@@ -234,7 +241,7 @@ public final class ChatRepository {
 
         /** This message as the server stored it, under [eventId]. */
         public Message sent(String eventId) {
-            Message sent = new Message(eventId, sender, senderName, avatar, body, timestamp, mine, replyId, html);
+            Message sent = new Message(eventId, sender, senderName, avatar, body, timestamp, mine, replyId, html, richText);
             sent.media = media;
             return sent;
         }
@@ -533,7 +540,7 @@ public final class ChatRepository {
     public static Message inThread(Message reply, String rootId) {
         if (reply.replyId != null && !reply.replyId.isEmpty()) return reply;
         Message quoted = new Message(reply.id, reply.sender, reply.senderName, reply.avatar, reply.body,
-                reply.timestamp, reply.mine, rootId, reply.html);
+                reply.timestamp, reply.mine, rootId, reply.html, reply.richText);
         quoted.reactions.putAll(reply.reactions);
         quoted.myReactions.putAll(reply.myReactions);
         quoted.media = reply.media;
@@ -643,7 +650,7 @@ public final class ChatRepository {
             HttpUrl target = url("rooms").addPathSegment(roomId).addPathSegment("send")
                     .addPathSegment(MESSAGE_EVENT).addPathSegment(transaction).build();
             JSONObject content = new JSONObject().put("msgtype", "m.text").put("body", text);
-            content.put("format", "org.matrix.custom.html")
+            content.put("format", ChatMarkdown.MATRIX_HTML)
                     .put("formatted_body", ChatMarkdown.html(text));
             if (replyId != null && !replyId.isEmpty()) content.put("m.relates_to",
                     new JSONObject().put("m.in_reply_to", new JSONObject().put("event_id", replyId)));
@@ -2214,7 +2221,7 @@ public final class ChatRepository {
         Message message = new Message(event.optString("event_id", ""), sender, display,
                 avatar, body, event.optLong("origin_server_ts", 0), sender.equals(userId),
                 reply == null ? null : reply.optString("event_id", null),
-                content == null ? null : content.optString("formatted_body", null));
+                ChatMarkdown.incomingHtml(content), ChatMarkdown.incomingRichText(content));
         boolean redacted = unsigned != null && unsigned.has("redacted_because");
         if (!redacted) message.media = media(event, content);
         JSONArray annotations = relations == null ? null : relations.optJSONArray("m.annotation");

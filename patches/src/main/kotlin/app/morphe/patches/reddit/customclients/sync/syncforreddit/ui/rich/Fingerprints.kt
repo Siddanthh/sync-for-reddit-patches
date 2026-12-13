@@ -14,7 +14,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
  * Matched on the file name, which this build keeps, together with the shape of the call.
  */
 internal val parseBodyHtmlFingerprint = Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    strings = listOf("http://www.ccil.org/~cowan/tagsoup/properties/schema"),
     returnType = "V",
     parameters = listOf("Loc/c;", "Lnc/a;", "Ljava/lang/String;"),
     custom = { _, classDef -> classDef.sourceFile == "SyncHtmlParser.java" },

@@ -5,6 +5,8 @@ plugins {
 android {
     namespace = "app.morphe.extension"
     compileSdk = 36
+    // Use the complete Volley API from the compile-only dependency.
+    sourceSets.getByName("main").java.exclude("com/android/volley/**")
 
     defaultConfig {
         minSdk = 23

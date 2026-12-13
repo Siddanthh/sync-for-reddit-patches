@@ -25,8 +25,6 @@ import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resource.resourceId
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.morphe.util.ResourceGroup
-import app.morphe.util.copyResources
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -86,6 +84,7 @@ private const val FEED_SCREEN = "res/xml/morphe_custom_feed.xml"
  * concerns, and with none enabled every hook passes through.
  */
 internal val customFeedsPatch = patch {
+    dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_custom_feed.xml"))
     dependsOn(app.mix.patches.reddit.sync.shared.syntheticPostHook)
     dependsOn(syncPreferencesPatch, settingsPatch, app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.linkRouterPatch)
 
@@ -154,7 +153,6 @@ fun customFeedPatch(
 
 /** Adds Morphe Settings -> Custom feed, and refreshes the feed list when a toggle changes. */
 private fun installFeedSettings() {
-    copyResources("reddit/sync/settings", ResourceGroup("xml", "morphe_custom_feed.xml"))
     app.mix.patches.reddit.sync.settings.ExtrasPage.FEEDS.register()
 
     // Toggling re-runs Sync's own subreddit check, which re-reads the custom feeds list.

@@ -16,8 +16,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
-import app.morphe.util.ResourceGroup
-import app.morphe.util.copyResources
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -33,12 +31,12 @@ val diagnosticsPatch = patch(
     description = "Saves crash reports and reports on request, with optional detailed tracing.",
     default = false,
 ) {
+    dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_diagnostics.xml"))
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)
     dependsOn(settingsPatch, syncPreferencesPatch)
 
     execute {
-        copyResources("reddit/sync/settings", ResourceGroup("xml", "morphe_diagnostics.xml"))
         app.mix.patches.reddit.sync.settings.ExtrasPage.DIAGNOSTICS.register()
 
         mutableClassDefBy("Lcom/android/volley/CacheDispatcher;").methods.single {

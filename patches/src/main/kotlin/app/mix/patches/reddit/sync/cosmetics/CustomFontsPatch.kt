@@ -14,8 +14,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
-import app.morphe.util.ResourceGroup
-import app.morphe.util.copyResources
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -42,6 +40,7 @@ val customFontsPatch = patch(
     description = "Adds fonts picked from files, variable fonts included, to Sync's typeface choices.",
     default = false,
 ) {
+    dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_fonts.xml"))
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)
     dependsOn(settingsPatch, customFontsManifestPatch)
@@ -101,6 +100,5 @@ val customFontsPatch = patch(
 }
 
 private fun addSettings() {
-    copyResources("reddit/sync/settings", ResourceGroup("xml", "morphe_fonts.xml"))
     app.mix.patches.reddit.sync.settings.ExtrasPage.FONTS.register()
 }

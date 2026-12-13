@@ -11,8 +11,6 @@ package app.mix.patches.reddit.sync.restore
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.stringOption
 import app.mix.patches.reddit.sync.shared.configureNumber
-import app.morphe.util.ResourceGroup
-import app.morphe.util.copyResources
 import app.mix.patches.reddit.sync.cosmetics.removalIndicatorPatch
 import app.mix.patches.reddit.sync.settings.define
 import app.mix.patches.reddit.sync.shared.Constants.COMPATIBILITY_SYNC
@@ -52,6 +50,7 @@ val restoreDeletedContentPatch = patch(
     default = true,
     description = "Restores archived posts, comments and media. Supports automatic, manual and combined comment recovery.",
 ) {
+    dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_restore.xml"))
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)
     dependsOn(app.mix.patches.reddit.sync.shared.apiClientHook, app.mix.patches.reddit.sync.shared.imageClientHook)
@@ -83,7 +82,6 @@ val restoreDeletedContentPatch = patch(
             options("unified_comment_modes", "Automatic only", "Manual only", "Automatic with manual fallback")
             options("unified_comment_values", "auto", "manual", "fallback")
         }
-        copyResources("reddit/sync/settings", ResourceGroup("xml", "morphe_restore.xml"))
         app.mix.patches.reddit.sync.settings.ExtrasPage.RESTORE.register()
         installArchiveClients()
         hookLazyFeedRestore()
@@ -101,14 +99,7 @@ private fun installArchiveClients() {
     // Sync's image loader only needs media restored, and stills where its links name videos.
     installOkHttpInterceptor(MEDIA_FALLBACK)
 
-    CreateOkHttpClientFingerprint.method.apply {
-        val store = indexOfFirstInstructionOrThrow {
-            opcode == Opcode.SPUT_OBJECT && getReference<FieldReference>()?.type == "Lokhttp3/OkHttpClient;"
-        }
-        val client = getInstruction<OneRegisterInstruction>(store).registerA
-        addInstructions(store,
-            "invoke-static/range {v$client .. v$client}, $RESTORED_AVATARS->setClient(Lokhttp3/OkHttpClient;)V")
-    }
+    app.mix.patches.reddit.sync.shared.captureOkHttpClient(RESTORED_AVATARS)
 }
 
 

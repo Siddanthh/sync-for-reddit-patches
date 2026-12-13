@@ -14,6 +14,10 @@ import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
@@ -47,4 +51,14 @@ private fun installClientHooks(entry: String, clientMethod: MutableMethod) = cli
         index + 1,
         "invoke-static/range {v$register .. v$register}, $CLIENT_HOOKS->$entry(Lokhttp3/OkHttpClient\$Builder;)V",
     )
+}
+
+/** Captures Sync's client after the builder has applied the app's network settings. */
+internal fun captureOkHttpClient(extensionClass: String) = CreateOkHttpClientFingerprint.method.apply {
+    val store = indexOfFirstInstructionOrThrow {
+        opcode == Opcode.SPUT_OBJECT && getReference<FieldReference>()?.type == "Lokhttp3/OkHttpClient;"
+    }
+    val client = getInstruction<OneRegisterInstruction>(store).registerA
+    addInstructions(store,
+        "invoke-static/range {v$client .. v$client}, $extensionClass->setClient(Lokhttp3/OkHttpClient;)V")
 }
