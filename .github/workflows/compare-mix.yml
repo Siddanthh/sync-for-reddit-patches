@@ -1,0 +1,17 @@
+name: Compare Mix snapshots
+on:
+  push:
+    branches: [review/mix-2.1.0-dev.6]
+permissions: {}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git init --bare mix
+          cd mix
+          git fetch --depth=12 https://gitlab.com/IMXEren/mix-patches.git refs/tags/v2.1.0-dev.6:refs/tags/new refs/tags/v2.1.0-dev.5:refs/tags/old
+          git diff --stat old new
+          git diff old new -- '*.java' '*.kt' | gzip | base64 -w 3000 | sed 's/^/MIXDATA /'
+          git ls-tree -r new | gzip | base64 -w 3000 | sed 's/^/MIXTREE /'
+          git rev-parse new^{commit}
