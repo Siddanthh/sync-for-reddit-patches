@@ -1,0 +1,26 @@
+Method candidate,Source references
+Lcom/laurencedawson/reddit_sync/RedditApplication;->onCreate()V,"ApplicationOnCreateFingerprint LogCrashesPatch | applicationStartsFingerprint PrivateSettingsPatch,RecordProblemPatch,SwipeBackPatch | inline@7 InitHook"
+Lq8/e;->d(Loc/c;Landroid/widget/TextView;Lxa/d;Lxa/d;Z)V,commentScoreFingerprint CommentScoreColorPatch | commentHeaderFingerprint NotesInTheHeaderPatch | commentScoreFingerprint MirroredViewsPatch
+Lq8/e;->g(Loc/c;Landroid/widget/TextView;Lxa/d;IZZZZ)V,postHeaderFingerprint ScoreColorPatch | postHeaderFingerprint NotesInTheHeaderPatch | postHeaderFeedFingerprint MirroredViewsPatch
+Lcom/laurencedawson/reddit_sync/singleton/a;->e(Ljava/lang/String;)Ljava/util/HashMap;,authorizationHeaderFingerprint RedditCredentialsPatch | setAuthorizationHeaderFingerprint FixSLinksPatch
+Lpa/d;->t3(I)V,inline@214 SpoofClientPatch | inline@141 AutoBackupPatch | inline@216 S3BackupPatch | inline@219 SettingsAlertsPatch | inline@395 InlineCommentMediaPatch | inline@402 ReportProblemPatch | inline@177 PinLockPatch | inline@529 InstagramPatch | inline@329 XPatch
+Landroidx/activity/ComponentActivity;->onActivityResult(IILandroid/content/Intent;)V,activityResultFingerprint RedirectsPatch | inline@321 RecordProblemPatch
+Lcom/laurencedawson/reddit_sync/ui/activities/MainActivity;->onCreate(Landroid/os/Bundle;)V,inline@129 AutoBackupPatch | inline@165 PinLockPatch
+Lpa/q;->i4()V,inline@269 CompleteBackupsPatch | inline@61 PrivateSettingsPatch
+Lcom/laurencedawson/reddit_sync/ui/viewholders/comments/CommentHolder;->S(Lxa/d;)V,drawsACommentFingerprint TranslatePatch | commentRowFingerprint MirroredViewsPatch | CommentHolderBindFingerprint RestoreCommentPatch
+Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/bottom/PostMoreBottomSheetFragment;->o2(Landroid/view/View;Landroid/os/Bundle;)V,postMoreSheetOnViewCreatedFingerprint AddArchiveLinksPatch | postMenuBuiltFingerprint ReportProblemPatch | postMenuFingerprint MirroredViewsPatch
+Lcom/laurencedawson/reddit_sync/ui/views/posts/PostsFab;->Q(ILjava/lang/String;)V,inline@51 SubredditBannerPatch | inline@40 ExtraFabActionsPatch
+Lt9/z1;->r0(Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/bottom/material_dialogs/base/AbstractSelectionDialogBottomSheet$h;)V,rowChosenFingerprint ReportProblemPatch | reasonChosenFingerprint ReportReasonsPatch
+Lt9/s;->A4()V,commentMenuBuiltFingerprint ReportProblemPatch | commentMenuFingerprint Fingerprints | CommentMoreMenuFingerprint RestoreCommentPatch
+Lc9/c;->a(Landroid/content/Context;ILorg/json/JSONObject;Ljava/util/ArrayList;IZZLjava/lang/String;)V,buildPostBodyFingerprint TidyInteractivePostsPatch | postParserFingerprint ShowPollsPatch | storePostFingerprint RichContentPatch | PostParserFingerprint RemovalIndicatorPatch
+Lcom/laurencedawson/reddit_sync/sections/posts/toolbar/chip_groups/ProfileChipGroup;->y(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V,"profileChipsDressedFingerprint HiddenPostsPatch,MirroredViewsPatch"
+Lt9/o2;->r0(Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/bottom/material_dialogs/base/AbstractSelectionDialogBottomSheet$h;)V,sortChosenFingerprint HiddenPostsPatch | SortDialogSelectionFingerprint FixOtherDiscussionsPatch
+Ly7/b;->b(Landroid/content/Context;Ljava/lang/String;)Z,"openLinkFingerprint InstagramPatch,MirroredLinksPatch,XPatch"
+Ly7/b;->a(Lxa/d;)Ljava/lang/String;,"postLinkFingerprint InstagramPatch,MirroredLinksPatch"
+Ly7/a;->X(Landroid/content/Context;Ljava/lang/String;)V,openExternallyFingerprint MirroredViewsPatch | OpenExternallyFingerprint CustomFeedPatch
+Lq8/e;->h(Loc/c;Landroid/widget/TextView;Lxa/d;)V,postBadgesFingerprint MirroredViewsPatch | PostMarkersFingerprint CustomFeedPatch
+Lcom/laurencedawson/reddit_sync/ui/fragments/ImageViewerFragment;->X3(Ljava/lang/String;)V,"viewerDispatchFingerprint MirroredVideoPatch,PlayDashVideoPatch"
+Lc8/b;->a(Lorg/json/JSONObject;III)Lwa/a;,"mediaAddressFingerprint MirroredVideoPatch,PlayDashVideoPatch"
+Lcom/laurencedawson/reddit_sync/singleton/a;->g()Ljava/lang/String;,getOriginalUserAgentFingerprint RedirectGfycatPatch | getOriginalUserAgentFingerprint FixRedgifsApiPatch | OriginalUserAgentFingerprint OkHttpFingerprints
+Ly7/b;->c(Landroid/content/Context;[Lr0/d;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZ)Z,linkHelperOpenLinkFingerprint FixSLinksPatch | OpenLinkFingerprint CustomFeedPatch | LinkHandlerOpenLinkFingerprint RedditVideoLinkPatch
+Lt9/o2;->A4()V,"SubredditSortOptionsFingerprint BestPostSortPatch,CustomFeedPatch"

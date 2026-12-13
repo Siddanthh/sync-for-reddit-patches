@@ -1,0 +1,27 @@
+Source,Owner,Method,Descriptor,Shared hook,Source comparison
+AutoBackupPatch.kt,SyncHooks,useAutoBackup,()Z,settingsRowsHook,matched
+ChatPatch.kt,ClientHooks,useInboxInterceptor,()Z,apiClientHook,matched
+CommentActivityPatch.kt,CommentActivityBadges,activityCount,()Ljava/lang/String;,,matched
+CommentActivityPatch.kt,CommentActivityBadges,cacheHours,()Ljava/lang/String;,,matched
+CustomFeedPatch.kt,SyncHooks,useFeeds,()Z,syntheticPostHook,matched
+FixSubredditInfoPatch.kt,ClientHooks,useSubredditInfoInterceptor,()Z,apiClientHook,matched
+FixThreadPathPatch.kt,ClientHooks,useThreadPathInterceptor,()Z,apiClientHook,matched
+InlineCommentMediaPatch.kt,SyncHooks,useInlineMediaRows,()Z,settingsRowsHook,matched
+InstagramPatch.kt,SyncHooks,useInstagramSettings,()Z,settingsRowsHook,matched
+MirroredViewsPatch.kt,SyncHooks,useMirrors,()Z,syntheticPostHook,matched
+PinLockPatch.kt,SyncHooks,useAccountPin,()Z,settingsRowsHook,matched
+ReportProblemPatch.kt,SyncHooks,useProblemSettings,()Z,settingsRowsHook,matched
+RestoreDeletedContentPatch.kt,ArchivePolicy,cacheMinutes,()Ljava/lang/String;,,matched
+RestoreDeletedContentPatch.kt,ArchivePolicy,listingRetries,()Ljava/lang/String;,,matched
+RestoreDeletedContentPatch.kt,ClientHooks,useDeletedContentInterceptor,()Z,apiClientHook,matched
+RestoreDeletedContentPatch.kt,ClientHooks,useMediaFallbackInterceptor,()Z,imageClientHook,matched
+S3BackupPatch.kt,SyncHooks,useS3Backup,()Z,settingsRowsHook,matched
+SettingsAlertsPatch.kt,SyncHooks,useSettingsAlerts,()Z,settingsRowsHook,matched
+ShowPollsPatch.kt,SyncHooks,usePolls,()Z,postBodyHook,matched
+SpoofClientPatch.kt,SyncHooks,useClientRows,()Z,settingsRowsHook,matched
+SubredditHighlightsPatch.kt,ClientHooks,useHighlightsInterceptor,()Z,apiClientHook,matched
+SubredditWeeklyStatsPatch.kt,ClientHooks,useWeeklyStatsInterceptor,()Z,apiClientHook,matched
+TidyInteractivePostsPatch.kt,SyncHooks,useInteractive,()Z,postBodyHook,matched
+WebSessionFallbackPatch.kt,ClientHooks,useWebSessionFallbackInterceptor,()Z,apiClientHook,matched
+WebpagePreviewsPatch.kt,ClientHooks,useWebpagePreviewInterceptor,()Z,imageClientHook,matched
+XPatch.kt,SyncHooks,useXSettings,()Z,settingsRowsHook,matched

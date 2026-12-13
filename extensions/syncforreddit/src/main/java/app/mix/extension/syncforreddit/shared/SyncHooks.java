@@ -1,0 +1,72 @@
+package app.mix.extension.syncforreddit.shared;
+
+import app.mix.extension.syncforreddit.feeds.CustomFeedExtension;
+import app.morphe.extension.syncforreddit.mirrored.MirroredOutwards;
+import app.morphe.extension.syncforreddit.mirrored.MirroredViews;
+import app.morphe.extension.syncforreddit.api.ClientRows;
+import app.morphe.extension.syncforreddit.ui.lock.AccountPin;
+import app.morphe.extension.syncforreddit.settings.AutoBackup;
+import app.morphe.extension.syncforreddit.settings.S3Backup;
+import app.morphe.extension.syncforreddit.settings.SettingsAlerts;
+import app.morphe.extension.syncforreddit.ui.comments.InlineMediaRows;
+import app.morphe.extension.syncforreddit.ui.feedback.ProblemSettings;
+import app.morphe.extension.syncforreddit.http.instagram.InstagramSettings;
+import app.morphe.extension.syncforreddit.http.x.XSettings;
+
+/** Flags are rewritten per APK. No mutable registration state crosses patch runs. */
+public final class SyncHooks {
+    private SyncHooks() {}
+
+    public static boolean useClientRows() { return false; }
+    public static boolean useAccountPin() { return false; }
+    public static boolean useAutoBackup() { return false; }
+    public static boolean useS3Backup() { return false; }
+    public static boolean useSettingsAlerts() { return false; }
+    public static boolean useInlineMediaRows() { return false; }
+    public static boolean useProblemSettings() { return false; }
+    public static boolean useInstagramSettings() { return false; }
+    public static boolean useXSettings() { return false; }
+    public static boolean useMirrors() { return false; }
+    public static boolean useFeeds() { return false; }
+
+    public static boolean useInteractive() { return false; }
+    public static boolean usePolls() { return false; }
+
+    public static String postBody(android.content.ContentValues values, String original) {
+        String html = useInteractive()
+                ? app.morphe.extension.syncforreddit.ui.interactive.InteractivePosts.body(original)
+                : original;
+        return usePolls() ? app.morphe.extension.syncforreddit.ui.polls.Polls.body(values, html) : html;
+    }
+
+    public static void settle(pa.d screen) {
+        if (useClientRows()) ClientRows.settle(screen);
+        if (useAccountPin()) AccountPin.settle(screen);
+        if (useAutoBackup()) AutoBackup.settle(screen);
+        if (useS3Backup()) S3Backup.settle(screen);
+        if (useSettingsAlerts()) SettingsAlerts.settle(screen);
+        if (useInlineMediaRows()) InlineMediaRows.settle(screen);
+        if (useProblemSettings()) ProblemSettings.settle(screen);
+        if (useInstagramSettings()) InstagramSettings.settle(screen);
+        if (useXSettings()) XSettings.settle(screen);
+    }
+
+    public static boolean archived(xa.d post) {
+        return post != null && (useMirrors() ? MirroredViews.archivedBadge(post) : post.d())
+                && (!useFeeds() || !CustomFeedExtension.isSyntheticPost(post));
+    }
+
+    public static boolean locked(xa.d post) {
+        return post != null && (useMirrors() ? MirroredViews.lockedBadge(post) : post.m0())
+                && (!useFeeds() || !CustomFeedExtension.isSyntheticPost(post));
+    }
+
+    public static String external(String url) {
+        if (url == null) return null;
+        if (useFeeds()) {
+            String resolved = CustomFeedExtension.shareUrl(url);
+            if (!url.equals(resolved)) return resolved;
+        }
+        return useMirrors() ? MirroredOutwards.outwardsToTheInstance(url) : url;
+    }
+}

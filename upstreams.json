@@ -1,0 +1,42 @@
+{
+  "AfterSync": {
+    "branch": "main",
+    "reviewed": null,
+    "url": "https://github.com/ram-prices/AfterSync"
+  },
+  "SyncIt": {
+    "branch": "main",
+    "reviewed": null,
+    "url": "https://github.com/OgunHva/SyncIt"
+  },
+  "SyncPatch": {
+    "branch": "main",
+    "reviewed": null,
+    "url": "https://github.com/burakdede0/SyncPatch"
+  },
+  "mix-patches": {
+    "branch": "dev",
+    "reviewed": null,
+    "url": "https://gitlab.com/IMXEren/mix-patches"
+  },
+  "patcheddit": {
+    "branch": "main",
+    "reviewed": null,
+    "url": "https://github.com/wchill/patcheddit"
+  },
+  "revanced-redditsync": {
+    "branch": "main",
+    "reviewed": null,
+    "url": "https://github.com/TheLastWallaby/revanced-redditsync"
+  },
+  "sync-patches": {
+    "branch": "main",
+    "reviewed": null,
+    "url": "https://github.com/sazap10/sync-patches"
+  },
+  "sync-up": {
+    "branch": "dev",
+    "reviewed": null,
+    "url": "https://github.com/RashKash103/sync-up"
+  }
+}

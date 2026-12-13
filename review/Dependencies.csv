@@ -1,0 +1,108 @@
+Patch,Default,Declaration,Factory,Direct dependencies (source),Extension argument,Path
+Add archive links to menus,true,addArchiveLinksPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/archive/AddArchiveLinksPatch.kt
+Add Best post sort,false,bestPostSortPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/sort/BestPostSortPatch.kt
+Add Reddit chat,false,chatPatch,patch,"app.mix.patches.reddit.sync.shared.apiClientHook | app.morphe.patches.reddit.customclients.sync.syncforreddit.api.spoofClientPatch, app.mix.patches.reddit.sync.web.webSessionFallbackPatch, app.mix.patches.reddit.sync.extension.syncPreferencesPatch, chatActivityManifestPatch, themePatch, recyclerViewPatch",,app/mix/patches/reddit/sync/chat/ChatPatch.kt
+Animated profile pictures,false,animatedAvatarsPatch,patch,app.mix.patches.reddit.sync.restore.avatarBindingPatch,,app/mix/patches/reddit/sync/avatars/AnimatedAvatarsPatch.kt
+Back a see-through picture with grey,true,transparentPicturesPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/TransparentPicturesPatch.kt
+Back up every setting,true,completeBackupsPatch,bytecodePatch,backupMapHook,,app/morphe/patches/reddit/customclients/sync/syncforreddit/settings/CompleteBackupsPatch.kt
+Back up settings automatically,true,autoBackupPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, autoBackupSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/settings/AutoBackupPatch.kt
+Back up settings to S3,true,s3BackupPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, privateSettingsPatch, autoBackupPatch, settingsAlertsPatch, s3BackupSettingsPatch, helpPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/settings/S3BackupPatch.kt
+Center media in posts,false,centerPostMediaPatch,bytecodePatch,fixCommentImageSizingPatch,,app/template/patches/redditsync/centerpostmedia/CenterPostMediaPatch.kt
+Choose video quality,false,chooseVideoQualityPatch,patch,"sharedExtensionPatch, viewerControlsResources",,app/mix/patches/reddit/sync/videoquality/ChooseVideoQualityPatch.kt
+Choose what the bottom bar shows,true,bottomNavigationItemsPatch,bytecodePatch,"sharedExtensionPatch, bottomNavigationItemsSettingsPatch, syncUpActionsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/BottomNavigationItemsPatch.kt
+Clone Sync app,false,cloneAppPatch,resourcePatch,cloneProviderAddressesPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/clone/CloneAppPatch.kt
+Color comment scores,false,commentScoreColorPatch,patch,sharedExtensionPatch,,app/syncit/patches/sync/scores/CommentScoreColorPatch.kt
+Color post scores,false,scoreColorPatch,patch,sharedExtensionPatch,,app/syncit/patches/sync/scores/ScoreColorPatch.kt
+Custom fonts,false,customFontsPatch,patch,"settingsPatch, customFontsManifestPatch",,app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt
+Diagnostics,false,diagnosticsPatch,patch,"settingsPatch, syncPreferencesPatch",,app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt
+Disable ads,true,disableAdsPatch,disableAdsPatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ads/DisableAdsPatch.kt
+Disable Sync for Lemmy bottom sheet,true,disableSyncForLemmyBottomSheetPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/annoyances/startup/DisableSyncForLemmyBottomSheetPatch.kt
+Enable Android debugging,false,enableAndroidDebuggingPatch,resourcePatch,,,app/morphe/patches/all/misc/debugging/EnableAndroidDebugging.kt
+Exit on single back press,false,exitOnSingleBackPatch,bytecodePatch,,,app/syncpatches/patches/exit/ExitPatch.kt
+Fix /s/ links,true,fixSLinksPatch,fixSLinksPatch,,linkRouterPatch,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/slink/FixSLinksPatch.kt
+Fix a superscript holding brackets,true,superscriptBracketsPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/SuperscriptBracketsPatch.kt
+Fix blank images in post bodies,false,fixPostBodyImagesPatch,bytecodePatch,,,app/template/patches/redditsync/fixpostbodyimages/FixPostBodyImagesPatch.kt
+Fix comment image margins from missing dimensions,false,fixCommentImageDimensionsPatch,bytecodePatch,,,app/template/patches/redditsync/fixcommentimagedimensions/FixCommentImageDimensionsPatch.kt
+Fix GIF decoding,false,fixGifDecodingPatch,patch,,,app/mix/patches/reddit/sync/gif/FixGifDecodingPatch.kt
+Fix Glide decode fallback,false,fixGlideDecodeFallbackPatch,patch,,,app/mix/patches/reddit/sync/fixes/FixGlideDecodeFallbackPatch.kt
+Fix hardcoded title fonts,false,fixHardcodedTitleFontsPatch,bytecodePatch,app.syncit.patches.sync.extension.sharedExtensionPatch,,app/syncpatches/patches/titlefont/TitleFontPatch.kt
+Fix image link detection,false,imageLinksPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/linkedimages/ImageLinksPatch.kt
+Fix Imgur links,true,fixImgurProxyPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/imgur/FixImgurProxyPatch.kt
+Fix inline comment/post images,false,fixCommentImageSizingPatch,bytecodePatch,,,app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt
+Fix install source lookup,false,fixInstallSourcePatch,patch,,,app/mix/patches/reddit/sync/fixes/FixInstallSourcePatch.kt
+Fix links broken by Reddit's escaping,true,fixEscapedLinksPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/links/FixEscapedLinksPatch.kt
+Fix loading more comments,true,fixMoreCommentsPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/FixMoreCommentsPatch.kt
+Fix OAuth rate-limit date parsing,false,fixRateLimitDatePatch,patch,,,app/mix/patches/reddit/sync/fixes/FixRateLimitDatePatch.kt
+Fix opening albums,true,fixPostLookupPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/FixPostLookupPatch.kt
+Fix Other discussions,true,fixOtherDiscussionsPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/discussions/FixOtherDiscussionsPatch.kt
+Fix post thumbnails,true,fixPostThumbnailsPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/thumbnail/FixPostThumbnailsPatch.kt
+Fix r/random,false,randomSubredditPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/upstream/humzakh/fix/random/RandomSubredditPatch.kt
+Fix Reddit Video Links,false,redditVideoLinkPatch,patch,app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.linkRouterPatch,,app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt
+Fix Redgifs API,true,fixRedgifsApi,fixRedgifsApiPatch,,sharedExtensionPatch,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/redgifs/FixRedgifsApiPatch.kt
+Fix redirected threads,false,fixThreadPathPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook,,app/mix/patches/reddit/sync/api/FixThreadPathPatch.kt
+Fix revealing spoilers,true,revealSpoilersPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/RevealSpoilersPatch.kt
+Fix saved post sort,false,fixSavedPostSortPatch,patch,,,app/mix/patches/reddit/sync/fixes/FixSavedPostSortPatch.kt
+Fix searching for a picture,true,fixImageSearchPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/search/FixImageSearchPatch.kt
+Fix subreddit About and Wiki,false,fixSubredditInfoPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook | webSessionFallbackPatch,,app/mix/patches/reddit/sync/subreddit/FixSubredditInfoPatch.kt
+Fix the video position bar falling behind,true,fixSeekBarStallPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixSeekBarStallPatch.kt
+Fix video downloads,true,fixVideoDownloadsPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixVideoDownloadsPatch.kt
+Fix webpage previews,false,webpagePreviewsPatch,patch,app.mix.patches.reddit.sync.shared.imageClientHook,,app/mix/patches/reddit/sync/webpage/WebpagePreviewsPatch.kt
+Gather this bundle's settings in one place,true,syncUpScreenPatch,bytecodePatch,"sharedExtensionPatch, syncUpSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/settings/SyncUpScreenPatch.kt
+Gestures for the video player,true,videoGesturesPatch,bytecodePatch,"sharedExtensionPatch, videoGestureSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/gestures/VideoGesturesPatch.kt
+Hacker News Feed,false,hackerNewsPatch,customFeedPatch,"customFeedsPatch, customFeedLinksPatch(feedName, hosts) [factory]",,app/mix/patches/reddit/sync/upstream/humzakh/customfeeds/hackernews/HackerNewsPatch.kt
+Hide the card dropdown button,false,hideExpandButtonPatch,patch,sharedExtensionPatch,,app/syncit/patches/sync/layout/HideExpandButtonPatch.kt
+Keep the links in the text of a post,true,keepSelftextLinksPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/KeepSelftextLinksPatch.kt
+Keep transparency in a picture,true,transparentAlphaPatch,bytecodePatch,"sharedExtensionPatch, transparentAlphaSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/lightbox/TransparentAlphaPatch.kt
+Keep your place in a feed,true,keepFeedPositionPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/feed/KeepFeedPositionPatch.kt
+Keyword filter matching,false,keywordFilterMatchingPatch,patch,"syncPreferencesPatch, fragmentActivityPatch",,app/mix/patches/reddit/sync/filters/KeywordFilterMatchingPatch.kt
+Load threads whose text contains a dollar sign,true,quoteReplacementsPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/markdown/QuoteReplacementsPatch.kt
+Lock an account with a PIN,true,pinLockPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, privateSettingsPatch, pinLockSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/lock/PinLockPatch.kt
+Log crashes,false,logCrashesPatch,patch,io.github.sazap10.patches.sync.shared.syncRuntime,,io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt
+Make an address in a post tappable,true,tappableLinksPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/TappableLinksPatch.kt
+Make room for a superscript,true,superscriptRoomPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/SuperscriptRoomPatch.kt
+Modify login WebView,true,modifyLoginWebView,modifyWebViewPatch,,sharedExtensionPatch,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/login/ModifyWebViewPatch.kt
+More actions on the floating button,true,extraFabActionsPatch,bytecodePatch,"sharedExtensionPatch, extraFabActionsSettingsPatch, syncUpActionsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/fab/ExtraFabActionsPatch.kt
+Move the card score to the bottom,false,cardScoreToBottomPatch,patch,sharedExtensionPatch,,app/syncit/patches/sync/layout/CardScoreToBottomPatch.kt
+Name the comment sort a thread is in,true,commentSortLabelsPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/sort/CommentSortLabelsPatch.kt
+Offer reasons when reporting,true,reportReasonsPatch,bytecodePatch,"sharedExtensionPatch, redditCredentialsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/report/ReportReasonsPatch.kt
+Open links from search,true,openLinksFromSearchPatch,bytecodePatch,"sharedExtensionPatch, openLinksFromSearchSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/search/OpenLinksFromSearchPatch.kt
+Open Redgifs links in WebView on failure,true,openRedgifsInWebViewPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/redgifswebview/OpenRedgifsInWebViewPatch.kt
+Play a YouTube video where Sync's player cannot,true,youTubePlayerPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/youtube/YouTubePlayerPatch.kt
+Play Reddit videos that have no HLS playlist,true,playDashVideoPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/PlayDashVideoPatch.kt
+Predictive back gesture,false,predictiveBackExitPatch,bytecodePatch,inline manifest resource patch | app.syncit.patches.sync.extension.sharedExtensionPatch,,app/syncpatches/patches/predictiveback/PredictiveBackPatch.kt
+Read Instagram posts in Sync,true,instagramPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, privateSettingsPatch, interceptHttpRequests, instagramSettingsPatch, instagramChipPatch, mirroredLinksPatch, mirroredVideoPatch, mirroredPicturePatch, mirroredViewsPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/instagram/InstagramPatch.kt
+Read X posts in Sync,true,xPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, privateSettingsPatch, interceptHttpRequests, xSettingsPatch, mirroredLinksPatch, mirroredVideoPatch, mirroredPicturePatch, mirroredViewsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/x/XPatch.kt
+Recover post thumbnails from the archive,true,recoverThumbnailsPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/thumbnail/RecoverThumbnailsPatch.kt
+Redirect Gfycat links to RedGifs,true,redirectGfycatPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/gfycat/RedirectGfycatPatch.kt
+Remove Gestures settings,false,removeSwipeSensSetupPatch,bytecodePatch,hideGesturesSettingsPatch,,app/template/patches/redditsync/removegestures/RemoveSwipeSensSetupPatch.kt
+Remove Privacy section,false,removePrivacySectionPatch,resourcePatch,app.template.patches.redditsync.removetelemetry.removeTelemetryPatch,,app/template/patches/redditsync/removeprivacy/RemovePrivacySectionPatch.kt
+Remove telemetry,false,removeTelemetryPatch,bytecodePatch,disableAnalyticsCollectionPatch,,app/template/patches/redditsync/removetelemetry/RemoveTelemetryPatch.kt
+Repair a gallery Reddit says has failed,true,repairGalleryPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/gallery/RepairGalleryPatch.kt
+Repair relative Markdown links,false,relativeMarkdownLinksPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/links/RelativeMarkdownLinksPatch.kt
+Report a Sync problem,true,reportProblemPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, reportProblemSettingsPatch, syncUpActionsPatch, recordProblemPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/feedback/ReportProblemPatch.kt
+Restore deleted content,true,restoreDeletedContentPatch,patch,"app.mix.patches.reddit.sync.shared.apiClientHook, app.mix.patches.reddit.sync.shared.imageClientHook | app.mix.patches.reddit.sync.upstream.humzakh.fix.ultra.manualCommentHooks | removalIndicatorPatch, undeleteFilter, themePatch, avatarBindingPatch, app.mix.patches.reddit.sync.settings.settingsPatch",,app/mix/patches/reddit/sync/restore/RestoreDeletedContentPatch.kt
+Send a message without a subject,true,sendWithoutSubjectPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/messages/SendWithoutSubjectPatch.kt
+Show a hidden profile from the archive,true,archivedProfilePatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/profile/ArchivedProfilePatch.kt
+Show a subreddit's banner on its feed,true,subredditBannerPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests, subredditBannerSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/banner/SubredditBannerPatch.kt
+Show commenter's top subreddits,false,commentActivityPatch,patch,sharedExtensionPatch,,app/syncit/patches/sync/comments/CommentActivityPatch.kt
+Show media in a comment where it sits,true,inlineCommentMediaPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, inlineCommentMediaSettingsPatch, interceptHttpRequests, fadeDisabledRowsPatch, commentColumnPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/InlineCommentMediaPatch.kt
+Show polls,true,showPollsPatch,bytecodePatch,"postBodyHook, richContent",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/polls/ShowPollsPatch.kt
+Show posts hidden from a profile,true,hiddenPostsPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests, archivedProfilePatch, notesInTheHeaderPatch, hiddenPostsChipPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/profile/HiddenPostsPatch.kt
+Show subreddit highlights,false,subredditHighlightsPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook | subredditPagePatch,,app/mix/patches/reddit/sync/subreddit/SubredditHighlightsPatch.kt
+Show subreddit weekly stats,true,subredditWeeklyStatsPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook | subredditPagePatch,,app/mix/patches/reddit/sync/subreddit/SubredditWeeklyStatsPatch.kt
+Show the feed while a post is swiped away,true,swipeBackPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/swipe/SwipeBackPatch.kt
+Show videos posted in comments,true,playCommentVideoPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/PlayCommentVideoPatch.kt
+Sign in again without a duplicate account,true,replaceAccountPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/accounts/ReplaceAccountPatch.kt
+Skip onboarding,false,skipOnboardingPatch,patch,,,io/github/sazap10/patches/sync/onboarding/SkipOnboardingPatch.kt
+Spoof client,true,spoofClientPatch,spoofClientPatch,"settingsRowsHook | privateSettingsPatch, disablePiracyDetectionPatch, clientSettingsPatch, sharedExtensionPatch, replaceStringPatch (SSL redirect)",,app/morphe/patches/reddit/customclients/sync/syncforreddit/api/SpoofClientPatch.kt
+Stack a link post's picture over its title in columns,true,narrowLinkCardsPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/cards/NarrowLinkCardsPatch.kt
+Stop comments ghosting as a thread folds,true,collapseAnimationPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/CollapseAnimationPatch.kt
+Stop the toolbar menus closing the app,true,toolbarMenuCrashPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/sheet/ToolbarMenuCrashPatch.kt
+Target SDK 36,false,targetSdkPatch,patch,"receiverExportFlagsPatch, bottomSheetEdgeToEdgePatch",,io/github/sazap10/patches/sync/targetsdk/TargetSdkPatch.kt
+Tidy interactive posts,true,tidyInteractivePostsPatch,bytecodePatch,postBodyHook,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/interactive/TidyInteractivePostsPatch.kt
+Translate posts and comments,true,translatePatch,bytecodePatch,"sharedExtensionPatch, privateSettingsPatch, translationSettingsPatch, notesInTheHeaderPatch, fadeDisabledRowsPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/translate/TranslatePatch.kt
+Unblock Imgur,true,redirectsPatch,bytecodePatch,"sharedExtensionPatch, privateSettingsPatch, interceptHttpRequests, redirectsSettingsPatch, fadeDisabledRowsPatch, settingsAlertsPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/redirects/RedirectsPatch.kt
+Unlock Sync Ultra,true,unlockUltraPatch,bytecodePatch,"sharedExtensionPatch, ultraSettingsPatch, websitePreviewsPatch, interceptHttpRequests,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/UnlockUltraPatch.kt
+Upload pictures to Reddit,true,uploadToRedditPatch,bytecodePatch,"sharedExtensionPatch, redditCredentialsPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/upload/UploadToRedditPatch.kt
+Use /user/ endpoint,true,useUserEndpointPatch,bytecodePatch,isolateUserInfoCachePatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/user/UseUserEndpointPatch.kt
+Use Reddit web session,false,webSessionFallbackPatch,patch,"app.mix.patches.reddit.sync.shared.apiClientHook | webSessionJobPatch, app.mix.patches.reddit.sync.settings.settingsPatch",,app/mix/patches/reddit/sync/web/WebSessionFallbackPatch.kt

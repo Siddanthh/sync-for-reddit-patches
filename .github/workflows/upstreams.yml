@@ -1,0 +1,30 @@
+name: Review upstream changes
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: sync-upstream-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: scan
+        run: python3 tools/upstreams.py check
+      - uses: actions/upload-artifact@v4
+        if: always() && (steps.scan.outputs.changed == 'true' || failure())
+        with:
+          name: upstream-review
+          path: upstream-report/
+      - if: steps.scan.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/report_issue.py

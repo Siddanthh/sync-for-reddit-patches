@@ -1,0 +1,113 @@
+# Sync Unified 1.7.0 patch inventory
+
+Source-level defaults. In-app settings and dependency selection can change behavior. Internal patches are excluded.
+
+| Patch | Implementation | Default | Description |
+| --- | --- | --- | --- |
+| Add archive links to menus | Sync Up | true | Adds configurable Wayback Machine and archive.today options to the menus behind a post and behind a link. |
+| Add Best post sort | Mix | false | Adds Best to the default post sort and subreddit sort menus. |
+| Add Reddit chat | Mix | false | Adds Reddit chat to the Inbox. |
+| Animated profile pictures | Mix + Unified | false | Plays animated profile pictures and animated PNGs in the image viewer. |
+| Back a see-through picture with grey | Sync Up | true | Adds a grey background behind dark artwork on transparent images. |
+| Back up every setting | Sync Up | true | Writes every setting into a backup, including the ones left at their default, so restoring it puts back exactly what was backed up. |
+| Back up settings automatically | Sync Up | true | Saves automatic backups to the folder selected in Sync's Backup settings. |
+| Back up settings to S3 | Sync Up | true | Backs up and restores settings using an S3-compatible storage provider. |
+| Center media in posts | AfterSync | false | Centers images, GIFs, and videos embedded in a post's own body horizontally. Media in comments stays left-aligned. |
+| Choose video quality | Mix | false | Replaces the viewer's HD button on Reddit videos with a choice of the video's renditions. |
+| Choose what the bottom bar shows | Sync Up | true | Hides, replaces or adds navigation buttons. |
+| Clone Sync app | Sync Up | false | Changes the app package name so that the app can be installed more than once, with ".morphe" appended to it unless another name is given. |
+| Color comment scores | SyncIt | false | Colors a comment's score number orange when positive and purple when negative. |
+| Color post scores | SyncIt | false | Colors a post's score number orange when positive and purple when negative. |
+| Custom fonts | Mix | false | Adds fonts picked from files, variable fonts included, to Sync's typeface choices. |
+| Diagnostics | Mix | false | Saves crash reports and reports on request, with optional detailed tracing. |
+| Disable ads | Sync Up | true | Removes the ads shown between posts. |
+| Disable Sync for Lemmy bottom sheet | Sync Up | true | Disables the bottom sheet at the startup that asks you to signup to "Sync for Lemmy". |
+| Enable Android debugging | Sync Up | false | Enables Android developer debugging capabilities. Including this patch can slow down the app. |
+| Exit on single back press | SyncPatch | false | Makes the app exit on the first back press. |
+| Fix /s/ links | Sync Up + Unified | true | Opens Reddit's shortened /s/ share links in the app. |
+| Fix a superscript holding brackets | Sync Up | true | Draws a superscript holding brackets, such as a Wikipedia citation marker, as the marker rather than as broken characters. |
+| Fix blank images in post bodies | AfterSync | false | Provides the renderer with the available width for post images. |
+| Fix comment image margins from missing dimensions | AfterSync | false | Recovers missing image dimensions from media metadata. |
+| Fix GIF decoding | Mix | false | Opens GIFs with a stray byte between frames, which the image viewer fails to load. |
+| Fix Glide decode fallback | Mix | false | Lets Glide report a missing decoder and try another image source. |
+| Fix hardcoded title fonts | SyncPatch | false | Makes title rendering honor the selected typeface. |
+| Fix image link detection | Mix | false | Opens WebP images and image links with a query string in the image viewer instead of the browser. |
+| Fix Imgur links | Sync Up | true | Resolves Imgur links in the app instead of through Sync's proxy, which no longer exists. |
+| Fix inline comment/post images | AfterSync | false | Repairs inline image sizing, GIF fallbacks, links and captions. |
+| Fix install source lookup | Mix | false | Avoids the startup and Sync Ultra settings crash on Android 10 and older, where the install-source check needs Android 11. |
+| Fix links broken by Reddit's escaping | Sync Up | true | Opens a link whose address contains an underscore or other punctuation. |
+| Fix loading more comments | Sync Up + Unified | true | Loads sibling threads with bounded concurrency and deduplicates returned comments. |
+| Fix OAuth rate-limit date parsing | Mix | false | Reads Reddit's rate-limit response dates on devices using non-English locales. |
+| Fix opening albums | Sync Up + ReVanced RedditSync | true | Checks the requested post ID and inherits gallery media only from a matching crosspost parent. |
+| Fix Other discussions | Mix | true | Uses Reddit search for Other discussions and applies the selected sort. |
+| Fix post thumbnails | Sync Up | true | Fixes loading post thumbnails by correcting their URLs. |
+| Fix r/random | Mix | false | Restores random subreddit functionality by fetching from an alternative API. |
+| Fix Reddit Video Links | Mix + Unified | false | Fixes reddit video links (reddit.com/link/.../video) so they open in the native video player. |
+| Fix Redgifs API | Sync Up | true | Fixes loading RedGifs media, which RedGifs otherwise refuses. |
+| Fix redirected threads | Mix | false | Opens threads in subreddits whose thread links the API redirects to a subreddit search. |
+| Fix revealing spoilers | Sync Up | true | Opens a spoiler where it sits when it is tapped, which Sync otherwise answers with "Missing post information". |
+| Fix saved post sort | Mix | false | Corrects how Sync reads saved default and per-feed post sorts. |
+| Fix searching for a picture | Sync Up | true | Uses Google Lens for reverse image searches. |
+| Fix subreddit About and Wiki | Mix | false | Fills empty About and Wiki pages from the subreddit's sidebar widgets and wiki pages. |
+| Fix the video position bar falling behind | Sync Up | true | Moves the position bar under a video straight to where the video has reached, instead of animating it there. |
+| Fix video downloads | Sync Up | true | Fixes a bug in Sync's MPD parser resulting in only the audio-track being saved. |
+| Fix webpage previews | Mix | false | Recovers broken webpage preview images from their own Open Graph metadata. |
+| Gather this bundle's settings in one place | Sync Up | true | Groups Sync Up and Sync extras in Settings when available. Existing preference keys stay unchanged. |
+| Gestures for the video player | Sync Up | true | Double tap a video or GIF to play or pause it rather than zoom, drag sideways to seek, and drag up or down after a double tap for volume. |
+| Hacker News Feed | Mix + Unified | false | Integrates Hacker News (news.ycombinator.com) into Reddit Sync as a custom feed. |
+| Hide the card dropdown button | SyncIt | false | Hides the expand button in compact layouts to give post text more room. |
+| Keep the links in the text of a post | Sync Up | true | Keeps the formatting and links in the body shown under a post, which Sync otherwise discards. |
+| Keep transparency in a picture | Sync Up | true | Draws the transparent parts of a picture opened in the viewer as the background behind it rather than as white. |
+| Keep your place in a feed | Sync Up | true | Returns a feed to the post you were on rather than to the top, where posts have been cleared out of the cache while you were reading. |
+| Keyword filter matching | Mix | false | Adds whole-word, regex, case-sensitive and loose matching to keyword filters, with per-filter toggles and bulk editing. |
+| Load threads whose text contains a dollar sign | Sync Up | true | Stops a thread failing to load when the text in it contains a dollar sign. |
+| Lock an account with a PIN | Sync Up | true | Protects individual accounts with a PIN and optionally locks Sync at startup. |
+| Log crashes | sazap10 | false | Writes every crash to a text file in Download/SyncCrashes, so crashes can be reported without adb. |
+| Make an address in a post tappable | Sync Up | true | Draws a bare address in a post's body as a link. |
+| Make room for a superscript | Sync Up | true | Stops a comment written as superscript being drawn with its top cut off by the author's name above it. |
+| Modify login WebView | Sync Up | true | Modify the WebView used for logging into reddit to prevent login issues |
+| More actions on the floating button | Sync Up | true | Puts up to four of Sync's own actions beside the feed's floating button. |
+| Move the card score to the bottom | SyncIt | false | Places points and comment counts below the title and author in compact card layouts. |
+| Name the comment sort a thread is in | Sync Up | true | Shows the active comment sort and labels the suggested sort separately. |
+| Offer reasons when reporting | Sync Up | true | Offers subreddit rules and Reddit's site-wide reasons when reporting posts. |
+| Open links from search | Sync Up | true | Opens Reddit URLs and partial paths pasted into the search panel. |
+| Open Redgifs links in WebView on failure | Mix | true | Falls back to Sync's in-app WebView when native Redgifs playback fails. |
+| Play a YouTube video where Sync's player cannot | Sync Up | true | Opens YouTube videos in a web view if the built-in player fails. |
+| Play Reddit videos that have no HLS playlist | Sync Up | true | Plays a Reddit video from its DASH manifest rather than its HLS playlist. |
+| Predictive back gesture | SyncPatch | false | Enables predictive back gestures. |
+| Read Instagram posts in Sync | Sync Up | true | Opens an Instagram post as a thread, with its caption, its picture, and its comments, read from a Kittygram instance you host yourself. |
+| Read X posts in Sync | Sync Up | true | Displays X posts, media and replies through your own Shitter instance. |
+| Recover post thumbnails from the archive | Sync Up | true | Loads a post's thumbnail from the Wayback Machine when its Reddit preview has been purged. |
+| Redirect Gfycat links to RedGifs | Sync Up | true | Loads Gfycat links from RedGifs, including the autoplaying video Sync asks its own proxy for. |
+| Remove Gestures settings | AfterSync | false | Hides the gesture preferences and removes their initialization code. |
+| Remove Privacy section | AfterSync | false | Hides the Privacy settings section and includes Remove telemetry. |
+| Remove telemetry | AfterSync + sazap10 | false | Sets both Firebase startup flags and disables runtime reporting and registration. |
+| Repair a gallery Reddit says has failed | Sync Up | true | Tries to recover failed gallery images from i.redd.it. |
+| Repair relative Markdown links | Patcheddit | false | Repairs malformed user and subreddit links before Sync parses HTML. |
+| Report a Sync problem | Sync Up + Unified | true | Offers session recording and prepares a GitHub issue with build details. |
+| Restore deleted content | Mix + Unified | true | Restores archived posts, comments and media. Supports automatic, manual and combined comment recovery. |
+| Send a message without a subject | Sync Up | true | Sends a message to a person without asking for a subject, which Reddit never shows: a new message arrives as a Reddit Chat message. |
+| Show a hidden profile from the archive | Sync Up | true | Fills in a profile from Project Arctic Shift when Reddit answers with nothing. |
+| Show a subreddit's banner on its feed | Sync Up | true | Draws the banner a subreddit sets at the top of its posts, rather than only on its About page. |
+| Show commenter's top subreddits | SyncIt | false | Shows 1 to 5 communities based on recent public Arctic Shift activity. Defaults to 3. |
+| Show media in a comment where it sits | Sync Up | true | Draws a link in a comment as the picture or video it points at rather than as a chip naming where it goes. |
+| Show polls | Sync Up | true | Shows poll choices, results and closing time with a link to vote. |
+| Show posts hidden from a profile | Sync Up | true | Adds a chip to a profile that fills in the posts and comments its author has taken off it, from Project Arctic Shift. |
+| Show subreddit highlights | Mix | false | Pins the subreddit's community highlights atop its hot feed, as on the website. |
+| Show subreddit weekly stats | Mix | true | Shows weekly visitors and contributions when available. Otherwise shows members only. Requires Use Reddit web session. |
+| Show the feed while a post is swiped away | Sync Up | true | Draws the screen behind a post as it is dragged aside, which is otherwise left black. |
+| Show videos posted in comments | Sync Up | true | Draws a video posted in a comment in the comment, and plays it when tapped. |
+| Sign in again without a duplicate account | Sync Up | true | Updates an existing account when you sign in again. |
+| Skip onboarding | sazap10 | false | Opens the main feed on first launch instead of Sync's welcome and setup screens. |
+| Spoof client | Sync Up | true | Restores functionality of the app by using custom client ID. |
+| Stack a link post's picture over its title in columns | Sync Up | true | Places the image above the title on link cards in multi-column feeds. |
+| Stop comments ghosting as a thread folds | Sync Up | true | Collapsing or expanding a comment draws the thread twice over for a moment, one copy sliding across the other. |
+| Stop the toolbar menus closing the app | Sync Up | true | Keeps Sync open when the sort or overflow button in the toolbar is tapped, which closes it on some devices. |
+| Target SDK 36 | sazap10 | false | Raises targetSdkVersion to 36. |
+| Tidy interactive posts | Sync Up | true | Replaces unsupported interactive posts with a short explanation and a link. |
+| Translate posts and comments | Sync Up | true | Translates a post or comment where it sits, on this device, through DeepL, or Google Cloud. |
+| Unblock Imgur | Sync Up | true | Loads Imgur media through DuckDuckGo, Rimgo or a custom proxy. |
+| Unlock Sync Ultra | Sync Up | true | Turns on the Sync Ultra features that work on the device alone, and removes the offers to buy it. |
+| Upload pictures to Reddit | Sync Up | true | Uploads a picture to Reddit, which hosts them itself, rather than to Imgur, whether it is being posted or written into a comment. |
+| Use /user/ endpoint | Sync Up + Patcheddit | true | Repairs profile paths and isolates profile objects from the Premium Boolean cache. |
+| Use Reddit web session | Mix | false | Keeps a Reddit website session per account for features the app's API access cannot reach, and retries requests Reddit blocks through it. |

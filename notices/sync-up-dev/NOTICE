@@ -1,0 +1,100 @@
+Sync Up NOTICE
+
+https://github.com/RashKash103/sync-up
+
+=============
+
+Sync Up is a derivative work of Patcheddit (https://github.com/wchill/patcheddit),
+which is itself built on the Morphe project (https://github.com/MorpheApp).
+
+This file contains the Section 7 notices of the GNU General Public License v3 that
+apply to the code in this repository. These notices are inherited from the upstream
+projects whose code Sync Up derives from and are carried forward unchanged, as
+required by GPLv3 Section 7. They do not change the terms of the GPLv3 license.
+For the full license text, see the LICENSE file or:
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Sync Up itself adds no further conditions under Section 7.
+
+
+=============
+Patcheddit notices
+=============
+
+7b. Attribution Requirement
+---------------------------
+
+Any application or derivative work that uses Patcheddit code must include
+an easily accessible, user-facing message with the exact wording:
+
+    This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
+
+The message must be displayed in a manner that is clearly visible to users, such as in
+an "About" section or a toast during app startup. The message should not be hidden or
+obscured in any way.
+
+7c. Project Name Restriction
+----------------------------
+
+The project name "Patcheddit" may not be used for derivative works.
+Derivatives must adopt a completely different identity that is not related
+to or similar to the name "Patcheddit".
+
+
+=============
+Morphe notices
+=============
+
+7b. Attribution Requirement
+---------------------------
+
+Use of the code in this project requires giving attribution to this project as the source.
+Any application or derivative work that uses code from this repository must include an
+easily accessible, user-facing message with the exact wording:
+
+    "This app uses code from Morphe. To learn more, visit http://morphe.software"
+
+The message must be presented in a way that allows the end user to easily visit the URL
+(e.g., clickable link, UI button to open the website, or equivalent).
+
+7c. Project Name Restriction
+----------------------------
+
+This license does *not* permit the usage of the project name "Morphe".
+Derivative works must use their own completely different identity that is not related
+to or similar to the name "Morphe".
+
+References to Morphe are permitted solely for descriptive compatibility purposes
+(e.g., "compatible with Morphe" or "XYZ patches for use with Morphe"), provided that
+such references are accurate, factual and non-misleading, do not suggest authorship by
+the Morphe project, and appear only in a secondary or descriptive context, not as part
+of the product or project name.
+
+
+=============
+Third-party assets
+=============
+
+Two icons drawn into the patched app — the Instagram and X marks shown above a
+mirrored thread — are taken from Tabler Icons (https://tabler.io/icons), which is
+licensed under the MIT License:
+
+    Copyright (c) 2020-2024 Paweł Kuna
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

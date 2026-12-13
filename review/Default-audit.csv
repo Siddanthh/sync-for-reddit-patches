@@ -1,0 +1,47 @@
+Patch,Implementation,Upstream selection,Evidence,Unified 1.1,Unified 1.2,Original source
+Add Best post sort,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/sort/BestPostSortPatch.kt
+Add Reddit chat,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/chat/ChatPatch.kt
+Animated profile pictures,Mix + Unified,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/avatars/AnimatedAvatarsPatch.kt
+Center media in posts,AfterSync,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/centerpostmedia/CenterPostMediaPatch.kt
+Choose video quality,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/videoquality/ChooseVideoQualityPatch.kt
+Clone Sync app,Sync Up,false,Explicit default,false,false,sync-up-dev/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/clone/CloneAppPatch.kt
+Color comment scores,SyncIt,implicit,No default argument,false,false,SyncIt-main/patches/src/main/kotlin/app/syncit/patches/sync/scores/CommentScoreColorPatch.kt
+Color post scores,SyncIt,implicit,No default argument,false,false,SyncIt-main/patches/src/main/kotlin/app/syncit/patches/sync/scores/ScoreColorPatch.kt
+Custom fonts,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt
+Default posts sort: Best,sazap10,true,Explicit default,false,false,sync-patches-main/patches/src/main/kotlin/io/github/sazap10/patches/sync/sort/DefaultPostsSortBestPatch.kt
+Diagnostics,Mix,false,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt
+Enable Android debugging,Sync Up,false,Explicit default,false,false,sync-up-dev/patches/src/main/kotlin/app/morphe/patches/all/misc/debugging/EnableAndroidDebugging.kt
+Exit on single back press,SyncPatch,true,Explicit default,false,false,SyncPatch-main/patches/src/main/kotlin/app/syncpatches/patches/exit/ExitPatch.kt
+Fix blank images in post bodies,AfterSync,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/fixpostbodyimages/FixPostBodyImagesPatch.kt
+Fix comment image margins from missing dimensions,AfterSync,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagedimensions/FixCommentImageDimensionsPatch.kt
+Fix GIF decoding,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/gif/FixGifDecodingPatch.kt
+Fix Glide decode fallback,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixGlideDecodeFallbackPatch.kt
+Fix hardcoded title fonts,SyncPatch,true,Explicit default,false,false,SyncPatch-main/patches/src/main/kotlin/app/syncpatches/patches/titlefont/TitleFontPatch.kt
+Fix image link detection,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/linkedimages/ImageLinksPatch.kt
+Fix inline comment/post images,AfterSync,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt
+Fix install source lookup,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixInstallSourcePatch.kt
+Fix OAuth rate-limit date parsing,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixRateLimitDatePatch.kt
+Fix r/random,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/random/RandomSubredditPatch.kt
+Fix Reddit Video Links,Mix + Unified,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt
+Fix redirected threads,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/api/FixThreadPathPatch.kt
+Fix Restore comment,Mix,implicit,No default argument,false,Merged into Restore deleted content,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/ultra/RestoreCommentPatch.kt
+Fix saved post sort,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixSavedPostSortPatch.kt
+Fix subreddit About and Wiki,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/subreddit/FixSubredditInfoPatch.kt
+Fix webpage previews,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/webpage/WebpagePreviewsPatch.kt
+Hacker News Feed,Mix + Unified,true,customFeedPatch factory. In-app feed toggle defaults off.,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/customfeeds/hackernews/HackerNewsPatch.kt
+Hide online user counter,AfterSync,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/hideonlinecounter/HideOnlineCounterPatch.kt
+Hide the card dropdown button,SyncIt,implicit,No default argument,false,false,SyncIt-main/patches/src/main/kotlin/app/syncit/patches/sync/layout/HideExpandButtonPatch.kt
+Keyword filter matching,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/filters/KeywordFilterMatchingPatch.kt
+Log crashes,sazap10,false,Explicit default,false,false,sync-patches-main/patches/src/main/kotlin/io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt
+Move the card score to the bottom,SyncIt,implicit,No default argument,false,false,SyncIt-main/patches/src/main/kotlin/app/syncit/patches/sync/layout/CardScoreToBottomPatch.kt
+Predictive back gesture,SyncPatch,true,Explicit default,false,false,SyncPatch-main/patches/src/main/kotlin/app/syncpatches/patches/predictiveback/PredictiveBackPatch.kt
+Remove Gestures settings,AfterSync,implicit,No default argument,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/removegestures/RemoveSwipeSensSetupPatch.kt
+Remove Privacy section,AfterSync,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/removeprivacy/RemovePrivacySectionPatch.kt
+Remove telemetry,AfterSync + sazap10,true,Explicit default,false,false,AfterSync-main/patches/src/main/kotlin/app/template/patches/redditsync/removetelemetry/RemoveTelemetryPatch.kt
+Repair relative Markdown links,Patcheddit,true,morpheBytecodePatch factory,false,false,patcheddit-main/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/FixRelativeMarkdownLinksPatch.kt
+Show commenter's top subreddits,SyncIt,implicit,No default argument,false,false,SyncIt-main/patches/src/main/kotlin/app/syncit/patches/sync/comments/CommentActivityPatch.kt
+Show subreddit highlights,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/subreddit/SubredditHighlightsPatch.kt
+Show subreddit weekly stats,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/subreddit/SubredditWeeklyStatsPatch.kt
+Skip onboarding,sazap10,true,Explicit default,false,false,sync-patches-main/patches/src/main/kotlin/io/github/sazap10/patches/sync/onboarding/SkipOnboardingPatch.kt
+Target SDK 36,sazap10,true,Explicit default,false,false,sync-patches-main/patches/src/main/kotlin/io/github/sazap10/patches/sync/targetsdk/TargetSdkPatch.kt
+Use Reddit web session,Mix,true,Explicit default,false,false,mix-patches-dev/patches/src/main/kotlin/app/mix/patches/reddit/sync/web/WebSessionFallbackPatch.kt
