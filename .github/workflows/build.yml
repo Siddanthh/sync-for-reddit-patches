@@ -1,0 +1,51 @@
+name: Build Sync Unified
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Build Android patch bundle
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash ./gradlew :patches:buildAndroid --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sync-unified-${{ github.run_number }}
+          path: patches/build/libs/*.mpp
+          if-no-files-found: error
+          retention-days: 90
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sync-unified-${{ github.run_number }}
+          path: bundle
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" bundle/*.mpp --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
