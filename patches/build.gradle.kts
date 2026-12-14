@@ -3,11 +3,11 @@ group = "local.syncunified"
 patches {
     about {
         name = "Sync Unified"
-        description = "Independent combined patches for Sync for Reddit. Source URL identifies the upstream base."
-        source = "https://github.com/RashKash103/sync-up"
+        description = "Independent combined patches for Sync for Reddit."
+        source = "https://github.com/Siddanthh/sync-for-reddit-patches"
         author = "Community derivative (see NOTICE)"
-        contact = "https://github.com/RashKash103/sync-up/issues"
-        website = "https://github.com/RashKash103/sync-up"
+        contact = "https://github.com/Siddanthh/sync-for-reddit-patches/issues"
+        website = "https://github.com/Siddanthh/sync-for-reddit-patches"
         license = "GPLv3, with additional conditions under Section 7 inherited from Patcheddit and Morphe: " +
                 "attribution and project name restrictions. See the LICENSE and NOTICE files."
     }

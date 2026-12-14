@@ -112,6 +112,29 @@ public final class HiddenPosts {
 
     private HiddenPosts() {}
 
+    // Keep a strong reference because SharedPreferences holds listeners weakly.
+    private static final java.util.concurrent.atomic.AtomicLong generation =
+            new java.util.concurrent.atomic.AtomicLong();
+    private static final android.content.SharedPreferences.OnSharedPreferenceChangeListener listener =
+            (prefs, key) -> {
+                if (key == null || "username".equals(key)) generation.incrementAndGet();
+            };
+    private static boolean watching;
+
+    public static synchronized String accountScope() {
+        if (!watching) {
+            app.mix.extension.syncforreddit.settings.SyncPreferences.global()
+                    .registerOnSharedPreferenceChangeListener(listener);
+            watching = true;
+        }
+        String name = app.mix.extension.syncforreddit.CurrentAccount.name();
+        return generation.get() + ":" + (name == null ? "" : name.toLowerCase(Locale.ROOT)) + "/";
+    }
+
+    public static boolean manualOnly() {
+        return false;
+    }
+
     /** Overridden by the patch, as the interceptor's own flag is. */
     public static boolean isPatchIncluded() {
         return false;
@@ -291,7 +314,10 @@ public final class HiddenPosts {
                 return;
             }
 
-            chip.setOnClickListener(tapped -> ask(tapped, author));
+            String owner = accountScope();
+            chip.setOnClickListener(tapped -> {
+                if (owner.equals(accountScope())) ask(tapped, author);
+            });
             say(chip, author, sort);
         } catch (Throwable ex) {
             Logger.printInfo(() -> "hidden: could not offer the chip: " + ex);
@@ -327,7 +353,7 @@ public final class HiddenPosts {
             // Rather than quietly dropping what the archive gave, the chip goes back to
             // offering and the reason is said once. Reddit's own Top and Hot are perfectly
             // good listings, so the sort itself is left alone.
-            if (asked.contains(normalise(author)) && !isNewest(sort) && told.add(author)) {
+            if (asked.contains(normalise(author)) && !isNewest(sort) && told.add(normalise(author))) {
                 Utils.runOnMainThread(() -> gb.p.d(ONLY_NEW));
             }
         } catch (Throwable ex) {
@@ -494,6 +520,6 @@ public final class HiddenPosts {
             return null;
         }
         String named = author.trim().toLowerCase(Locale.ROOT);
-        return named.isEmpty() ? null : named;
+        return named.isEmpty() ? null : accountScope() + named;
     }
 }

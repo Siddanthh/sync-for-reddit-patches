@@ -1,4 +1,4 @@
-# Sync Unified 1.7.0
+# Sync Unified 1.7.1
 
 Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 107 catalog entries. This is a source inventory, not a measured count from a build. No final build or APK test was performed. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
@@ -9,6 +9,14 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.7.1
+
+- Mix 2.1.0-dev.6 adds rich-text chat rendering and direct inbox requests with account checks.
+- Sync Up 1.18.2-dev.1 identifies the poll parser by its TagSoup schema string.
+- Adaptations from RedditSync 0.7.10 and 0.7.11 isolate archive selections and page cursors, protect inline media callbacks, resolve rendered Reddit links and disable measurement before Firebase starts when telemetry removal is selected.
+- Select **Manual archive history** in **Show posts hidden from a profile** to require a tap on **Show hidden posts** before profile archive requests. The option defaults to off and only affects profile listings.
+- All 107 patch defaults are unchanged. The existing profile cache key, toolbar protections, recovery modes, sort handling and Gfycat redirect are retained. No on-device verification has been performed.
 
 ## Version 1.7.0
 

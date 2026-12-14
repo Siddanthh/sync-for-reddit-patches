@@ -2,6 +2,8 @@ package app.template.patches.redditsync.removetelemetry
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.Fingerprint
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.template.patches.redditsync.removetelemetry.fingerprints.crashlyticsGateFingerprint
 import app.template.patches.redditsync.removetelemetry.fingerprints.deviceRegistrationFingerprint
 
@@ -36,11 +38,18 @@ val removeTelemetryPatch = bytecodePatch(
     default = false,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
-    dependsOn(disableAnalyticsCollectionPatch)
+    dependsOn(disableAnalyticsCollectionPatch, sharedExtensionPatch)
 
     compatibleWith(app.morphe.patches.reddit.customclients.sync.SyncForRedditFreeCompatible)
 
     execute {
+        // The provider is already attached on entry, before FirebaseApp initialization.
+        Fingerprint(
+            definingClass = "Lcom/google/firebase/provider/FirebaseInitProvider;",
+            name = "onCreate", returnType = "Z", parameters = emptyList(),
+        ).method.addInstructions(0, """
+            invoke-static/range {p0 .. p0}, Lapp/morphe/extension/syncforreddit/AnalyticsCompat;->disable(Landroid/content/ContentProvider;)V
+        """.trimIndent())
         crashlyticsGateFingerprint.method.addInstructions(
             0,
             """

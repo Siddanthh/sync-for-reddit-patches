@@ -2,6 +2,7 @@ package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.profile
 
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.SELECTION_OPTION_CLASS
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -141,6 +142,11 @@ val hiddenPostsPatch = bytecodePatch(
 
     compatibleWith(*SyncForRedditCompatible)
 
+    val manualOnly = booleanOption(
+        "manual-profile-history", false, null, "Manual archive history",
+        "Only contact Arctic Shift for profile history after tapping Show hidden posts.",
+    )
+
     execute {
         requireExtensionMethods(
             "$EXTENSION_CLASS_DESCRIPTOR->$WIRE_METHOD",
@@ -148,6 +154,12 @@ val hiddenPostsPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->$REFUSE_METHOD",
         )
 
+        if (manualOnly.value == true) {
+            Fingerprint(
+                definingClass = EXTENSION_CLASS_DESCRIPTOR,
+                name = "manualOnly",
+            ).method.returnEarly(true)
+        }
         Fingerprint(
             definingClass = EXTENSION_CLASS_DESCRIPTOR,
             name = "isPatchIncluded",

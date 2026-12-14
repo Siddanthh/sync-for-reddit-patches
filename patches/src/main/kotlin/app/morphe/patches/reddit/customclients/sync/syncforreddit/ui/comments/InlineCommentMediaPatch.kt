@@ -1,6 +1,8 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.comments
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -130,6 +132,46 @@ val inlineCommentMediaPatch = bytecodePatch(
     compatibleWith(*SyncForRedditCompatible)
 
     execute {
+        // Adapted from RedditSync 0.7.11. Leave unfamiliar span layouts untouched.
+        val span = mutableClassDefBy(PICTURE_SPAN)
+        val drawable = "Landroid/graphics/drawable/Drawable;"
+        val helper = "Lapp/morphe/extension/syncforreddit/InlineMediaFallback;"
+        val failed = span.methods.singleOrNull {
+            it.name == "f" && it.parameterTypes == listOf(drawable) && it.returnType == "V"
+        }
+        val ready = span.methods.singleOrNull {
+            it.name == "n" && it.parameterTypes == listOf(drawable, "Lv3/d;") && it.returnType == "V"
+        }
+        if (failed != null && ready != null && span.sourceFile == "EmoteImageSpan.java" &&
+            span.fields.map { it.name + ":" + it.type }.containsAll(
+                listOf("c:Ljava/lang/ref/WeakReference;", "s:I", "t:I")) &&
+            listOf("o($drawable)V", "l()V", "d()V").all { signature ->
+                failed.instructions.any { it.getReference<MethodReference>()?.toString() == "$PICTURE_SPAN->$signature" }
+            }) {
+            ready.addInstructionsWithLabels(0, """
+                iget-object t0, p0, $PICTURE_SPAN->c:Ljava/lang/ref/WeakReference;
+                invoke-static {p0, t0}, $helper->current(Ljava/lang/Object;Ljava/lang/ref/WeakReference;)Z
+                move-result t0
+                if-nez t0, :current
+                return-void
+            """.trimIndent(), ExternalLabel("current", ready.getInstruction(0)))
+            failed.addInstructionsWithLabels(0, """
+                iget-object t0, p0, $PICTURE_SPAN->c:Ljava/lang/ref/WeakReference;
+                invoke-static {p0, t0}, $helper->current(Ljava/lang/Object;Ljava/lang/ref/WeakReference;)Z
+                move-result t1
+                if-eqz t1, :stale
+                iget t1, p0, $PICTURE_SPAN->s:I
+                iget t2, p0, $PICTURE_SPAN->t:I
+                invoke-static {p0, t0, t1, t2}, $helper->failed(Ljava/lang/Object;Ljava/lang/ref/WeakReference;II)$drawable
+                move-result-object t0
+                if-eqz t0, :original
+                invoke-virtual {p0, t0}, $PICTURE_SPAN->o($drawable)V
+                invoke-direct {p0}, $PICTURE_SPAN->l()V
+                :stale
+                return-void
+            """.trimIndent(), ExternalLabel("original", failed.getInstruction(0)))
+        }
+
         Fingerprint(
             definingClass = EXTENSION_CLASS_DESCRIPTOR,
             name = "isPatchIncluded",

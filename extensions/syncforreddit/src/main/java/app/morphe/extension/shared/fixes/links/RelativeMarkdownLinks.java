@@ -43,7 +43,9 @@ public final class RelativeMarkdownLinks {
     private RelativeMarkdownLinks() {}
 
     public static String repairHtml(String html) {
-        if (html == null || html.length() > 1024 * 1024 || !html.contains("](")) return html;
+        if (html == null || html.length() > 1024 * 1024) return html;
+        html = resolveRedditAnchors(html);
+        if (!html.contains("](")) return html;
         Matcher tokens = TOKENS.matcher(html);
         TagState state = new TagState();
         StringBuilder result = null;
@@ -73,6 +75,51 @@ public final class RelativeMarkdownLinks {
             }
         }
         return result == null ? html : result.append(html, copied, html.length()).toString();
+    }
+
+    // Resolve rendered Reddit links without rewriting protocol-relative URLs or other attributes.
+    private static final Pattern ANCHOR_ATTR = Pattern.compile(
+            "\\s+([^\\s=/>]+)(?:\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'>]+)))?");
+    private static final Pattern REDDIT_PATH = Pattern.compile(
+            "^/(?:r|u|user|comments|gallery|message|subreddits)/[^/].*", Pattern.CASE_INSENSITIVE);
+
+    private static String resolveRedditAnchors(String html) {
+        if (html.indexOf('/') < 0) return html;
+        Matcher tags = TAGS.matcher(html);
+        TagState state = new TagState();
+        StringBuilder out = null;
+        int from = 0;
+        while (tags.find()) {
+            String tag = tags.group();
+            Matcher name = TAG_NAME.matcher(tag);
+            if (!state.protectedText() && name.find() && name.group(1).isEmpty()
+                    && name.group(2).equalsIgnoreCase("a")) {
+                Matcher attr = ANCHOR_ATTR.matcher(tag);
+                int offset = -1;
+                while (attr.find()) {
+                    if (!"href".equalsIgnoreCase(attr.group(1))) continue;
+                    if (offset >= 0) { offset = -1; break; }
+                    int group = attr.group(2) != null ? 2 : attr.group(3) != null ? 3 : 4;
+                    String target = attr.group(group);
+                    if (target == null || !REDDIT_PATH.matcher(target).matches()) break;
+                    try {
+                        URI uri = new URI(target);
+                        String path = uri.getPath();
+                        if (path == null || path.contains("\\") || path.contains("//")
+                                || path.contains("/../") || path.endsWith("/..")
+                                || path.contains("/./") || path.endsWith("/.")) break;
+                        offset = tags.start() + attr.start(group);
+                    } catch (URISyntaxException ignored) { break; }
+                }
+                if (offset >= 0) {
+                    if (out == null) out = new StringBuilder(html.length());
+                    out.append(html, from, offset).append("https://www.reddit.com");
+                    from = offset;
+                }
+            }
+            state.accept(tag);
+        }
+        return out == null ? html : out.append(html, from, html.length()).toString();
     }
 
     private static boolean escaped(String text, int start) {

@@ -77,7 +77,14 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             return chain.proceed(request);
         }
 
+        if (HiddenPosts.manualOnly() && (!HiddenPosts.askedAbout(tab.author) || !tab.current())) {
+            return chain.proceed(request);
+        }
         Response response = chain.proceed(request);
+        if (!tab.current()) {
+            response.close();
+            throw new IOException("Profile account changed");
+        }
 
         // A profile can be hidden in more than one way and Reddit does not answer them alike:
         // one comes back as a listing with nothing in it, another is refused outright. Both mean
@@ -103,15 +110,16 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
                 return merged(response, request, contentType, original, tab);
             }
 
-            long before = startOf(request.url().queryParameter("after"));
+            long before = startOf(tab, request.url().queryParameter("after"));
             JSONArray archived = fetch(tab, before);
+            if (!tab.current()) return rebuilt(response, request, contentType, original);
             if (archived.length() == 0) {
                 Logger.printDebug(() -> "The archive has no more " + tab.kind + " by " + tab.author);
                 // Nothing to put in its place, so a refusal is left as one rather than being
                 // dressed up as an empty profile.
                 return refused
                         ? rebuilt(response, request, contentType, original)
-                        : rebuilt(response, request, contentType, listing(archived, false));
+                        : rebuilt(response, request, contentType, listing(tab, archived, false));
             }
 
             Logger.printInfo(() -> "Serving " + archived.length() + " archived " + tab.kind
@@ -127,7 +135,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             // A short page is the end of what the archive holds, so say so rather than offering
             // a cursor that would come back empty.
             return served(response, request, contentType,
-                    listing(archived, archived.length() >= PAGE));
+                    listing(tab, archived, archived.length() >= PAGE));
         } catch (JSONException ex) {
             Logger.printInfo(() -> "Could not read the archived profile of " + tab.author, ex);
             return rebuilt(response, request, contentType, original);
@@ -208,6 +216,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             boolean lastPage = data.isNull("after");
 
             JSONArray archived = fetch(tab, firstPage ? 0 : newest);
+            if (!tab.current()) return rebuilt(response, request, contentType, original);
 
             JSONArray put = new JSONArray();
             for (int each = 0; each < archived.length(); each++) {
@@ -241,16 +250,16 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
 
             Logger.printInfo(() -> "hidden: put back " + put.length() + " of " + tab.author
                     + "'s that the profile was not listing");
-            return rebuilt(response, request, contentType, listing.toString());
+            return rebuilt(response, request, contentType, tab.current() ? listing.toString() : original);
         } catch (JSONException ex) {
             Logger.printInfo(() -> "hidden: could not read the profile of " + tab.author, ex);
-            HiddenPosts.couldNotReach(tab.author);
+            if (tab.current()) HiddenPosts.couldNotReach(tab.author);
         } catch (IOException ex) {
             // The archive being unreachable leaves the profile exactly as Reddit gave it, and
             // the chip has to stop saying otherwise — a 422 under load is ordinary here.
             Logger.printInfo(() -> "hidden: could not reach the archive for " + tab.author
                     + ": " + ex);
-            HiddenPosts.couldNotReach(tab.author);
+            if (tab.current()) HiddenPosts.couldNotReach(tab.author);
         }
         return rebuilt(response, request, contentType, original);
     }
@@ -361,13 +370,13 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
     /**
      * @return The moment the entry a cursor names was written, or zero to start from the newest.
      */
-    private static long startOf(@Nullable String after) throws IOException {
+    private static long startOf(Tab tab, @Nullable String after) throws IOException {
         if (after == null || after.isEmpty()) {
             return 0;
         }
 
         synchronized (cursors) {
-            Long held = cursors.get(after);
+            Long held = cursors.get(tab.prefix + after);
             if (held != null) {
                 return held;
             }
@@ -443,7 +452,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
      * Wraps what the archive holds in the shape Reddit would have sent. Each entry already
      * carries its full name, which is where its kind comes from and what a cursor is made of.
      */
-    private static String listing(JSONArray archived, boolean more) throws JSONException {
+    private static String listing(Tab tab, JSONArray archived, boolean more) throws JSONException {
         JSONArray children = new JSONArray();
         for (int i = 0; i < archived.length(); i++) {
             JSONObject entry = archived.optJSONObject(i);
@@ -465,7 +474,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             cursor = last.optString("name", "");
             if (!cursor.isEmpty()) {
                 synchronized (cursors) {
-                    cursors.put(cursor, last.optLong("created_utc", 0));
+                    cursors.put(tab.prefix + cursor, last.optLong("created_utc", 0));
                 }
             }
         }
@@ -528,7 +537,13 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
         final String author;
         final String kind;
 
+        final String scope = HiddenPosts.accountScope();
+        final String prefix;
+
+        boolean current() { return scope.equals(HiddenPosts.accountScope()); }
+
         Tab(String author, String kind) {
+            prefix = scope + author.toLowerCase(Locale.ROOT) + "/" + kind + "/";
             this.author = author;
             this.kind = kind;
         }
@@ -536,7 +551,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
 
     @Nullable
     private static Tab tabOf(HttpUrl url) {
-        if (!url.host().endsWith("reddit.com")) {
+        if (!url.host().equals("reddit.com") && !url.host().endsWith(".reddit.com")) {
             return null;
         }
 
