@@ -44,6 +44,12 @@ private const val IMAGE_VIEW = "Landroid/widget/ImageView;"
 
 private const val MEDIA_FALLBACK = "Lapp/mix/extension/syncforreddit/restore/MediaFallbackInterceptor;"
 
+// Initialize this shared dependency before any patch references it.
+internal val avatarBindingPatch = patch {
+    dependsOn(app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch)
+    execute { hookRestoredAvatars() }
+}
+
 @Suppress("unused")
 val restoreDeletedContentPatch = patch(
     name = "Restore deleted content",
@@ -349,11 +355,6 @@ private fun hookLazyFeedAnchor(lazy: String) {
         const-wide/16 v0, -0x1
         return-wide v0
     """.trimIndent(), AccessFlags.PRIVATE.value or AccessFlags.STATIC.value)
-}
-
-internal val avatarBindingPatch = patch {
-    dependsOn(app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch)
-    execute { hookRestoredAvatars() }
 }
 
 private fun hookRestoredAvatars() {

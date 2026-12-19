@@ -1,4 +1,4 @@
-# Sync Unified 1.8.0
+# Sync Unified 1.8.1
 
 Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
@@ -9,6 +9,10 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.8.1
+
+Fixed bundle loading when Restore deleted content referenced the shared avatar-binding patch before it was initialized. All 131 patch selections and defaults are unchanged.
 
 ## Version 1.8.0
 

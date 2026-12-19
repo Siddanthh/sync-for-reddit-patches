@@ -1,4 +1,4 @@
-# Sync Unified 1.8.0 patch inventory
+# Sync Unified 1.8.1 patch inventory
 
 Source-level defaults. In-app settings and dependency selection can change behavior. Internal patches are excluded.
 
