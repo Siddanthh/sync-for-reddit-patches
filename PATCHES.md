@@ -1,4 +1,4 @@
-# Sync Unified 1.7.2 patch inventory
+# Sync Unified 1.8.0 patch inventory
 
 Source-level defaults. In-app settings and dependency selection can change behavior. Internal patches are excluded.
 
@@ -112,3 +112,26 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Upload pictures to Reddit | Sync Up | true | Uploads a picture to Reddit, which hosts them itself, rather than to Imgur, whether it is being posted or written into a comment. |
 | Use /user/ endpoint | Sync Up + Patcheddit | true | Repairs profile paths and isolates profile objects from the Premium Boolean cache. |
 | Use Reddit web session | Mix | false | Keeps a Reddit website session per account for features the app's API access cannot reach, and retries requests Reddit blocks through it. |
+| Show crossposted galleries | Sync Up | true | Draws a crosspost of a gallery with its pictures, as the original is drawn, rather than as a link with none. |
+| Continue on another device | Sync Up | false | On Android 17 and later, offers the post, subreddit, or picture open in Sync to the reader's other devices with Handoff, opening it there in Sync, or in a browser where Sync is not installed. |
+| Glass look | Sync Up | false | Adds a setting under Settings > General that redraws Sync in glass: posts, comments, and settings as panes over a soft wash of the theme's color, glass buttons and chips, dark glass controls in the viewer and the album, and gentle motion, each of which can be shaped or turned off. Off until turned on. |
+| Let Android say what was copied | Sync Up | false | Drops Sync's own message after copying something on Android 13 and later, which show their own. |
+| Unlock 90 or 120 Hz where Sync is held at 60 | Sync Up | false | For phones that keep apps at 60 Hz unless they ask for more: Sync asks for the screen's highest refresh rate. Phones that already run it faster see no change. |
+| Filter comments | Sync Up | false | Filters comments by words, by who wrote them, or by score, on Sync's own Filters screen, and lets post keyword filters take a regular expression or apply to one subreddit. |
+| Icon sets | Sync Up | false | Lets you choose the icons Sync draws from ten sets: Sync's own, Tabler, Lucide, Phosphor, Material Symbols, Material Design Icons, Heroicons, Fluent, Bootstrap, and Iconoir, with a preview of each. Starts on Sync's own. Votes and saves are drawn filled. |
+| Drag pictures into other apps | Sync Up | false | Long-press a picture in the viewer and move your finger to drag it into another app, such as one open beside Sync in split screen. |
+| Haptic feedback (Experimental) | Sync Up | false | Adds shaped haptics, as Android's own apps have, when you vote, save, refresh, swipe, scroll, send, or open things, each of which can be turned off. They are off until turned on in Settings > General. |
+| Fix deleting a download | Sync Up | true | Makes the Delete button on a finished download delete the saved file, and say so only when it did. |
+| Navigation pill | Sync Up | false | Adds a setting under Settings > General for a floating pill that moves through posts, comments, and pictures, opens posts, and goes back, so Sync can be used from the pill alone. Off until turned on. |
+| Floating bottom bar | Sync Up | false | Adds settings under Settings > General to draw the bottom bar as a rounded bar floating over the feed, and to put see-through or frosted glass behind the bar and the floating button. Off until turned on. |
+| Colorful viewer backgrounds everywhere | Sync Up | false | Sync's Use colorful backgrounds applies however a picture is opened, so one opened from the feed is drawn on a color from the picture, as one opened from its post is. |
+| Choose pictures with the photo picker | Sync Up | false | Opens Android's photo picker instead of the file browser when choosing a picture to upload. |
+| Resizable panes | Sync Up | false | Adds handles in tablet mode that drag to resize the two panes and to widen the side bar, which then shows each button's name. |
+| Sync's actions in the share sheet | Sync Up | false | Adds Open in browser, Copy title, and Copy as Markdown to the top of Android's share sheet when sharing from Sync, on Android 14 and later. |
+| Show downloads as a Live Update | Sync Up | false | Shows a download's progress at the top of the notifications, on the lock screen, and in the status bar, on Android 16 and later. |
+| Copy the text of any post | Sync Up | true | Adds Copy selftext to the Copy menu of a picture or link post that has text, as Sync offers on a text post. |
+| Pick colors from the screen or a picture | Sync Up | false | Adds a button to Sync's color picker for taking a theme color from a picture, such as a screenshot, on Android 17 and later an eyedropper for anything on the screen, and a row of preset colors. |
+| More theme colors | Sync Up | false | Adds link, background, card, chip, icon, bar, selected tab, rail, pane divider, and navigation pill colors to Theme management, set separately for dark and light mode, and lets its preview show two panes and the navigation pill. |
+| Picture-in-picture for videos | Sync Up | false | Adds a setting under Settings > Media that keeps a video playing in a small window when you leave the viewer. Off until turned on. |
+| Views per feed | Sync Up | false | Change view shows and changes the view of the feed it is opened on where the feed has one of its own, and Customize view opens on that view, with the default view, this feed's view, and every feed's own view at the top. Its View type chips show any view's settings without making it the default. |
+| Lists of painted and tagged users | Sync Up | false | Adds pages to the Comments settings listing the users you have painted and tagged, where each can be searched for, changed, or removed. |

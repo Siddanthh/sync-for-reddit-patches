@@ -55,6 +55,21 @@ public final class SyncUpSettings {
     }
 
     /**
+     * A number kept as a number, or as text by an older build, so either reads.
+     */
+    public static int count(String key, int fallback) {
+        SharedPreferences settings = store();
+        if (settings == null || !settings.contains(key)) {
+            return fallback;
+        }
+        try {
+            return settings.getInt(key, fallback);
+        } catch (ClassCastException notANumber) {
+            return number(key, fallback);
+        }
+    }
+
+    /**
      * @return What the list this key belongs to is set to, as it was written.
      *
      * <p>A list preference stores whichever of its values was chosen, as a string, so a shape or
@@ -183,6 +198,19 @@ public final class SyncUpSettings {
             return whose == null || whose.isEmpty() ? null : whose;
         } catch (Throwable ex) {
             return null;
+        }
+    }
+
+    /**
+     * @return Whether Sync can say whose settings are in use yet. It cannot as the app starts, and
+     *         anything read then is read from the settings shared by every account instead.
+     */
+    public static boolean ready() {
+        try {
+            t7.z.i();
+            return true;
+        } catch (Throwable notYet) {
+            return false;
         }
     }
 

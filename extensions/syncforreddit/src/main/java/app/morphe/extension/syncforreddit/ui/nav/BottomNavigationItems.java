@@ -53,7 +53,7 @@ import app.morphe.extension.syncforreddit.settings.SyncUpSettings;
  * other button is left wearing it.
  *
  * <p>The tablet rail is the same class of thing and is covered the same way. Its fifth item,
- * Settings, has no setting of ours and is left alone.
+ * Settings, has a row of its own, which the bottom bar never finds an item for.
  */
 public final class BottomNavigationItems {
     /**
@@ -70,6 +70,8 @@ public final class BottomNavigationItems {
             {"menu_actions", "sync_up_nav_actions"},
             {"menu_explore", "sync_up_nav_explore"},
             {"menu_messages", "sync_up_nav_inbox"},
+            // Only the rail has it, so on the bottom bar it is simply never found.
+            {"menu_settings", "sync_up_nav_settings"},
     };
 
     /** Where the inbox sits in the list above, since the badge is about that one. */

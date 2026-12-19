@@ -158,6 +158,8 @@ public final class OkHttpRequestHook {
         // Last, so that the listing it builds is seen by everything above that reads one,
         // exactly as the response it stands in for would have been.
         interceptors.add(new FixPostLookupPatch());
+        interceptors.add(new app.morphe.extension.syncforreddit.http.posts.CrosspostGalleriesPatch());
+        interceptors.add(new app.morphe.extension.syncforreddit.ui.haptics.HapticsInterceptor());
         interceptors.add(new FixMoreCommentsPatch());
         interceptors.add(new SubmitPicturePatch());
         interceptors.add(new InsertPicturePatch());

@@ -1,8 +1,9 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.comments
 
-import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patcher.Fingerprint
+import app.morphe.patches.util.requireExtensionMethods
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -75,6 +76,14 @@ private const val ANIMATED_DRAWABLE = "Lo3/c;"
 private const val COMMENT_TEXT_VIEW =
     "Lcom/laurencedawson/reddit_sync/ui/views/comments/CommentsHtmlTextView;"
 
+private const val SPANS_WITH_WORDS_METHOD =
+    "spansWithWords([Ljava/lang/Object;Ljava/lang/String;Lnc/a;Loc/c;Loc/c${'$'}a;)[Ljava/lang/Object;"
+
+private const val CAPTIONED_METHOD =
+    "captioned([Ljava/lang/Object;Ljava/lang/String;)[Ljava/lang/Object;"
+
+private const val PREVIEW_WORDS_METHOD = "previewWords(Ljava/lang/String;)V"
+
 private const val SPANS_FOR_METHOD =
     "spansFor([Ljava/lang/Object;Ljava/lang/String;Lnc/a;)[Ljava/lang/Object;"
 
@@ -118,9 +127,9 @@ val inlineCommentMediaPatch = bytecodePatch(
     default = true
 ) {
     dependsOn(app.unified.credits.attributionPatch)
+    dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)
     category("2. Media")
 
-    dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)
     dependsOn(
         sharedExtensionPatch,
         inlineCommentMediaSettingsPatch,
@@ -172,6 +181,13 @@ val inlineCommentMediaPatch = bytecodePatch(
             """.trimIndent(), ExternalLabel("original", failed.getInstruction(0)))
         }
 
+        requireExtensionMethods(
+            "$EXTENSION_CLASS_DESCRIPTOR->$SPANS_WITH_WORDS_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->$SPANS_FOR_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->$CAPTIONED_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->$PREVIEW_WORDS_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->$OVERLAY_METHOD",
+        )
         Fingerprint(
             definingClass = EXTENSION_CLASS_DESCRIPTOR,
             name = "isPatchIncluded",
@@ -253,11 +269,14 @@ val inlineCommentMediaPatch = bytecodePatch(
                 .map { (at, _) -> at }
                 .reversed()
                 .forEach { at ->
-                    val spans = getInstruction<FiveRegisterInstruction>(at).registerE
+                    // The text and the mark of where the link began are handed over as well, so
+                    // the link's own words can be read: a picture's caption is written there.
+                    val call = getInstruction<FiveRegisterInstruction>(at)
+                    val spans = call.registerE
                     addInstructions(
                         at,
                         """
-                        invoke-static       { v$spans, v$linkRegister, p1 }, $EXTENSION_CLASS_DESCRIPTOR->$SPANS_FOR_METHOD
+                        invoke-static       { v$spans, v$linkRegister, p1, v${call.registerC}, v${call.registerD} }, $EXTENSION_CLASS_DESCRIPTOR->$SPANS_WITH_WORDS_METHOD
                         move-result-object  v$spans
                         """
                     )
@@ -430,10 +449,6 @@ val inlineCommentMediaPatch = bytecodePatch(
             replaceInstruction(asks + 1, "const/4 v$answer, 0x1")
         }
 
-        // Which of the size settings apply depends on the size being used, and Sync's own
-        // settings screens are its own fragments, so there is nowhere of ours to say so from.
-        // Said as a screen finishes loading its rows, which is the one place every screen
-        // passes through: the rows exist by then, and a screen without them is left alone.
         app.mix.patches.reddit.sync.shared.enableSyncHook("InlineMediaRows")
 
         Fingerprint(
@@ -528,5 +543,81 @@ val inlineCommentMediaPatch = bytecodePatch(
                 )
             }
 
+        // Sync draws a Reddit preview whose address carries its size with a picture span of its
+        // own, and takes the link's words out of the text without reading them. Where those
+        // words are a caption, it is kept and written under the picture.
+        Fingerprint(
+            definingClass = "Lnc/d;",
+            name = "e",
+            parameters = listOf("Loc/c;", "Lnc/a;", "Lnc/b;"),
+            returnType = "V",
+        ).method.apply {
+            val sized = instructions.indexOfFirst {
+                it.opcode == Opcode.CONST_STRING &&
+                    it.getReference<StringReference>()?.string == "&height"
+            }
+            if (sized < 0) {
+                throw PatchException("Sync no longer draws a preview whose address carries its size")
+            }
+            fun calls(at: Int, owner: String, named: String) =
+                getInstruction(at).getReference<MethodReference>()?.let {
+                    it.definingClass == owner && it.name == named
+                } == true
+            val takesWords = (sized until instructions.size).first { calls(it, "Loc/c;", "r") }
+            if (getInstruction(takesWords + 1).opcode == Opcode.MOVE_RESULT_OBJECT) {
+                throw PatchException("Sync now reads the words of a preview's link")
+            }
+            val built = (takesWords until instructions.size).first { calls(it, PICTURE_SPAN, "<init>") }
+            val writes = (built until instructions.size).first { calls(it, "Loc/c;", "c") }
+            val link = getInstruction<FiveRegisterInstruction>(built).registerD
+            val spans = getInstruction<FiveRegisterInstruction>(writes).registerE
+
+            // A register whose next use writes it without reading it, so holding the words in
+            // it for one instruction disturbs nothing. Read straight down from where the words
+            // are taken: nothing branches in that run.
+            fun writtenFirst(register: Int): Boolean {
+                for (at in takesWords + 1 until writes) {
+                    val instruction = getInstruction(at)
+                    val reads = mutableListOf<Int>()
+                    if (instruction is FiveRegisterInstruction) {
+                        reads += listOf(instruction.registerC, instruction.registerD, instruction.registerE,
+                            instruction.registerF, instruction.registerG).take(instruction.registerCount)
+                    }
+                    if (instruction is com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction) {
+                        reads += instruction.registerB
+                    }
+                    if (instruction is com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction) {
+                        reads += instruction.registerC
+                    }
+                    if (instruction is com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction) {
+                        reads += (instruction.startRegister until instruction.startRegister + instruction.registerCount)
+                    }
+                    if (register in reads) return false
+                    val writesIt = instruction is OneRegisterInstruction &&
+                        instruction !is FiveRegisterInstruction && instruction.registerA == register &&
+                        instruction.opcode.setsRegister()
+                    if (writesIt) return !instruction.opcode.setsWideRegister()
+                }
+                return false
+            }
+            val locals = implementation!!.registerCount - parameters.size
+            val words = (0 until locals).firstOrNull(::writtenFirst)
+                ?: throw PatchException("No register is free to read a preview's caption into")
+
+            addInstructions(
+                writes,
+                """
+                invoke-static       { v$spans, v$link }, $EXTENSION_CLASS_DESCRIPTOR->$CAPTIONED_METHOD
+                move-result-object  v$spans
+                """
+            )
+            addInstructions(
+                takesWords + 1,
+                """
+                move-result-object  v$words
+                invoke-static       { v$words }, $EXTENSION_CLASS_DESCRIPTOR->$PREVIEW_WORDS_METHOD
+                """
+            )
+        }
     }
 }

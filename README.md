@@ -1,6 +1,6 @@
-# Sync Unified 1.7.2
+# Sync Unified 1.8.0
 
-Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 108 catalog entries. APK behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
+Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
 ## Credits and licensing
 
@@ -9,6 +9,12 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.8.0
+
+Added 23 patches from [Sync Up dev.7](https://github.com/RashKash103/sync-up/tree/b4585dd9271c222e4781d84befa8951c58486ebe). Crossposted galleries, download deletion and copying post text are enabled. The other 20 additions are opt-in, including comment filtering, picture-in-picture, [icon sets](docs/icon-sets.md), haptics and theme controls. Icon licenses accompany the resources under `patches/src/main/resources/icon_sets`.
+
+Existing defaults are unchanged. Inline media supports captions and keeps the RedditSync failure fallback. The bundle retains its existing font, predictive back, random subreddit and other discussions implementations.
 
 ## Version 1.7.2
 

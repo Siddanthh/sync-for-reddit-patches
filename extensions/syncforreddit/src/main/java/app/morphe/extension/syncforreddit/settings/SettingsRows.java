@@ -148,8 +148,14 @@ public final class SettingsRows {
                 like[0] = theirs;
                 like[1] = secondWordsIn(other, theirs);
             }
+            // From the row's own left edge, not the window's: rows can be moved in from the
+            // sides by margins of their own (the glass look's cards are), and a neighbour
+            // measured after its margin against a row measured before its own came out a
+            // whole margin off.
             theirs.getLocationInWindow(at);
-            int left = at[0] - Math.round(theirs.getTranslationX());
+            int[] rowAt = new int[2];
+            other.getLocationInWindow(rowAt);
+            int left = at[0] - rowAt[0] - Math.round(theirs.getTranslationX());
             Integer count = seen.get(left);
             seen.put(left, count == null ? 1 : count + 1);
         }
@@ -172,8 +178,10 @@ public final class SettingsRows {
             summary.setTextSize(TypedValue.COMPLEX_UNIT_PX, like[1].getTextSize());
         }
         words.getLocationInWindow(at);
+        int[] ownAt = new int[2];
+        itemView.getLocationInWindow(ownAt);
         // As with the icon, the move already made is taken out first, so a rebind is safe.
-        float mine = at[0] - block.getTranslationX();
+        float mine = at[0] - ownAt[0] - block.getTranslationX();
         float move = usual - mine;
         // Only a small correction: a neighbour laid out some other way is no guide at all.
         if (Math.abs(move) <= TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f,

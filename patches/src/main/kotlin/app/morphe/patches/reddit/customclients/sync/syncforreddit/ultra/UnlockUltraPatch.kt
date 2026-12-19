@@ -287,6 +287,11 @@ val unlockUltraPatch = bytecodePatch(
             name = "isPatchIncluded",
         ).method.returnEarly(true)
 
+        Fingerprint(
+            definingClass = "Lapp/morphe/extension/syncforreddit/ultra/PaintsAndTags;",
+            name = "paintsAreDrawn",
+        ).method.returnEarly(true)
+
 
         // *Restore purchases* is shown by the main screen's own fragment whatever the XML says,
         // so hiding it there is undone a moment later. Every one of that fragment's five

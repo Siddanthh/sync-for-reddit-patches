@@ -1025,5 +1025,189 @@
     "implementation": "Mix",
     "local": "app/mix/patches/reddit/sync/web/WebSessionFallbackPatch.kt",
     "sharedTargets": []
+  },
+  "Show crossposted galleries": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/CrosspostGalleriesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/CrosspostGalleriesPatch.kt",
+    "sharedTargets": []
+  },
+  "Continue on another device": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/handoff/HandoffPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/handoff/HandoffPatch.kt",
+    "sharedTargets": []
+  },
+  "Glass look": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt",
+    "sharedTargets": []
+  },
+  "Let Android say what was copied": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/clipboard/CopiedMessagesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/clipboard/CopiedMessagesPatch.kt",
+    "sharedTargets": []
+  },
+  "Unlock 90 or 120 Hz where Sync is held at 60": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/display/HighRefreshRatePatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/display/HighRefreshRatePatch.kt",
+    "sharedTargets": []
+  },
+  "Filter comments": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt",
+    "sharedTargets": []
+  },
+  "Icon sets": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt",
+    "sharedTargets": []
+  },
+  "Drag pictures into other apps": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/PictureDragPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/PictureDragPatch.kt",
+    "sharedTargets": []
+  },
+  "Haptic feedback (Experimental)": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt",
+    "sharedTargets": []
+  },
+  "Fix deleting a download": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt",
+    "sharedTargets": []
+  },
+  "Navigation pill": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt",
+    "sharedTargets": []
+  },
+  "Floating bottom bar": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt",
+    "sharedTargets": []
+  },
+  "Colorful viewer backgrounds everywhere": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/ViewerBackgroundPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/ViewerBackgroundPatch.kt",
+    "sharedTargets": []
+  },
+  "Choose pictures with the photo picker": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt",
+    "sharedTargets": []
+  },
+  "Resizable panes": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/tablet/ResizablePanesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/tablet/ResizablePanesPatch.kt",
+    "sharedTargets": []
+  },
+  "Sync's actions in the share sheet": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/share/ShareActionsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/share/ShareActionsPatch.kt",
+    "sharedTargets": []
+  },
+  "Show downloads as a Live Update": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/LiveDownloadsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/LiveDownloadsPatch.kt",
+    "sharedTargets": []
+  },
+  "Copy the text of any post": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/CopyPostTextPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/CopyPostTextPatch.kt",
+    "sharedTargets": []
+  },
+  "Pick colors from the screen or a picture": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ScreenColorPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ScreenColorPatch.kt",
+    "sharedTargets": []
+  },
+  "More theme colors": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ThemeColoursPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ThemeColoursPatch.kt",
+    "sharedTargets": []
+  },
+  "Picture-in-picture for videos": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/PictureInPicturePatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/PictureInPicturePatch.kt",
+    "sharedTargets": []
+  },
+  "Views per feed": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/views/ViewsPerFeedPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/views/ViewsPerFeedPatch.kt",
+    "sharedTargets": []
+  },
+  "Lists of painted and tagged users": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt",
+    "sharedTargets": []
   }
 }

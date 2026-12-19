@@ -195,11 +195,18 @@ public final class ExtraFabActions {
         }
 
         List<Integer> wanted = chosen();
+        // The button's size too: its parts are built at its size, and the floating bar can
+        // change it to match the bar beside it.
         String now = wanted + "+" + mainAction() + "/"
-                + SyncUpSettings.number(ORIENTATION, VERTICAL)
-                + "/" + SyncUpSettings.flag(SEPARATORS, true);
+                + vertical(fab)
+                + "/" + SyncUpSettings.flag(SEPARATORS, true) + "/" + fab.getHeight()
+                + "/" + app.morphe.extension.syncforreddit.ui.nav.FloatingBar.iconFor(fab);
         Its its = of(fab);
-        if (now.equals(its.built) && parent.findViewWithTag(TAG) != null) {
+        // With nothing chosen there is no surface to find, so asking for one rebuilt every few
+        // frames and gave the button back Sync's own background each time, over the floating
+        // bar's: the button switched between the two as the feed was scrolled.
+        boolean nothing = wanted.isEmpty() && mainAction() == NOTHING;
+        if (now.equals(its.built) && (nothing || parent.findViewWithTag(TAG) != null)) {
             return;
         }
         its.built = now;
@@ -255,9 +262,29 @@ public final class ExtraFabActions {
         return actions;
     }
 
+    /**
+     * Whether the actions stand in a column over the button. Where the button is joined into a
+     * floating bar they are laid out in a row along the bar instead, inside the same pill:
+     * a column there stood up out of the bar as a second shape.
+     */
+    private static boolean vertical(View fab) {
+        if (app.morphe.extension.syncforreddit.ui.nav.FloatingBar.holdsTheActions(fab)) {
+            return false;
+        }
+        return SyncUpSettings.number(ORIENTATION, VERTICAL) == VERTICAL;
+    }
+
+    /**
+     * How big the icons are drawn while a surface is built: the floating bar's own icon size
+     * where the button is matched to the bar, so the two rows of icons are one size, or nothing
+     * for the share of the part they have always taken.
+     */
+    private static int iconPx;
+
     private static LinearLayout build(View fab, List<Integer> actions) {
         Context context = fab.getContext();
-        boolean vertical = SyncUpSettings.number(ORIENTATION, VERTICAL) == VERTICAL;
+        iconPx = app.morphe.extension.syncforreddit.ui.nav.FloatingBar.iconFor(fab);
+        boolean vertical = vertical(fab);
         boolean separators = SyncUpSettings.flag(SEPARATORS, true);
 
         Its its = of(fab);
@@ -340,6 +367,49 @@ public final class ExtraFabActions {
         return part;
     }
 
+    /**
+     * What the side bar draws for the button where the button is joined to it: the button's own
+     * action first, then each extra action in the order its slots are set in. The icons are
+     * drawn at {@code icon} pixels and tinted {@code tint}.
+     */
+    public static List<View> partsForTheRail(View fab, int size, int icon, ColorStateList tint) {
+        List<View> parts = new ArrayList<>();
+        try {
+            Context context = fab.getContext();
+            int wasIcon = iconPx;
+            iconPx = icon;
+            try {
+                if (fab instanceof ImageView && ((ImageView) fab).getDrawable() != null) {
+                    of(fab).icon = ((ImageView) fab).getDrawable();
+                }
+                parts.add(itsOwn(context, fab, size, tint));
+                List<Integer> chosen = isPatchIncluded() ? chosen() : new ArrayList<>();
+                // Furthest first over the button; here the nearest comes first.
+                for (int at = chosen.size() - 1; at >= 0; at--) {
+                    View part = extra(context, chosen.get(at), size, tint);
+                    if (part != null) parts.add(part);
+                }
+            } finally {
+                iconPx = wasIcon;
+            }
+        } catch (Throwable ex) {
+            Logger.printInfo(() -> "fab: could not draw the button for the side bar: " + ex);
+        }
+        return parts;
+    }
+
+    /** What the side bar's parts are drawn from, which changes when they have to be drawn again. */
+    public static String railKey(View fab) {
+        try {
+            Drawable icon = fab instanceof ImageView ? ((ImageView) fab).getDrawable() : null;
+            if (icon == null) icon = of(fab).icon;
+            return (isPatchIncluded() ? chosen() + "+" + mainAction() : "-") + "/"
+                    + System.identityHashCode(icon);
+        } catch (Throwable ex) {
+            return "?";
+        }
+    }
+
     private static View extra(Context context, int action, int size, ColorStateList tint) {
         try {
             ImageView part = part(context, size);
@@ -361,7 +431,7 @@ public final class ExtraFabActions {
     private static ImageView part(Context context, int size) {
         ImageView part = new ImageView(context);
         part.setLayoutParams(new LinearLayout.LayoutParams(size, size));
-        int padding = (int) (size * 0.28f);
+        int padding = iconPx > 0 && iconPx < size ? (size - iconPx) / 2 : (int) (size * 0.28f);
         part.setPadding(padding, padding, padding, padding);
         part.setScaleType(ImageView.ScaleType.FIT_CENTER);
         part.setClickable(true);
@@ -610,9 +680,18 @@ public final class ExtraFabActions {
             rebuild(fab);
         }
 
+        View surface = parent.findViewWithTag(TAG);
+        // Joined to the side bar, the button and its actions are drawn there instead, and
+        // nothing is laid over the button where it stood.
+        if (app.morphe.extension.syncforreddit.ui.nav.RailButton.holds(fab)) {
+            if (surface != null && surface.getVisibility() != View.GONE) {
+                surface.setVisibility(View.GONE);
+            }
+            return;
+        }
+
         showItWhereSyncWillNot(fab);
 
-        View surface = parent.findViewWithTag(TAG);
         if (surface == null || surface.getWidth() == 0 || fab.getWidth() == 0) {
             return;
         }
@@ -657,7 +736,7 @@ public final class ExtraFabActions {
             fillIn(fab, surface);
         }
 
-        boolean vertical = SyncUpSettings.number(ORIENTATION, VERTICAL) == VERTICAL;
+        boolean vertical = vertical(fab);
         float x = vertical
                 ? fab.getX() + (fab.getWidth() - surface.getWidth()) / 2f
                 : fab.getX() + fab.getWidth() - surface.getWidth();
@@ -811,6 +890,11 @@ public final class ExtraFabActions {
         }
         for (int at = 0; at < parent.getChildCount(); at++) {
             View child = parent.getChildAt(at);
+            // A bar drawn floating has the button beside it, level with it, rather than
+            // above it, so it is not a band to keep the surface clear of.
+            if (child != null && app.morphe.extension.syncforreddit.ui.nav.FloatingBar.floats(child)) {
+                continue;
+            }
             if (child == null || child == fab || child == surface
                     || child.getVisibility() != View.VISIBLE
                     || child.getHeight() <= 0
