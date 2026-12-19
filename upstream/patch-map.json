@@ -592,7 +592,9 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/ModifyWebViewPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lw8/a;->o2(Landroid/view/View;Landroid/os/Bundle;)V"
+    ]
   },
   "More actions on the floating button": {
     "candidates": [
@@ -706,7 +708,9 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/thumbnail/RecoverThumbnailsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lkc/a;->K()V"
+    ]
   },
   "Redirect Gfycat links to RedGifs": {
     "candidates": [
@@ -784,7 +788,10 @@
     ],
     "implementation": "Mix + Unified",
     "local": "app/mix/patches/reddit/sync/restore/RestoreDeletedContentPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/singleton/b;-><init>()V",
+      "Lkc/a;->K()V"
+    ]
   },
   "Send a message without a subject": {
     "candidates": [
@@ -1024,7 +1031,9 @@
     ],
     "implementation": "Mix",
     "local": "app/mix/patches/reddit/sync/web/WebSessionFallbackPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lw8/a;->o2(Landroid/view/View;Landroid/os/Bundle;)V"
+    ]
   },
   "Show crossposted galleries": {
     "candidates": [

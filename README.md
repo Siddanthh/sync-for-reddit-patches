@@ -1,6 +1,6 @@
-# Sync Unified 1.8.1
+# Sync Unified 1.8.2
 
-Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
+Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK patch execution has been verified for the default selection; on-device behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
 ## Downloads
 
@@ -15,6 +15,12 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.8.2
+
+- Fixed Restore deleted content when thumbnail recovery injects additional post getters and the HTTP hook adds another player client call.
+- Fixed Use Reddit web session (and Show subreddit weekly stats) when Modify login WebView redirects the login URL. Both features remain independently selectable.
+- Verified all 69 default patches on Sync Free v23.06.30-13:39 with Morphe Desktop 2.7.0. Also verified 67 patches with thumbnail recovery and Modify login WebView disabled. No changes to defaults or patch count. On-device behavior remains untested.
 
 ## Version 1.8.1
 
