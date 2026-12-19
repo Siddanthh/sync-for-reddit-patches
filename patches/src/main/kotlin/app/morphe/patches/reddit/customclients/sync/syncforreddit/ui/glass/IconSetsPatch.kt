@@ -3,7 +3,6 @@ package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.glass
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
@@ -270,6 +269,7 @@ val iconSetsPatch = bytecodePatch(
     default = false,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
+    dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)
     category("5. Interface")
 
     dependsOn(sharedExtensionPatch, iconSetsResourcePatch)
@@ -303,17 +303,6 @@ val iconSetsPatch = bytecodePatch(
             )
         }
 
-        // As a settings screen finishes loading its rows, to wire up the icon set's row.
-        Fingerprint(
-            definingClass = "Lpa/d;",
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                instructions.count() - 1,
-                "invoke-static { p0 }, $EXTENSION->settle(Lpa/d;)V",
-            )
-        }
+        app.mix.patches.reddit.sync.shared.enableSyncHook("IconSets")
     }
 }

@@ -37,7 +37,6 @@ private const val YES_METHOD = "yes()Z"
 private const val TRIM_MENU_METHOD = "onlyOnThePhone(Landroid/view/Menu;)V"
 
 /** Sync's own settings screen, which every one of its screens is. */
-private const val SETTINGS_SCREEN = "Lpa/d;"
 
 /**
  * The screen *Settings > Comments* opens, where the two rows go, after Sync's own *Highlighting*.
@@ -150,6 +149,7 @@ val paintsAndTagsPatch = bytecodePatch(
     default = false,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
+    dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)
     category("5. Interface")
 
     dependsOn(sharedExtensionPatch, paintsAndTagsSettingsPatch)
@@ -366,18 +366,6 @@ val paintsAndTagsPatch = bytecodePatch(
         // The two pages, answered where Sync looks a screen up by its number.
         answerTheScreenLookupWith(PAGE_CLASS_DESCRIPTOR)
 
-        // The rows, readied as a screen finishes loading its rows. Every screen comes through
-        // here and one that does not hold them is left alone.
-        Fingerprint(
-            definingClass = SETTINGS_SCREEN,
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                implementation!!.instructions.count() - 1,
-                "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$SETTLE_METHOD",
-            )
-        }
+        app.mix.patches.reddit.sync.shared.enableSyncHook("PaintsAndTags")
     }
 }

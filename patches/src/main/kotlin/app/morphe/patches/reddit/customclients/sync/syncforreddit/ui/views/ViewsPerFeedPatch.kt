@@ -96,6 +96,7 @@ val viewsPerFeedPatch = bytecodePatch(
     default = false,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
+    dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)
     category("4. Feed")
 
     dependsOn(sharedExtensionPatch, viewsPerFeedResourcePatch)
@@ -190,17 +191,6 @@ val viewsPerFeedPatch = bytecodePatch(
             "invoke-static { p1 }, $EXTENSION->customize(I)V\nreturn-void",
         )
 
-        // As a settings screen finishes loading its rows, to wire up the view rows.
-        Fingerprint(
-            definingClass = "Lpa/d;",
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                instructions.count() - 1,
-                "invoke-static { p0 }, $EXTENSION->settle(Lpa/d;)V",
-            )
-        }
+        app.mix.patches.reddit.sync.shared.enableSyncHook("ViewModes")
     }
 }

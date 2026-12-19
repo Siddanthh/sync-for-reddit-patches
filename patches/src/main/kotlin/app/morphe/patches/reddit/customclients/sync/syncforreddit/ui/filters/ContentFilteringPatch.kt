@@ -33,7 +33,6 @@ private const val EXTENSION_CLASS_DESCRIPTOR =
 private const val FILTER_SCREEN =
     "Lcom/laurencedawson/reddit_sync/ui/fragments/preferences/filters/FilterFragment;"
 
-private const val SETTINGS_SCREEN = "Lpa/d;"
 
 private const val FILTERS_XML = "res/xml/cat_filters.xml"
 
@@ -205,6 +204,7 @@ val contentFilteringPatch = bytecodePatch(
     default = false,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
+    dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)
     category("4. Feed")
 
     dependsOn(sharedExtensionPatch, contentFilteringSettingsPatch, helpPatch)
@@ -376,18 +376,7 @@ val contentFilteringPatch = bytecodePatch(
             )
         }
 
-        // The rows that open the two lists, readied as a screen finishes loading its rows.
-        Fingerprint(
-            definingClass = SETTINGS_SCREEN,
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                implementation!!.instructions.count() - 1,
-                "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
-            )
-        }
+        app.mix.patches.reddit.sync.shared.enableSyncHook("ContentFilters")
 
         // The sheet a score of the reader's own is typed into. Sync's helper builds it by name,
         // so it has to be public with a public no-argument constructor, and neither fails until

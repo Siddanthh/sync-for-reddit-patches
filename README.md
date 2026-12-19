@@ -36,7 +36,7 @@ Sync Up adds lifecycle cleanup and the Fix running out of memory patch. It also 
 
 [Patch catalog](PATCHES.md) · [Changes](review/Changes-1.6.0.md) · [Eight-source comparison and coverage gaps](review/Upstream-coverage.md)
 
-This source freeze retains 65 enabled and 42 disabled selections. Weekly stats is enabled and pulls in the web session dependency. Add Best post sort remains optional. No patch forces Best on startup.
+Version 1.8.0 has 69 enabled and 62 disabled patches. Weekly stats is enabled and pulls in the web session dependency. Add Best post sort remains optional. No patch forces Best on startup.
 
 ## Version 1.5.11
 

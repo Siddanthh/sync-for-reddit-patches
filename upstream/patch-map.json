@@ -1072,7 +1072,9 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
   },
   "Icon sets": {
     "candidates": [
@@ -1080,7 +1082,9 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
   },
   "Drag pictures into other apps": {
     "candidates": [
@@ -1200,7 +1204,9 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/views/ViewsPerFeedPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
   },
   "Lists of painted and tagged users": {
     "candidates": [
@@ -1208,6 +1214,8 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
   }
 }

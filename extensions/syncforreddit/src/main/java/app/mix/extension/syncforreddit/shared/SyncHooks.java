@@ -1,5 +1,9 @@
 package app.mix.extension.syncforreddit.shared;
 
+import app.morphe.extension.syncforreddit.ui.filters.ContentFilters;
+import app.morphe.extension.syncforreddit.ui.icons.IconSets;
+import app.morphe.extension.syncforreddit.ui.views.ViewModes;
+import app.morphe.extension.syncforreddit.ultra.PaintsAndTags;
 import app.mix.extension.syncforreddit.feeds.CustomFeedExtension;
 import app.morphe.extension.syncforreddit.mirrored.MirroredOutwards;
 import app.morphe.extension.syncforreddit.mirrored.MirroredViews;
@@ -17,6 +21,10 @@ import app.morphe.extension.syncforreddit.http.x.XSettings;
 public final class SyncHooks {
     private SyncHooks() {}
 
+    public static boolean useContentFilters() { return false; }
+    public static boolean useIconSets() { return false; }
+    public static boolean useViewModes() { return false; }
+    public static boolean usePaintsAndTags() { return false; }
     public static boolean useClientRows() { return false; }
     public static boolean useAccountPin() { return false; }
     public static boolean useAutoBackup() { return false; }
@@ -40,6 +48,10 @@ public final class SyncHooks {
     }
 
     public static void settle(pa.d screen) {
+        if (useContentFilters()) ContentFilters.settle(screen);
+        if (useIconSets()) IconSets.settle(screen);
+        if (useViewModes()) ViewModes.settle(screen);
+        if (usePaintsAndTags()) PaintsAndTags.settle(screen);
         if (useClientRows()) ClientRows.settle(screen);
         if (useAccountPin()) AccountPin.settle(screen);
         if (useAutoBackup()) AutoBackup.settle(screen);
