@@ -35,6 +35,7 @@ import app.mix.extension.syncforreddit.chat.data.ChatStore;
 import app.mix.extension.syncforreddit.web.WebChatBridge;
 import app.mix.extension.syncforreddit.chat.ui.AccountSwitch;
 import app.mix.extension.syncforreddit.chat.ui.ChatBadges;
+import app.mix.extension.syncforreddit.chat.ui.ChatEntry;
 import app.mix.extension.syncforreddit.chat.ui.ChatRoomSettingsActivity;
 import app.mix.extension.syncforreddit.chat.ui.ChatRoomsActivity;
 import app.mix.extension.syncforreddit.chat.ui.ChatThreadActivity;
@@ -237,7 +238,7 @@ public final class ChatNotifications {
         Intent chat = incoming.request != null ? new Intent(context, ChatRoomsActivity.class).putExtra("account", account)
                 .putExtra(ChatRoomsActivity.EXTRA_REQUESTS, true)
                 .putExtra(AccountSwitch.EXTRA_SWITCH, !account.equalsIgnoreCase(CurrentAccount.name()))
-                : room == null ? launch(context)
+                : room == null ? new Intent(context, ChatRoomsActivity.class)
                 : ChatRoomsActivity.roomExtras(new Intent(context, ChatThreadActivity.class), account, room)
                 .putExtra("unread", Math.max(room.unread, messages.size()))
                 .putExtra(AccountSwitch.EXTRA_SWITCH, !selected);
@@ -357,15 +358,9 @@ public final class ChatNotifications {
         return name == null || name.isEmpty() ? "Reddit chat" : name;
     }
 
-    /** Sync's start screen, for a chat not loaded yet. */
-    private static Intent launch(Context context) {
-        Intent intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
-        return intent != null ? intent : new Intent();
-    }
-
     private static PendingIntent activity(Context context, Intent intent, String key, int action) {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return PendingIntent.getActivity(context, key.hashCode() * 31 + action, intent, PENDING_FLAGS);
+        return PendingIntent.getActivities(context, key.hashCode() * 31 + action,
+                ChatEntry.notificationStack(context, intent, false), PENDING_FLAGS);
     }
 
     private static PendingIntent broadcast(Context context, String action, String account, String roomId, String key) {

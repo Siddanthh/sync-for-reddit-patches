@@ -147,7 +147,7 @@ public final class BottomNavigationItems {
      * Every bar on the screen, against what is remembered about it. Weakly, so that a bar
      * belonging to a screen that has gone takes its note with it.
      */
-    private static final Map<NavigationBarView, Its> bars = new WeakHashMap<>();
+    private static final Map<NavigationBarView, Its> bars = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
     /** Which settings the reader is being listened to through, so as not to listen twice. */
     @Nullable

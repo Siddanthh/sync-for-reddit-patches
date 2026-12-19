@@ -12,6 +12,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -365,7 +366,11 @@ internal fun installPreferenceMigration() {
 
 /** Sync splits the deep link on dashes, so the negative modes of Morphe screens never parse. */
 internal fun installSettingsDeepLinkFix() {
-    val method = SettingsDeepLinkFingerprint.method
+    fixSettingsLinkSplit(SettingsDeepLinkFingerprint.method)
+    fixSettingsLinkSplit(SettingsShortcutClickFingerprint.method)
+}
+
+private fun fixSettingsLinkSplit(method: MutableMethod) {
     val instructions = method.implementation!!.instructions
     val error = instructions.indexOfFirst {
         it.getReference<StringReference>()?.string == "Error loading linked setting"

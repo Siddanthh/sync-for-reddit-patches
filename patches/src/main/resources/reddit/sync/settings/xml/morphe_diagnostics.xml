@@ -4,8 +4,8 @@
     <PreferenceCategory>
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.CategoryHeaderPreference app:categoryTitle="Reports" />
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_capture" android:persistent="false" android:title="Save report now" android:summary="For a problem that isn't a crash: save right after it happens" />
-        <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_share" android:persistent="false" android:title="Share last report" android:summary="No report saved" />
-        <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_clear" android:persistent="false" android:title="Clear report" />
+        <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_share" android:persistent="false" android:title="Share report file" android:summary="No reports saved" />
+        <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_clear" android:persistent="false" android:title="Clear reports" />
     </PreferenceCategory>
     <PreferenceCategory>
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.CategoryHeaderPreference app:categoryTitle="Tracing" />

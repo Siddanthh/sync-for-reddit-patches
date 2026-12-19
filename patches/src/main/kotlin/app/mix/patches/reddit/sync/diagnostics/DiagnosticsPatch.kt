@@ -8,14 +8,17 @@ package app.mix.patches.reddit.sync.diagnostics
 
 import app.mix.patches.reddit.sync.extension.syncPreferencesPatch
 import app.mix.patches.reddit.sync.settings.DIAGNOSTICS_UI
+import app.mix.patches.reddit.sync.settings.define
 import app.mix.patches.reddit.sync.settings.settingsPatch
 import app.mix.patches.reddit.sync.shared.Constants.COMPATIBILITY_SYNC
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -25,19 +28,40 @@ private const val VOLLEY_REQUEST = "Lcom/android/volley/Request;"
 private const val NETWORK_RESPONSE = "Lcom/android/volley/NetworkResponse;"
 private const val VOLLEY_ERROR = "Lcom/android/volley/VolleyError;"
 
+private val diagnosticPaths = app.morphe.patcher.patch.resourcePatch {
+    execute {
+        document("res/xml/provider_paths.xml").use { document ->
+            document.createElement("files-path").apply {
+                setAttribute("name", "mix_diagnostics")
+                setAttribute("path", "mix_diagnostics/")
+            }.let(document.documentElement::appendChild)
+        }
+    }
+}
+
 @Suppress("unused")
 val diagnosticsPatch = patch(
     name = "Diagnostics",
-    description = "Saves crash reports and reports on request, with optional detailed tracing.",
+    description = "Adds shareable diagnostic reports and optional detailed tracing.",
     default = false,
 ) {
     dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_diagnostics.xml"))
+    dependsOn(diagnosticPaths)
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)
     dependsOn(settingsPatch, syncPreferencesPatch)
 
     execute {
         app.mix.patches.reddit.sync.settings.ExtrasPage.DIAGNOSTICS.register()
+        val uriParameters = listOf("Landroid/content/Context;", "Ljava/lang/String;", "Ljava/io/File;")
+        val uriType = "Landroid/net/Uri;"
+        val fileProvider = classDefBy { it.type == "Landroidx/core/content/FileProvider;" }
+        val getUri = fileProvider.methods.single { it.parameterTypes == uriParameters && it.returnType == uriType }
+        mutableClassDefBy(DIAGNOSTICS_UI).define("reportUri", uriParameters, uriType, """
+            invoke-static {p0, p1, p2}, ${fileProvider.type}->${getUri.name}(Landroid/content/Context;Ljava/lang/String;Ljava/io/File;)$uriType
+            move-result-object v0
+            return-object v0
+        """.trimIndent(), AccessFlags.PUBLIC.value or AccessFlags.STATIC.value)
 
         mutableClassDefBy("Lcom/android/volley/CacheDispatcher;").methods.single {
             it.name == "processRequest" && it.parameterTypes == listOf(VOLLEY_REQUEST)
@@ -75,3 +99,4 @@ val diagnosticsPatch = patch(
         }
     }
 }
+

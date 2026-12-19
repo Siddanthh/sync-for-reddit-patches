@@ -1,6 +1,6 @@
-# Sync Unified 1.7.1
+# Sync Unified 1.7.2
 
-Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 107 catalog entries. This is a source inventory, not a measured count from a build. No final build or APK test was performed. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
+Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 108 catalog entries. APK behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
 ## Credits and licensing
 
@@ -9,6 +9,10 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.7.2
+
+Sync Up adds lifecycle cleanup and the Fix running out of memory patch. It also corrects swipe animations, recording screenshots and settings alignment. Mix 2.1.0-dev.8 fixes chat navigation, room activity and inbox timeouts, and supports sharing saved diagnostic reports.
 
 ## Version 1.7.1
 

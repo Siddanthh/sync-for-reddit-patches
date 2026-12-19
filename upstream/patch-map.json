@@ -409,6 +409,14 @@
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/RevealSpoilersPatch.kt",
     "sharedTargets": []
   },
+  "Fix running out of memory": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/memory/ReleaseSpeechPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/memory/ReleaseSpeechPatch.kt",
+    "sharedTargets": []
+  },
   "Fix saved post sort": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixSavedPostSortPatch.kt"

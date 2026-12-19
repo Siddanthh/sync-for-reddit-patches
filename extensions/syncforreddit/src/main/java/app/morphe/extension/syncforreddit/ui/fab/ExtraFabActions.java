@@ -150,7 +150,7 @@ public final class ExtraFabActions {
     }
 
     private static final java.util.Map<View, Its> theirs =
-            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<View, Its>());
+            java.util.Collections.synchronizedMap(new app.morphe.extension.syncforreddit.ui.ScreenMap<View, Its>());
 
     private static Its of(View fab) {
         synchronized (theirs) {
@@ -181,9 +181,9 @@ public final class ExtraFabActions {
                 Logger.printInfo(() -> "fab: could not rebuild after a change: " + ex);
             }
         });
-        SyncUpSettings.whenChanged("sync_up_fab_", rebuild);
+        SyncUpSettings.whenChanged("sync_up_fab_", fab, rebuild);
         // Sync's own, which is what the button itself is for.
-        SyncUpSettings.whenChanged(ITS_OWN_SETTING, rebuild);
+        SyncUpSettings.whenChanged(ITS_OWN_SETTING, fab, rebuild);
     }
 
     private static void rebuild(View fab) {
@@ -571,7 +571,7 @@ public final class ExtraFabActions {
 
     /** Whether the button is already being watched, so it is only watched once. */
     private static final java.util.Set<View> watched =
-            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
+            java.util.Collections.newSetFromMap(new app.morphe.extension.syncforreddit.ui.ScreenMap<View, Boolean>());
 
     private static int frames;
 

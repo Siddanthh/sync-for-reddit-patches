@@ -108,6 +108,44 @@ public final class SyncUpSettings {
         }
     }
 
+    /** The listeners each view asked for, kept for as long as the view's screen is open. */
+    private static final java.util.Map<android.view.View,
+            java.util.List<SharedPreferences.OnSharedPreferenceChangeListener>> owned =
+            new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+
+    /**
+     * The same, for something belonging to one view: kept only as long as the view's screen is
+     * open, rather than for the life of the process. Android holds these listeners weakly, so the
+     * plain form keeps each one in a list of its own, and a listener holding a view kept the
+     * view, and its whole screen, in memory for good.
+     */
+    public static void whenChanged(String prefix, android.view.View owner, Runnable what) {
+        SharedPreferences settings = store();
+        if (settings == null || owner == null) {
+            return;
+        }
+        try {
+            SharedPreferences.OnSharedPreferenceChangeListener told = (changed, key) -> {
+                if (key == null || !key.startsWith(prefix)) {
+                    return;
+                }
+                what.run();
+            };
+            synchronized (owned) {
+                java.util.List<SharedPreferences.OnSharedPreferenceChangeListener> held =
+                        owned.get(owner);
+                if (held == null) {
+                    held = new java.util.ArrayList<>();
+                    owned.put(owner, held);
+                }
+                held.add(told);
+            }
+            settings.registerOnSharedPreferenceChangeListener(told);
+        } catch (Exception ex) {
+            Logger.printInfo(() -> "settings: could not listen for " + prefix + "*: " + ex);
+        }
+    }
+
     /** Says what each key was read as, and whether it was ever written. */
     public static void report(String what, String... keys) {
         SharedPreferences settings = store();

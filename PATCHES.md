@@ -1,4 +1,4 @@
-# Sync Unified 1.7.1 patch inventory
+# Sync Unified 1.7.2 patch inventory
 
 Source-level defaults. In-app settings and dependency selection can change behavior. Internal patches are excluded.
 
@@ -46,6 +46,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Fix Redgifs API | Sync Up | true | Fixes loading RedGifs media, which RedGifs otherwise refuses. |
 | Fix redirected threads | Mix | false | Opens threads in subreddits whose thread links the API redirects to a subreddit search. |
 | Fix revealing spoilers | Sync Up | true | Opens a spoiler where it sits when it is tapped, which Sync otherwise answers with "Missing post information". |
+| Fix running out of memory | Sync Up | true | Lets a thread's screen go once it is closed. Each one used to stay in memory, so a long session filled it and the app crashed. |
 | Fix saved post sort | Mix | false | Corrects how Sync reads saved default and per-feed post sorts. |
 | Fix searching for a picture | Sync Up | true | Uses Google Lens for reverse image searches. |
 | Fix subreddit About and Wiki | Mix | false | Fills empty About and Wiki pages from the subreddit's sidebar widgets and wiki pages. |

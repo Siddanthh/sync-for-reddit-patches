@@ -12,8 +12,9 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Html;
 import android.text.Spanned;
-import android.text.style.LineHeightSpan;
 import android.text.method.LinkMovementMethod;
+import android.text.style.LineHeightSpan;
+import android.text.style.URLSpan;
 
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -28,6 +29,7 @@ import app.mix.extension.reddit.Diagnostics;
 import app.mix.extension.syncforreddit.chat.data.ChatImages;
 import app.mix.extension.syncforreddit.chat.data.ChatReactions;
 import app.mix.extension.syncforreddit.chat.data.ChatRepository;
+import app.mix.extension.syncforreddit.settings.SettingsUiBridge;
 
 /** A full-width transcript row grouped by sender, like Reddit's native conversation. */
 final class ChatBubble {
@@ -228,12 +230,20 @@ final class ChatBubble {
      * addresses are linked only where no anchor already covers them.
      */
     private static android.text.Spannable linked(android.text.Spannable text) {
+        text = shortcutText(text);
+        for (URLSpan span : text.getSpans(0, text.length(), URLSpan.class)) {
+            if (span.getClass() != URLSpan.class) continue;
+            var shortcut = SettingsUiBridge.shortcutSpan(span.getURL());
+            if (shortcut == null) continue;
+            text.setSpan(shortcut, text.getSpanStart(span), text.getSpanEnd(span), text.getSpanFlags(span));
+            text.removeSpan(span);
+        }
         java.util.regex.Matcher urls = android.util.Patterns.WEB_URL.matcher(text);
         while (urls.find()) {
-            if (text.getSpans(urls.start(), urls.end(), android.text.style.URLSpan.class).length > 0) continue;
+            if (text.getSpans(urls.start(), urls.end(), URLSpan.class).length > 0) continue;
             String url = urls.group();
             if (!url.matches("(?i)[a-z]+://.*")) url = "https://" + url;
-            text.setSpan(new android.text.style.URLSpan(url), urls.start(), urls.end(),
+            text.setSpan(new URLSpan(url), urls.start(), urls.end(),
                     android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return text;
@@ -544,6 +554,28 @@ final class ChatBubble {
         return message.html != null && !message.html.isEmpty()
                 ? new android.text.SpannableString(html(message.html.replaceFirst("(?is)<mx-reply>.*?</mx-reply>", "")))
                 : new android.text.SpannableString(message.body);
+    }
+
+    private static final java.util.regex.Pattern SHORTCUT_LINK = java.util.regex.Pattern.compile(
+            "\\[([^\\]\\r\\n]+)]\\((" + SettingsUiBridge.SHORTCUT_PATTERN + ")\\)");
+
+    private static android.text.Spannable shortcutText(android.text.Spannable body) {
+        var links = SHORTCUT_LINK.matcher(body);
+        android.text.SpannableStringBuilder text = null;
+        int removed = 0;
+        while (links.find()) {
+            if (body.getSpans(links.start(), links.end(), URLSpan.class).length != 0) continue;
+            if (text == null) text = new android.text.SpannableStringBuilder(body);
+            int start = links.start() - removed;
+            int end = links.end() - removed;
+            text.delete(links.end(1) - removed, end);
+            text.delete(start, links.start(1) - removed);
+            int length = links.end(1) - links.start(1);
+            text.setSpan(SettingsUiBridge.shortcutSpan(links.group(2)),
+                    start, start + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            removed += end - start - length;
+        }
+        return text == null ? body : text;
     }
 
     @SuppressWarnings("deprecation")

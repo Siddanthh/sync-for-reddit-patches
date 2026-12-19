@@ -15,3 +15,9 @@ internal object SettingsDeepLinkFingerprint : Fingerprint(
     returnType = "V",
     strings = listOf("sync-settings://", "Error loading linked setting"),
 )
+
+internal object SettingsShortcutClickFingerprint : Fingerprint(
+    parameters = listOf("Landroid/view/View;"),
+    returnType = "V",
+    strings = listOf("sync-settings://search", "sync-settings://", "Error loading linked setting"),
+)

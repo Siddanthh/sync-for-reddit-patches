@@ -41,6 +41,7 @@ Fix Reddit Video Links,Mix + Unified,false,Fixes reddit video links (reddit.com/
 Fix Redgifs API,Sync Up,true,"Fixes loading RedGifs media, which RedGifs otherwise refuses.",app/morphe/patches/reddit/customclients/FixRedgifsApiPatch.kt
 Fix redirected threads,Mix,false,Opens threads in subreddits whose thread links the API redirects to a subreddit search.,app/mix/patches/reddit/sync/api/FixThreadPathPatch.kt
 Fix revealing spoilers,Sync Up,true,"Opens a spoiler where it sits when it is tapped, which Sync otherwise answers with ""Missing post information"".",app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/RevealSpoilersPatch.kt
+Fix running out of memory,Sync Up,true,"Lets a thread's screen go once it is closed. Each one used to stay in memory, so a long session filled it and the app crashed.",app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/memory/ReleaseSpeechPatch.kt
 Fix saved post sort,Mix,false,Corrects how Sync reads saved default and per-feed post sorts.,app/mix/patches/reddit/sync/fixes/FixSavedPostSortPatch.kt
 Fix searching for a picture,Sync Up,true,Uses Google Lens for reverse image searches.,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/search/FixImageSearchPatch.kt
 Fix subreddit About and Wiki,Mix,false,Fills empty About and Wiki pages from the subreddit's sidebar widgets and wiki pages.,app/mix/patches/reddit/sync/subreddit/FixSubredditInfoPatch.kt

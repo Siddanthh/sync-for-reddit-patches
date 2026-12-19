@@ -72,7 +72,7 @@ public final class InboxRequests {
 
         Request marked = handled(request);
         Call nativeCall = client.newCall(marked);
-        Call webCall = directCall(target, cookies);
+        Call webCall = directCall(WebSessionPreparation.COOKIE_CLIENT, target, cookies);
         Race race = new Race();
         long deadline = SystemClock.elapsedRealtime() + timeoutMs;
         if (Diagnostics.tracing()) Diagnostics.trace(LOG_TAG, "race timeoutMs=" + timeoutMs);
@@ -94,8 +94,9 @@ public final class InboxRequests {
             WebSessionPreparation.Verified proof = WebSessionPreparation.get(request, chain::proceed);
             String cookies = proof == null ? null : proof.cookiesFor(request);
             if (cookies == null) return nativeResponse;
-            Call call = directCall(request, cookies);
-            call.timeout().timeout(chain.readTimeoutMillis(), TimeUnit.MILLISECONDS);
+            OkHttpClient client = WebSessionPreparation.COOKIE_CLIENT.newBuilder()
+                    .callTimeout(chain.readTimeoutMillis(), TimeUnit.MILLISECONDS).build();
+            Call call = directCall(client, request, cookies);
             Candidate result = listing(call.execute().newBuilder().request(marked).build());
             boolean usable = directUsable(result, proof, request);
             if (Diagnostics.tracing()) Diagnostics.trace(LOG_TAG, "direct fallback status=" + result.response.code()
@@ -116,8 +117,8 @@ public final class InboxRequests {
         return candidate.valid && proof.cookiesFor(request) != null;
     }
 
-    private static Call directCall(Request request, String cookies) {
-        return WebSessionPreparation.COOKIE_CLIENT.newCall(WebSessionPreparation.cookieRequest(
+    private static Call directCall(OkHttpClient client, Request request, String cookies) {
+        return client.newCall(WebSessionPreparation.cookieRequest(
                 request.url().toString(), cookies, request.header("User-Agent")).header("Accept", "application/json").build());
     }
 

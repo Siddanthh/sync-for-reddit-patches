@@ -659,9 +659,7 @@ public final class ChatRepository {
                     .put(RequestBody.create(content.toString(), JSON)).build();
             if (!account.equalsIgnoreCase(CurrentAccount.name()))
                 throw new IOException("Account changed");
-            String eventId = execute(request).optString("event_id", "");
-            if (eventId.isEmpty()) throw new IOException("Chat send returned no event");
-            return eventId;
+            return sent(session, roomId, MESSAGE_EVENT, content, execute(request));
         }, callback);
     }
 
@@ -696,8 +694,9 @@ public final class ChatRepository {
             if (!joined(session, roomId)) throw new IOException("Conversation unavailable");
             HttpUrl target = url("rooms").addPathSegment(roomId).addPathSegment("send")
                     .addPathSegment(STICKER_EVENT).addPathSegment(java.util.UUID.randomUUID().toString()).build();
-            return request(session, target, "PUT", new JSONObject().put("body", sticker.key)
-                    .put("url", sticker.url).put("info", new JSONObject())).optString("event_id", "");
+            JSONObject content = new JSONObject().put("body", sticker.key)
+                    .put("url", sticker.url).put("info", new JSONObject());
+            return sent(session, roomId, STICKER_EVENT, content, request(session, target, "PUT", content));
         }, callback);
     }
 
@@ -719,9 +718,18 @@ public final class ChatRepository {
             if (width > 0 && height > 0) info.put("w", width).put("h", height);
             HttpUrl target = url("rooms").addPathSegment(roomId).addPathSegment("send")
                     .addPathSegment(MESSAGE_EVENT).addPathSegment(java.util.UUID.randomUUID().toString()).build();
-            return request(session, target, "PUT", new JSONObject().put("msgtype", "m.image")
-                    .put("body", "Image").put("url", content).put("info", info)).optString("event_id", "");
+            JSONObject message = new JSONObject().put("msgtype", "m.image")
+                    .put("body", "Image").put("url", content).put("info", info);
+            return sent(session, roomId, MESSAGE_EVENT, message, request(session, target, "PUT", message));
         }, callback);
+    }
+
+    private static String sent(Session session, String roomId, String type, JSONObject content,
+                               JSONObject response) throws IOException {
+        String eventId = response.optString("event_id", "");
+        if (eventId.isEmpty()) throw new IOException("Chat send returned no event");
+        ChatStore.recordSent(session.account, roomId, preview(type, content), System.currentTimeMillis());
+        return eventId;
     }
 
     public static void react(String account, String roomId, String eventId, String emoji,
@@ -1484,8 +1492,12 @@ public final class ChatRepository {
     private static String preview(JSONObject event, JSONObject content) {
         JSONObject unsigned = event.optJSONObject("unsigned");
         if (unsigned != null && unsigned.has("redacted_because")) return "Message deleted";
+        return preview(event.optString("type"), content);
+    }
+
+    private static String preview(String eventType, JSONObject content) {
         if (content == null) return "Message unavailable";
-        if (STICKER_EVENT.equals(event.optString("type"))) return "Sticker";
+        if (STICKER_EVENT.equals(eventType)) return "Sticker";
         String type = content.optString("msgtype", "");
         if ("m.image".equals(type)) return isGif(content) ? "GIF" : "Image";
         String body = content.optString("body", "");

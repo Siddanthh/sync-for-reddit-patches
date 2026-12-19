@@ -29,6 +29,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import app.mix.extension.reddit.Diagnostics;
+import app.mix.extension.syncforreddit.settings.SettingsUiBridge;
 
 /** Renders the text elements of Reddit's RTJSON document in a chat bubble. */
 final class ChatRichText {
@@ -109,6 +110,9 @@ final class ChatRichText {
                 String scheme = Uri.parse(url).getScheme();
                 if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
                     span(out, new URLSpan(url), start, out.length());
+                } else {
+                    URLSpan shortcut = SettingsUiBridge.shortcutSpan(url);
+                    if (shortcut != null) span(out, shortcut, start, out.length());
                 }
                 return true;
             case "spoilertext": case "u/": case "r/": case "c/": case "p/":
