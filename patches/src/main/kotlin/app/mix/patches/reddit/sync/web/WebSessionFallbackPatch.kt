@@ -53,13 +53,21 @@ val webSessionFallbackPatch = patch(
         // Sync's add-account login wipes every cookie first. Instead the current account's session is
         // saved and the login runs in a clean jar, so the new login becomes that account's session.
         LoginCookieRemovalFingerprint.method.apply {
-            replaceInstruction(indexOfCall { it.name.startsWith("removeAllCookie") }, "nop")
-            replaceInstruction(
-                indexOfCall { it.definingClass == "Landroid/webkit/CookieManager;" && it.name == "setCookie" },
-                "nop",
-            )
-            val load = indexOfCall { it.definingClass == "Landroid/webkit/WebView;" && it.name == "loadUrl" }
+            val removeCookies = indexOfCall { it.name.startsWith("removeAllCookie") }
+            val setCookie = indexOfCall {
+                it.definingClass == "Landroid/webkit/CookieManager;" && it.name == "setCookie"
+            }
+            // Modify login WebView may have replaced the native two-register call already.
+            val load = indexOfCall {
+                it.name == "loadUrl" && it.returnType == "V" &&
+                        (it.definingClass == "Landroid/webkit/WebView;" &&
+                                it.parameterTypes == listOf("Ljava/lang/String;") ||
+                                it.definingClass == "Lapp/morphe/extension/shared/fixes/login/ModifyWebViewPatch;" &&
+                                it.parameterTypes == listOf("Landroid/webkit/WebView;", "Ljava/lang/String;"))
+            }
             val (view, url) = getInstruction(load).registersUsed
+            replaceInstruction(removeCookies, "nop")
+            replaceInstruction(setCookie, "nop")
             replaceInstruction(
                 load,
                 "invoke-static { v$view, v$url }, $SESSIONS->startNewAccountLogin(Landroid/webkit/WebView;Ljava/lang/String;)V",

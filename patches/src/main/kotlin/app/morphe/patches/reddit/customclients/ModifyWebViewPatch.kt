@@ -13,11 +13,13 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.returnEarly
 import app.morphe.patches.util.registersUsed
 
 fun modifyWebViewPatch(
     extensionPatch: Array<Patch>,
-    compatible: Array<Compatibility>
+    compatible: Array<Compatibility>,
+    sessionClass: String? = null,
 ) = bytecodePatch(
     name = "Modify login WebView",
     description = "Modify the WebView used for logging into reddit to prevent login issues",
@@ -33,6 +35,11 @@ fun modifyWebViewPatch(
     )
 
     execute {
+        // Keep the session's deferred load controlled by its own selection flag.
+        sessionClass?.let {
+            Fingerprint(definingClass = it, name = "useModifiedLoginWebView",
+                parameters = emptyList(), returnType = "Z").method.returnEarly(true)
+        }
         Fingerprint(
             filters = listOf(
                 methodCall(
@@ -41,7 +48,7 @@ fun modifyWebViewPatch(
                 )
             ),
             custom = { _, classDef ->
-                !classDef.type.startsWith("Lapp/morphe/")
+                !classDef.type.startsWith("Lapp/morphe/") && classDef.type != sessionClass
             }
         ).matchAll().forEach { match ->
             val index = match.instructionMatches[0].index

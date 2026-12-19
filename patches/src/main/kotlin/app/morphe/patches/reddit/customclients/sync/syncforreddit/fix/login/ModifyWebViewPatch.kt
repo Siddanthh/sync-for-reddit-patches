@@ -13,5 +13,6 @@ import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 
 internal val modifyLoginWebView = modifyWebViewPatch(
     extensionPatch = arrayOf(sharedExtensionPatch),
-    compatible = SyncForRedditCompatible
+    compatible = SyncForRedditCompatible,
+    sessionClass = "Lapp/mix/extension/syncforreddit/web/WebSessions;"
 )

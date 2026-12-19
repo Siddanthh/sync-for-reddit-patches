@@ -26,6 +26,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.util.getReference
+import app.morphe.patcher.util.registersUsed
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -459,11 +460,16 @@ private fun hookVideoPlayback() {
 private fun hookCardPreview() {
     CardPreviewFingerprint.method.apply {
         val instructions = implementation!!.instructions.toList()
-        val postGetters = instructions.mapNotNull { it.getReference<MethodReference>() }
-                .filter { it.parameterTypes.isEmpty() &&
-                        runCatching { classDefBy(it.definingClass).sourceFile }.getOrNull() == "Post.java" }
-        val stringGetters = postGetters.filter { it.returnType == "Ljava/lang/String;" }
-        check(stringGetters.size == 2)
+        // Other patches can read additional post fields at the start of this method.
+        // Identify the native link-validity test and the actual image-load argument.
+        fun postStringGetter(index: Int): MethodReference? {
+            val method = instructions[index].getReference<MethodReference>() ?: return null
+            return method.takeIf {
+                it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;" &&
+                        runCatching { classDefBy(it.definingClass).sourceFile }.getOrNull() == "Post.java" &&
+                        instructions.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+            }
+        }
         val heightIndex = instructions.indices.firstOrNull { index ->
             val reference = instructions[index].getReference<MethodReference>()
             reference?.definingClass == definingClass && reference.returnType == "Z" &&
@@ -471,9 +477,33 @@ private fun hookCardPreview() {
                     instructions[index + 1].opcode == Opcode.MOVE_RESULT &&
                     instructions[index + 2].opcode == Opcode.XOR_INT_2ADDR
         } ?: error("Missing card preview height decision")
+        val linkIndex = (0 until heightIndex - 2).lastOrNull { index ->
+            postStringGetter(index) != null &&
+                    instructions[index + 2].getReference<MethodReference>()?.let {
+                        it.parameterTypes == listOf("Ljava/lang/String;") && it.returnType == "Z"
+                    } == true &&
+                    instructions[index + 2].opcode == Opcode.INVOKE_STATIC &&
+                    instructions[index + 2].registersUsed.singleOrNull() ==
+                            (instructions[index + 1] as OneRegisterInstruction).registerA
+        } ?: error("Missing card link-validity test")
+        val linkGetter = postStringGetter(linkIndex)!!
+        val imageCall = instructions.indexOfFirst {
+            it.getReference<MethodReference>()?.let { ref ->
+                ref.definingClass == "Lcom/laurencedawson/reddit_sync/ui/views/images/CustomImageView;" &&
+                        ref.name == "r" && ref.returnType == "V" &&
+                        ref.parameterTypes.firstOrNull()?.toString() == "Ljava/lang/String;"
+            } == true
+        }
+        check(imageCall > heightIndex) { "Missing card image load" }
+        val previewArgument = instructions[imageCall].registersUsed[1]
+        val previewIndex = (heightIndex + 1 until imageCall).lastOrNull { index ->
+            postStringGetter(index)?.definingClass == linkGetter.definingClass &&
+                    (instructions[index + 1] as OneRegisterInstruction).registerA == previewArgument
+        } ?: error("Missing native card preview URL")
+        val previewGetter = postStringGetter(previewIndex)!!
         val postField = instructions.mapNotNull { it.getReference<FieldReference>() }
                 .distinctBy { it.toString() }.single {
-                    it.definingClass == definingClass && it.type == stringGetters.first().definingClass
+                    it.definingClass == definingClass && it.type == linkGetter.definingClass
                 }
         val commentField = instructions.mapNotNull { it.getReference<FieldReference>() }
                 .distinctBy { it.toString() }.single {
@@ -486,18 +516,14 @@ private fun hookCardPreview() {
         }.last {
             it.definingClass == postField.type && it.returnType == "I" && it.parameterTypes.isEmpty()
         }
-        val previewIndex = instructions.indexOfLast {
-            it.getReference<MethodReference>() == stringGetters.last()
-        }
-        check(getInstruction(previewIndex + 1).opcode == Opcode.MOVE_RESULT_OBJECT)
         val postRegister = (getInstruction(previewIndex) as FiveRegisterInstruction).registerC
         val previewRegister = (getInstruction(previewIndex + 1) as OneRegisterInstruction).registerA
         addInstructions(
             previewIndex + 2,
             """
-                invoke-virtual {v$postRegister}, ${stringGetters.first()}
-                move-result-object v$postRegister
-                invoke-static {v$postRegister, v$previewRegister}, $MEDIA_FALLBACK->cardUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                invoke-virtual {v$postRegister}, ${linkGetter}
+                move-result-object t0
+                invoke-static {t0, v$previewRegister}, $MEDIA_FALLBACK->cardUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
                 move-result-object v$previewRegister
             """,
         )
@@ -505,17 +531,17 @@ private fun hookCardPreview() {
         check(getInstruction(bindIndex).opcode == Opcode.RETURN_VOID)
         addInstructions(bindIndex, """
             iget-object t0, p0, ${postField.definingClass}->${postField.name}:${postField.type}
-            invoke-virtual {t0}, ${stringGetters.first()}
+            invoke-virtual {t0}, ${linkGetter}
             move-result-object t0
             invoke-static {p0, t0}, Lapp/mix/extension/syncforreddit/restore/ArchiveMedia;->bind(Landroid/view/View;Ljava/lang/String;)V
             iget-object t0, p0, ${postField.definingClass}->${postField.name}:${postField.type}
-            invoke-virtual {t0}, ${stringGetters.last()}
+            invoke-virtual {t0}, ${previewGetter}
             move-result-object t0
             invoke-static {p0, t0}, Lapp/mix/extension/syncforreddit/restore/ArchiveMedia;->preview(Landroid/view/View;Ljava/lang/String;)V
         """)
         addInstructions(heightIndex + 2, """
             iget-object t0, p0, ${postField.definingClass}->${postField.name}:${postField.type}
-            invoke-virtual {t0}, ${stringGetters.first()}
+            invoke-virtual {t0}, ${linkGetter}
             move-result-object t0
             iget-boolean t1, p0, ${commentField.definingClass}->${commentField.name}:Z
             iget-object t2, p0, ${postField.definingClass}->${postField.name}:${postField.type}

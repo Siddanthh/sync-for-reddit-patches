@@ -17,6 +17,7 @@ import android.webkit.WebView;
 import android.widget.Toast;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.fixes.login.ModifyWebViewPatch;
 
 import org.json.JSONObject;
 
@@ -47,6 +48,14 @@ public final class WebSessions {
     private static volatile boolean loginClearComplete;
 
     private WebSessions() {}
+
+    // Set only by the independent Modify login WebView patch.
+    private static boolean useModifiedLoginWebView() { return false; }
+
+    private static void loadLoginPage(WebView view, String url) {
+        if (useModifiedLoginWebView()) ModifyWebViewPatch.loadUrl(view, url);
+        else view.loadUrl(url);
+    }
 
     private static boolean enter() {
         if (Looper.myLooper() == Looper.getMainLooper())
@@ -184,7 +193,7 @@ public final class WebSessions {
                                         loginUnavailable("cookies not cleared");
                                         return;
                                     }
-                                    if (!loginDetached) view.loadUrl(url);
+                                    if (!loginDetached) loadLoginPage(view, url);
                                 } catch (RuntimeException error) {
                                     loginUnavailable("load failed " + error.getClass().getSimpleName());
                                 } finally {
