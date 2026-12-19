@@ -582,7 +582,8 @@ private fun hookMediaSource() {
                         it.returnType == "Lcom/google/android/exoplayer2/ext/okhttp/OkHttpDataSource${'$'}Factory;" }
         val clientCall = classDefBy(singleton.returnType).methods.single { it.name == "<init>" }
                 .implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
-                .single { it.returnType == "Lokhttp3/OkHttpClient;" }
+                // An upstream request-hook can also return a client here, taking the original as an argument.
+                .single { it.returnType == "Lokhttp3/OkHttpClient;" && it.parameterTypes.isEmpty() }
         val clientClass = classDefBy(clientCall.definingClass)
         val clientGetter = clientClass.methods.single { it.name == clientCall.name &&
                 it.parameterTypes == clientCall.parameterTypes && it.returnType == clientCall.returnType }
