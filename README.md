@@ -2,6 +2,12 @@
 
 Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
+## Downloads
+
+Download the versioned `.mpp` bundle from [GitHub Releases](https://github.com/Siddanthh/sync-for-reddit-patches/releases/latest). Development builds remain available under [Actions](https://github.com/Siddanthh/sync-for-reddit-patches/actions).
+
+A successful main-branch build publishes a release for a new version in `gradle.properties`. Existing releases are left unchanged; increase the version to publish another release.
+
 ## Credits and licensing
 
 This app uses code from Morphe. To learn more, visit http://morphe.software
