@@ -92,6 +92,7 @@ internal fun installSettingsUi() {
         Triple(MORPHE_SETTINGS, "CustomFeedFragment", -105),
         Triple(DIAGNOSTICS_UI, "DiagnosticsFragment", -106),
         Triple(MORPHE_SETTINGS, "FontsFragment", -108),
+        Triple(MORPHE_SETTINGS, "AppearanceFragment", -109),
     ).forEach { (owner, name, mode) ->
         val fragment = mutableClassDefBy(owner.replace(";", "\$$name;"))
         fragment.setSuperClass(base.type)
@@ -202,6 +203,10 @@ internal fun installSettingsUi() {
         move-result-object v2
         invoke-virtual {v1, v2}, $summarySetter
         const-string v0, "morphe_diagnostics_clear"
+        invoke-virtual {p0, v0}, $find
+        move-result-object v1
+        invoke-virtual {v1, v3}, $listenerSetter
+        const-string v0, "morphe_diagnostics_export"
         invoke-virtual {p0, v0}, $find
         move-result-object v1
         invoke-virtual {v1, v3}, $listenerSetter

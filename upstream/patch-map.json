@@ -139,13 +139,16 @@
     "local": "app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt",
     "sharedTargets": []
   },
-  "Diagnostics": {
+  "Diagnostics and crash logging": {
     "candidates": [
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt",
+      "sync-patches/patches/src/main/kotlin/io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt"
     ],
-    "implementation": "Mix",
+    "implementation": "Mix + sazap10",
     "local": "app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/RedditApplication;->onCreate()V"
+    ]
   },
   "Disable Sync for Lemmy bottom sheet": {
     "candidates": [
@@ -552,16 +555,6 @@
     "sharedTargets": [
       "Lpa/d;->t3(I)V",
       "Lcom/laurencedawson/reddit_sync/ui/activities/MainActivity;->onCreate(Landroid/os/Bundle;)V"
-    ]
-  },
-  "Log crashes": {
-    "candidates": [
-      "sync-patches/patches/src/main/kotlin/io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt"
-    ],
-    "implementation": "sazap10",
-    "local": "io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt",
-    "sharedTargets": [
-      "Lcom/laurencedawson/reddit_sync/RedditApplication;->onCreate()V"
     ]
   },
   "Make an address in a post tappable": {

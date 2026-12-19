@@ -3,6 +3,7 @@
     <com.laurencedawson.reddit_sync.ui.preferences.HeaderPreference />
     <PreferenceCategory>
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.CategoryHeaderPreference app:categoryTitle="Reports" />
+        <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference android:key="morphe_diagnostics_export" android:title="Save crash reports to Downloads" android:summary="Keep a copy in Download/SyncCrashes (app-specific storage on Android 9 or older). Private reports are always kept. Exported copies are not cleared by Clear reports." android:defaultValue="true" />
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_capture" android:persistent="false" android:title="Save report now" android:summary="For a problem that isn't a crash: save right after it happens" />
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_share" android:persistent="false" android:title="Share report file" android:summary="No reports saved" />
         <com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncPreference android:key="morphe_diagnostics_clear" android:persistent="false" android:title="Clear reports" />

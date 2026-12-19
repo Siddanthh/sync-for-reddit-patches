@@ -2,6 +2,9 @@ package app.template.patches.redditsync.centerpostmedia
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
+import app.syncit.patches.sync.extension.appearanceSettingsPagePatch
+import app.syncit.patches.sync.extension.appearanceSwitch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableField
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.template.patches.redditsync.centerpostmedia.fingerprints.commentsHtmlTextViewRenderFingerprint
@@ -119,6 +122,13 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
  * - The call site inside CommentsHtmlTextView.J(Lxa/d;Ljava/lang/String;)V that flips the new
  *   field to true is anchored on Lnc/a;'s constructor call (unique in that method).
  */
+private val centerMediaSettingsPatch = resourcePatch {
+    dependsOn(appearanceSettingsPagePatch)
+    execute {
+        appearanceSwitch("morphe_appearance_center_media", "Center media in posts", "Center inline media in post bodies; comments stay left-aligned.")
+    }
+}
+
 val centerPostMediaPatch = bytecodePatch(
     name = "Center media in posts",
     description = "Centers images, GIFs, and videos embedded in a post's own body " +
@@ -127,7 +137,7 @@ val centerPostMediaPatch = bytecodePatch(
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(app.morphe.patches.reddit.customclients.sync.SyncForRedditFreeCompatible)
-    dependsOn(fixCommentImageSizingPatch)
+    dependsOn(fixCommentImageSizingPatch, centerMediaSettingsPatch)
 
     execute {
         // 1. Add the new "is this render for a comment?" field and marker to
@@ -188,6 +198,11 @@ val centerPostMediaPatch = bytecodePatch(
         val centerHelper = MutableMethod(centerHelperDefinition)
         centerHelper.addInstructions(0,
             """
+                const-string v0, "morphe_appearance_center_media"
+                const/4 v1, 0x0
+                invoke-static {v0, v1}, Lapp/morphe/extension/syncforreddit/settings/SyncUpSettings;->flag(Ljava/lang/String;Z)Z
+                move-result v0
+                if-eqz v0, :done
                 iget-boolean v0, p1, Lnc/a;->isComment:Z
                 if-nez v0, :done
 

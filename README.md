@@ -1,6 +1,6 @@
 # Sync Unified 1.8.2
 
-Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK patch execution has been verified for the default selection; on-device behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
+Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 130 catalog entries in this development branch. APK patch execution was verified for v1.8.2; these follow-up changes have not been built or applied to an APK. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
 ## Downloads
 

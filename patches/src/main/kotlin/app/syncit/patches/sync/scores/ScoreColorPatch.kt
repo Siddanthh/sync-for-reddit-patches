@@ -6,6 +6,8 @@ import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.syncit.patches.sync.Constants.SYNC_FOR_REDDIT
 import app.syncit.patches.sync.extension.sharedExtensionPatch
+import app.syncit.patches.sync.extension.runtimeSettingsPatch
+import app.syncit.patches.sync.extension.appearanceSwitch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
@@ -19,16 +21,17 @@ private const val EXTENSION_CLASS_DESCRIPTOR =
 @Suppress("unused")
 val scoreColorPatch = patch(
     name = "Color post scores",
-    default = false,
+    default = true,
     description = "Colors a post's score number orange when positive and purple when negative. " +
             "The more points a post has, the stronger the color. The word points keeps the normal text color."
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(SYNC_FOR_REDDIT)
 
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedExtensionPatch, runtimeSettingsPatch)
 
     execute {
+        appearanceSwitch("morphe_appearance_post_scores", "Color post scores", "Tint positive and negative post scores.")
         colorScoreWrites(postStatsFingerprint.method)
         colorScoreWrites(postHeaderFingerprint.method)
     }
@@ -83,7 +86,8 @@ internal fun scoreSite(instructions: List<Instruction>, anchor: Int): ScoreSite 
     return ScoreSite(append, builder, (result as OneRegisterInstruction).registerA)
 }
 
-internal fun MutableMethod.colorScore(site: ScoreSite, model: String) {
+internal fun MutableMethod.colorScore(site: ScoreSite, model: String, comment: Boolean = false) {
+    val hook = if (comment) "applyComment" else "apply"
     // Stage consecutive arguments so high builder and position registers are also valid.
     addInstructions(
         site.append + 1,
@@ -92,7 +96,7 @@ internal fun MutableMethod.colorScore(site: ScoreSite, model: String) {
             move-result t2
             move-object/from16 t0, v${site.builder}
             move/from16 t1, v${site.start}
-            invoke-static { t0, t1, t2 }, $EXTENSION_CLASS_DESCRIPTOR->apply(Loc/c;II)V
+            invoke-static { t0, t1, t2 }, $EXTENSION_CLASS_DESCRIPTOR->$hook(Loc/c;II)V
         """.trimIndent()
     )
 }

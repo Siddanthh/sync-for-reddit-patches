@@ -1,6 +1,6 @@
 # Sync Unified 1.8.2 patch inventory
 
-Source-level defaults. In-app settings and dependency selection can change behavior. Internal patches are excluded.
+Source-level defaults for this development branch. Appearance and commenter activity patches are included by default but their in-app switches are off; Center media in posts remains opt-in pending renderer consolidation. Internal patches are excluded.
 
 | Patch | Implementation | Default | Description |
 | --- | --- | --- | --- |
@@ -16,10 +16,10 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Choose video quality | Mix | false | Replaces the viewer's HD button on Reddit videos with a choice of the video's renditions. |
 | Choose what the bottom bar shows | Sync Up | true | Hides, replaces or adds navigation buttons. |
 | Clone Sync app | Sync Up | false | Changes the app package name so that the app can be installed more than once, with ".morphe" appended to it unless another name is given. |
-| Color comment scores | SyncIt | false | Colors a comment's score number orange when positive and purple when negative. |
-| Color post scores | SyncIt | false | Colors a post's score number orange when positive and purple when negative. |
+| Color comment scores | SyncIt | true | Colors a comment's score number orange when positive and purple when negative. |
+| Color post scores | SyncIt | true | Colors a post's score number orange when positive and purple when negative. |
 | Custom fonts | Mix | false | Adds fonts picked from files, variable fonts included, to Sync's typeface choices. |
-| Diagnostics | Mix | false | Saves crash reports and reports on request, with optional detailed tracing. |
+| Diagnostics and crash logging | Mix + sazap10 | true | Captures crashes, optionally exports reports to Downloads, and supports on-demand reports and detailed tracing. |
 | Disable ads | Sync Up | true | Removes the ads shown between posts. |
 | Disable Sync for Lemmy bottom sheet | Sync Up | true | Disables the bottom sheet at the startup that asks you to signup to "Sync for Lemmy". |
 | Enable Android debugging | Sync Up | false | Enables Android developer debugging capabilities. Including this patch can slow down the app. |
@@ -56,19 +56,18 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Gather this bundle's settings in one place | Sync Up | true | Groups Sync Up and Sync extras in Settings when available. Existing preference keys stay unchanged. |
 | Gestures for the video player | Sync Up | true | Double tap a video or GIF to play or pause it rather than zoom, drag sideways to seek, and drag up or down after a double tap for volume. |
 | Hacker News Feed | Mix + Unified | false | Integrates Hacker News (news.ycombinator.com) into Reddit Sync as a custom feed. |
-| Hide the card dropdown button | SyncIt | false | Hides the expand button in compact layouts to give post text more room. |
+| Hide the card dropdown button | SyncIt | true | Hides the expand button in compact layouts to give post text more room. |
 | Keep the links in the text of a post | Sync Up | true | Keeps the formatting and links in the body shown under a post, which Sync otherwise discards. |
 | Keep transparency in a picture | Sync Up | true | Draws the transparent parts of a picture opened in the viewer as the background behind it rather than as white. |
 | Keep your place in a feed | Sync Up | true | Returns a feed to the post you were on rather than to the top, where posts have been cleared out of the cache while you were reading. |
 | Keyword filter matching | Mix | false | Adds whole-word, regex, case-sensitive and loose matching to keyword filters, with per-filter toggles and bulk editing. |
 | Load threads whose text contains a dollar sign | Sync Up | true | Stops a thread failing to load when the text in it contains a dollar sign. |
 | Lock an account with a PIN | Sync Up | true | Protects individual accounts with a PIN and optionally locks Sync at startup. |
-| Log crashes | sazap10 | false | Writes every crash to a text file in Download/SyncCrashes, so crashes can be reported without adb. |
 | Make an address in a post tappable | Sync Up | true | Draws a bare address in a post's body as a link. |
 | Make room for a superscript | Sync Up | true | Stops a comment written as superscript being drawn with its top cut off by the author's name above it. |
 | Modify login WebView | Sync Up | true | Modify the WebView used for logging into reddit to prevent login issues |
 | More actions on the floating button | Sync Up | true | Puts up to four of Sync's own actions beside the feed's floating button. |
-| Move the card score to the bottom | SyncIt | false | Places points and comment counts below the title and author in compact card layouts. |
+| Move the card score to the bottom | SyncIt | true | Places points and comment counts below the title and author in compact card layouts. |
 | Name the comment sort a thread is in | Sync Up | true | Shows the active comment sort and labels the suggested sort separately. |
 | Offer reasons when reporting | Sync Up | true | Offers subreddit rules and Reddit's site-wide reasons when reporting posts. |
 | Open links from search | Sync Up | true | Opens Reddit URLs and partial paths pasted into the search panel. |
@@ -84,13 +83,13 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Remove Privacy section | AfterSync | false | Hides the Privacy settings section and includes Remove telemetry. |
 | Remove telemetry | AfterSync + sazap10 | false | Sets both Firebase startup flags and disables runtime reporting and registration. |
 | Repair a gallery Reddit says has failed | Sync Up | true | Tries to recover failed gallery images from i.redd.it. |
-| Repair relative Markdown links | Patcheddit | false | Repairs malformed user and subreddit links before Sync parses HTML. |
+| Repair relative Markdown links | Patcheddit | true | Repairs malformed user and subreddit links before Sync parses HTML. |
 | Report a Sync problem | Sync Up + Unified | true | Offers session recording and prepares a GitHub issue with build details. |
 | Restore deleted content | Mix + Unified | true | Restores archived posts, comments and media. Supports automatic, manual and combined comment recovery. |
 | Send a message without a subject | Sync Up | true | Sends a message to a person without asking for a subject, which Reddit never shows: a new message arrives as a Reddit Chat message. |
 | Show a hidden profile from the archive | Sync Up | true | Fills in a profile from Project Arctic Shift when Reddit answers with nothing. |
 | Show a subreddit's banner on its feed | Sync Up | true | Draws the banner a subreddit sets at the top of its posts, rather than only on its About page. |
-| Show commenter's top subreddits | SyncIt | false | Shows 1 to 5 communities based on recent public Arctic Shift activity. Defaults to 3. |
+| Show commenter's top subreddits | SyncIt | true | Shows 1 to 5 communities based on recent public Arctic Shift activity. Defaults to 3. |
 | Show media in a comment where it sits | Sync Up | true | Draws a link in a comment as the picture or video it points at rather than as a chip naming where it goes. |
 | Show polls | Sync Up | true | Shows poll choices, results and closing time with a link to vote. |
 | Show posts hidden from a profile | Sync Up | true | Adds a chip to a profile that fills in the posts and comments its author has taken off it, from Project Arctic Shift. |

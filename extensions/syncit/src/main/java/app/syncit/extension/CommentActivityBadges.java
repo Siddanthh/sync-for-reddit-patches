@@ -42,13 +42,23 @@ public final class CommentActivityBadges {
     private static final String USER_AGENT = "SyncIt/1.4.0 (+https://github.com/OgunHva/SyncIt)";
 
     private static final int SAMPLE = 100;
-    public static String activityCount() { return "3"; }
-    public static String cacheHours() { return "24"; }
-    private static final int TOP = Integer.parseInt(activityCount());
+    private static final int MAX_TOP = 5;
+    private static boolean enabled() {
+        return RuntimeSettings.enabled("morphe_appearance_comment_activity");
+    }
+
+    private static int activityCount() {
+        return Math.max(1, Math.min(MAX_TOP,
+                RuntimeSettings.number("morphe_appearance_activity_count", 3)));
+    }
+
+    private static long cacheTtl() {
+        return Math.max(1, Math.min(168,
+                RuntimeSettings.number("morphe_appearance_activity_cache", 24))) * 3600000L;
+    }
     private static final int PENDING_LIMIT = 128;
     private static final int CACHE_ENTRIES = 512;
 
-    private static final long CACHE_TTL_MS = Long.parseLong(cacheHours()) * 60L * 60L * 1000L;
     private static final long FAILURE_TTL_MS = 30L * 60L * 1000L;
 
     /** Authors currently bound to a header view, so a late answer only lands on the right comment. */
@@ -86,7 +96,7 @@ public final class CommentActivityBadges {
         if (header == null) return;
         // Unbind recycled rows even if the next author is missing or removed.
         bound.remove(header);
-        if (author == null) return;
+        if (!enabled() || author == null) return;
         String name = author.trim().toLowerCase(java.util.Locale.ROOT);
         if (name.isEmpty() || name.equals("[deleted]") || name.equals("[removed]")) {
             return;
@@ -115,18 +125,23 @@ public final class CommentActivityBadges {
             String summary = "";
             boolean failed = true;
             try {
+                if (!enabled()) {
+                    inFlight.remove(name);
+                    return;
+                }
                 summary = fetch(name);
                 failed = false;
             } catch (Throwable ignored) {
                 // An unreachable archive leaves the comment as it was.
             }
 
-            remember(name, summary, failed);
-            inFlight.remove(name);
-
-            String result = summary;
-            if (!result.isEmpty()) {
-                main.post(() -> showAll(name, result));
+            try {
+                if (!enabled()) return;
+                remember(name, summary, failed);
+                String result = summary;
+                if (!result.isEmpty()) main.post(() -> showAll(name, result));
+            } finally {
+                inFlight.remove(name);
             }
         });
     }
@@ -147,7 +162,7 @@ public final class CommentActivityBadges {
     }
 
     private static void show(TextView view, String author, String summary) {
-        if (summary == null || summary.isEmpty()) {
+        if (!enabled() || summary == null || summary.isEmpty()) {
             return;
         }
 
@@ -156,11 +171,18 @@ public final class CommentActivityBadges {
         }
 
         view.post(() -> {
-            if (!author.equals(bound.get(view))) {
+            if (!enabled() || !author.equals(bound.get(view))) {
                 return;
             }
 
-            String line = "Active in " + summary;
+            String[] entries = summary.split(", ");
+            int count = Math.min(entries.length, activityCount());
+            StringBuilder lineBuilder = new StringBuilder("Active in ");
+            for (int i = 0; i < count; i++) {
+                if (i != 0) lineBuilder.append(", ");
+                lineBuilder.append(entries[i]);
+            }
+            String line = lineBuilder.toString();
             if (view.getText().toString().contains(line)) {
                 return;
             }
@@ -174,7 +196,7 @@ public final class CommentActivityBadges {
         Map<String, Integer> counts = new HashMap<>();
 
         int sampled = collect("comments/search", author, counts);
-        if (sampled < 10) {
+        if (sampled < 10 && enabled()) {
             // Someone who posts more than they comment would show nothing from comments alone.
             collect("posts/search", author, counts);
         }
@@ -190,7 +212,7 @@ public final class CommentActivityBadges {
         });
 
         StringBuilder summary = new StringBuilder();
-        for (int i = 0; i < Math.min(TOP, ranked.size()); i++) {
+        for (int i = 0; i < Math.min(MAX_TOP, ranked.size()); i++) {
             if (i > 0) {
                 summary.append(", ");
             }
@@ -231,6 +253,7 @@ public final class CommentActivityBadges {
     }
 
     private static String get(String url) throws IOException {
+        if (!enabled()) throw new IOException("Commenter activity disabled");
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(8000);
         connection.setReadTimeout(8000);
@@ -266,7 +289,7 @@ public final class CommentActivityBadges {
             return null;
         }
 
-        if (android.os.SystemClock.elapsedRealtime() > entry.expiresAt) {
+        if (android.os.SystemClock.elapsedRealtime() - entry.createdAt > (entry.failed ? FAILURE_TTL_MS : cacheTtl())) {
             cache.remove(author);
             return null;
         }
@@ -274,17 +297,18 @@ public final class CommentActivityBadges {
     }
 
     private static void remember(String author, String summary, boolean failed) {
-        long ttl = failed ? FAILURE_TTL_MS : CACHE_TTL_MS;
-        cache.put(author, new Cached(summary, android.os.SystemClock.elapsedRealtime() + ttl));
+        cache.put(author, new Cached(summary, android.os.SystemClock.elapsedRealtime(), failed));
     }
 
     private static final class Cached {
         final String summary;
-        final long expiresAt;
+        final long createdAt;
+        final boolean failed;
 
-        Cached(String summary, long expiresAt) {
+        Cached(String summary, long createdAt, boolean failed) {
             this.summary = summary;
-            this.expiresAt = expiresAt;
+            this.createdAt = createdAt;
+            this.failed = failed;
         }
     }
 }
