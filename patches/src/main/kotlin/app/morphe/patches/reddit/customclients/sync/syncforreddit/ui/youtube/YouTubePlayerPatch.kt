@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.returnEarly
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
@@ -33,7 +34,7 @@ private fun MutableMethod.standInWith(call: String) {
 @Suppress("unused")
 val youTubePlayerPatch = bytecodePatch(
     name = "Play a YouTube video where Sync's player cannot",
-    description = "Opens YouTube videos in a web view if the built-in player fails.",
+    description = "When Sync's built-in YouTube player fails, opens the embedded web player or a selected external app.",
     default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
@@ -43,7 +44,17 @@ val youTubePlayerPatch = bytecodePatch(
 
     compatibleWith(*SyncForRedditCompatible)
 
+    val playback = stringOption(
+        "youtube-playback", "webview", null, "YouTube fallback",
+        "Use webview (default), external (Android's link handler), or an Android package name for a specific YouTube app.",
+        false,
+        validator = { value -> value != null && (value == "webview" || value == "external" ||
+            Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+").matches(value)) },
+    )
+
     execute {
+        Fingerprint(definingClass = EXTENSION_CLASS_DESCRIPTOR, name = "playbackMode")
+            .method.returnEarly(playback.value ?: "webview")
         Fingerprint(
             definingClass = EXTENSION_CLASS_DESCRIPTOR,
             name = "isPatchIncluded",

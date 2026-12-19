@@ -20,7 +20,7 @@ private const val EXTENSION_CLASS_DESCRIPTOR =
 @Suppress("unused")
 val repairGalleryPatch = bytecodePatch(
     name = "Repair a gallery Reddit says has failed",
-    description = "Tries to recover failed gallery images from i.redd.it.",
+    description = "Tries to recover failed or expired gallery images from i.redd.it, preserving captions.",
     default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)

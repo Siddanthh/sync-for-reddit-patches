@@ -6,9 +6,14 @@ import app.mix.extension.syncforreddit.media.video.RedditVideoLinkExtension;
 /** Feature switches are rewritten independently. The URL register has one writer. */
 public final class LinkRouter {
     private LinkRouter() {}
+    public static boolean normalizeReddit() { return false; }
     public static boolean shares() { return false; }
     public static boolean videos() { return false; }
     public static boolean feeds() { return false; }
+
+    public static String normalized(String url) {
+        return normalizeReddit() ? LinkNormalizer.normalize(url) : url;
+    }
 
     public static boolean consumed(String url) {
         return url != null && shares() && FixSLinksPatch.patchResolveSLink(url);

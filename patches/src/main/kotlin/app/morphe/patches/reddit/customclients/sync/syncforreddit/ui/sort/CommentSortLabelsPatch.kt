@@ -1,5 +1,6 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.sort
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -12,6 +13,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.morphe.patches.util.requireExtensionMethods
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -34,7 +36,7 @@ private const val STRING = "Ljava/lang/String;"
 @Suppress("unused")
 val commentSortLabelsPatch = bytecodePatch(
     name = "Name the comment sort a thread is in",
-    description = "Shows the active comment sort and labels the suggested sort separately.",
+    description = "Shows the active and suggested comment sorts correctly and preserves explicit sorting when opening a comment permalink.",
     default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
@@ -49,7 +51,36 @@ val commentSortLabelsPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->$LABEL_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$KEY_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$CHOSEN_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->threadUrl(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
         )
+
+        // The permalink request used to silently drop an explicit sort. Use the existing
+        // CommentSorts extension and keep the UI label hooks below independent.
+        Fingerprint(
+            definingClass = "Ly8/g;",
+            name = "f",
+            returnType = STRING,
+            parameters = listOf("Landroid/content/Context;", STRING, STRING, STRING, STRING, "Z"),
+            accessFlags = listOf(AccessFlags.STATIC),
+            strings = listOf("comments/", "/_/", "suggested", "&sort="),
+        ).method.apply {
+            val code = implementation!!.instructions
+            val exit = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }.single()
+            val returned = (code[exit] as OneRegisterInstruction).registerA
+            val comment = implementation!!.registerCount - 3
+            val sort = implementation!!.registerCount - 2
+            // The native URL builder must keep both of these parameters intact until return.
+            if (returned > 15 || comment > 15 || sort > 15 ||
+                code.any { it is BuilderOffsetInstruction && it.target.location.index == exit } ||
+                code.any { it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA in listOf(comment, sort) } ||
+                code.any { it.opcode.setsWideRegister() && (it as? OneRegisterInstruction)?.registerA in listOf(comment - 1, sort - 1) }) {
+                throw PatchException("Unsupported Sync comments URL builder")
+            }
+            addInstructions(exit, """
+                invoke-static {v$returned, v$comment, v$sort}, $EXTENSION_CLASS_DESCRIPTOR->threadUrl(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v$returned
+            """.trimIndent())
+        }
 
         // The toolbar: the whole decision is answered here, with Sync's own write of the result.
         // The fragment's toolbar field keeps its ButterKnife name, and both it and the call that
