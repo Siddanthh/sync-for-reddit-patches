@@ -35,7 +35,7 @@ jobs:
 
   release:
     needs: build
-    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/integrate-1.9.0')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -57,6 +57,10 @@ jobs:
           version=$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' gradle.properties | tr -d '\r')
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Invalid bundle version: $version"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_TYPE" == branch && "$GITHUB_REF_NAME" != main && "$version" != *-* ]]; then
+            echo "::error::Only prereleases may be published from integration branches"
             exit 1
           fi
           tag="v$version"

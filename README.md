@@ -1,10 +1,10 @@
-# Sync Unified 1.9.0
+# Sync Unified 1.9.0-rc.1
 
 Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 137 catalog entries (132 enabled, 5 opt-in). The expanded default selection is based on an earlier multi-bundle configuration; on-device behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
 ## Downloads
 
-Download the versioned `.mpp` bundle from [GitHub Releases](https://github.com/Siddanthh/sync-for-reddit-patches/releases/latest). Development builds remain available under [Actions](https://github.com/Siddanthh/sync-for-reddit-patches/actions).
+Download the versioned `.mpp` bundle from [GitHub Releases](https://github.com/Siddanthh/sync-for-reddit-patches/releases). Development builds remain available under [Actions](https://github.com/Siddanthh/sync-for-reddit-patches/actions).
 
 A successful main-branch build publishes a release for a new version in `gradle.properties`. Existing releases are left unchanged; increase the version to publish another release.
 
@@ -16,12 +16,15 @@ This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/pa
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
 
-## Version 1.9.0
+## Version 1.9.0-rc.1
+
+- Prerelease for compatibility feedback. The complete integrated bundle has not been verified against the APK or on-device.
 
 - Restored eight missing features: image post Markdown rendering, award-data handling, RedGifs link ID normalization, retired media host fallback, retired messaging handoff, Amazon-link report suppression, notification permission prompt and image peek repairs.
 - Enabled 46 additional patches that were selected in the earlier configuration, including the consolidated telemetry removal and web session. Features that have in-app toggles keep those toggles unchanged.
 - Fixed deleted-comment recovery's fingerprint collision with Filter comments by resolving the model from the native restore request constructor.
 - The earlier 123-patch recovery selection applied successfully to Sync Free v23.06.30-13:39 in a local verification overlay (Morphe Desktop 2.7.0). The subsequent compatibility, diagnostics, and runtime settings changes have not yet been built or applied to the APK. On-device behavior remains unverified.
+- Improved automatic and manual deleted-content recovery, comment expansion, random subreddit handling, Reddit video identity and DASH playback, and YouTube playback with custom package support.
 - Consolidated Diagnostics and Log crashes, exposed appearance and commenter activity as off-by-default in-app settings, and enabled relative Markdown link repair. See [runtime settings](docs/runtime-settings-follow-up.md) and [compatibility improvements](docs/compatibility-follow-up.md).
 
 ## Version 1.8.2
