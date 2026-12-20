@@ -16,8 +16,8 @@ private const val BASE_ACTIVITY_CLASS =
     "Lcom/laurencedawson/reddit_sync/ui/activities/BaseActivity;"
 private const val BASE_MATERIAL_ACTIVITY_CLASS =
     "Lcom/laurencedawson/reddit_sync/ui/activities/BaseMaterialActivity;"
-private const val SYNC_DRAWER_LAYOUT_CLASS =
-    "Lcom/laurencedawson/reddit_sync/ui/views/drawer/SyncDrawerLayout;"
+private const val DRAWER_LAYOUT_CLASS =
+    "Landroidx/drawerlayout/widget/DrawerLayout;"
 private const val OVERLAPPING_PANELS_LAYOUT_CLASS =
     "Lcom/laurencedawson/reddit_sync/discord/OverlappingPanelsLayout;"
 private const val EXTENSION_CLASS = Constants.PREDICTIVE_BACK_EXTENSION_CLASS
@@ -28,8 +28,6 @@ private const val UNREGISTER_CALL =
     "invoke-static {p0}, $EXTENSION_CLASS->unregister(Landroid/app/Activity;)V"
 private const val ON_RESUMED_CALL =
     "invoke-static {p0}, $EXTENSION_CLASS->onResumed(Landroid/app/Activity;)V"
-private const val ON_DRAWER_ATTACHED_CALL =
-    "invoke-static {p0}, $EXTENSION_CLASS->onViewAttached(Landroid/view/View;)V"
 private const val ON_PANEL_UPDATE_CALL =
     "invoke-static {p0}, $EXTENSION_CLASS->onOverlayUpdate(Landroid/view/View;)V"
 private const val ON_FEED_CHANGED_CALL =
@@ -176,18 +174,33 @@ val predictiveBackExitPatch = bytecodePatch(
 
         onResume.addInstructions(0, ON_RESUMED_CALL)
 
-        // Patch 4: SyncDrawerLayout.onAttachedToWindow - let the extension
-        // attach a drawer state listener, which covers drawer opens by button,
-        // menu, and touch drag alike (no other single hook can observe a
-        // drawer drag that rolls back to closed).
-        val syncDrawerLayout = mutableClassDefByOrNull(SYNC_DRAWER_LAYOUT_CLASS)
-            ?: throw PatchException("Class $SYNC_DRAWER_LAYOUT_CLASS not found")
-
-        val drawerAttached = syncDrawerLayout.methods.firstOrNull {
-            it.name == "onAttachedToWindow" && it.returnType == "V" && it.parameterTypes.isEmpty()
-        } ?: throw PatchException("SyncDrawerLayout.onAttachedToWindow not found")
-
-        drawerAttached.addInstructions(0, ON_DRAWER_ATTACHED_CALL)
+        // Patch 4: hook the native drawer dispatch methods. The listener
+        // interface and SimpleDrawerListener are obfuscated in Sync's APK.
+        // Open/close dispatch sets the native state before notifying listeners.
+        val drawer = mutableClassDefByOrNull(DRAWER_LAYOUT_CLASS)
+            ?: throw PatchException("Class $DRAWER_LAYOUT_CLASS not found")
+        val slide = drawer.methods.single {
+            it.name == "dispatchOnDrawerSlide" && it.returnType == "V" &&
+                it.parameterTypes == listOf("Landroid/view/View;", "F")
+        }
+        val transitions = listOf("Opened", "Closed").map { event ->
+            val method = drawer.methods.single {
+                it.name == "dispatchOnDrawer$event" && it.returnType == "V" &&
+                    it.parameterTypes == listOf("Landroid/view/View;")
+            }
+            val stateWrite = method.implementation!!.instructions.withIndex().single {
+                it.value.opcode == Opcode.IPUT &&
+                    ((it.value as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.FieldReference)
+                        ?.let { field -> field.definingClass.startsWith("Landroidx/drawerlayout/widget/DrawerLayout\$") && field.type == "I" } == true
+            }.index
+            Triple(method, stateWrite, event)
+        }
+        slide.addInstructions(0,
+            "invoke-static {p0, p2}, $EXTENSION_CLASS->onDrawerSlide(Landroid/view/View;F)V")
+        transitions.forEach { (method, stateWrite, event) ->
+            method.addInstructions(stateWrite + 1,
+                "invoke-static {p0}, $EXTENSION_CLASS->onDrawer$event(Landroid/view/View;)V")
+        }
 
         // Patch 5: OverlappingPanelsLayout.w(F,F) - the main choke point of
         // panel state changes (touch drags and programmatic opens alike);

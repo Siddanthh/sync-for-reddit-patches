@@ -1,4 +1,4 @@
-# Sync Unified 1.9.0-rc.1
+# Sync Unified 1.9.0-rc.2
 
 Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 137 catalog entries (132 enabled, 5 opt-in). The expanded default selection is based on an earlier multi-bundle configuration; on-device behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
@@ -15,6 +15,12 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.9.0-rc.2
+
+- Fixed a startup crash caused by an obfuscated AndroidX drawer listener referenced by Predictive back gesture. The patch now hooks Sync's native drawer dispatch methods.
+- Corrected video, escaped link and comment sort fingerprints for Sync Free 23033.
+- No patch defaults changed. This is still a prerelease; on-device verification is pending.
 
 ## Version 1.9.0-rc.1
 

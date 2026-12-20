@@ -6,8 +6,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 
-import androidx.drawerlayout.widget.DrawerLayout;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.WeakHashMap;
@@ -29,9 +27,8 @@ import java.util.WeakHashMap;
  *       window attaches, since the system dispatcher drops pre-attach
  *       registrations).</li>
  *   <li>{@code onResumed} from BaseMaterialActivity.onResume.</li>
- *   <li>{@code onViewAttached} from SyncDrawerLayout.onAttachedToWindow, which
- *       attaches a drawer state listener covering drawer opens by button,
- *       menu, and drag alike.</li>
+ *   <li>Native DrawerLayout dispatch hooks covering drawer opens by button,
+ *       menu, and drag alike without referencing obfuscated listener classes.</li>
  *   <li>{@code onOverlayUpdate} at the end of
  *       OverlappingPanelsLayout.w(F,F), the main choke point of panel state
  *       changes.</li>
@@ -47,7 +44,6 @@ public final class PredictiveBackFix {
     private static final String MAIN_ACTIVITY =
             "com.laurencedawson.reddit_sync.ui.activities.MainActivity";
 
-    private static final WeakHashMap<View, Boolean> TRACKED_DRAWERS = new WeakHashMap<>();
 
     /**
      * Re-probes after a register decision. During activity launch the app's
@@ -97,42 +93,35 @@ public final class PredictiveBackFix {
         updateRegistration(activity);
     }
 
-    /** Hooked into SyncDrawerLayout.onAttachedToWindow. */
-    public static void onViewAttached(View view) {
-        if (Build.VERSION.SDK_INT < 34) {
-            return;
-        }
-        Activity owner = activityOf(view);
-        if (owner == null) {
-            return;
-        }
-        if (TRACKED_DRAWERS.put(view, Boolean.TRUE) != null) {
-            return; // Already listening on this drawer instance
-        }
-        if (!(view instanceof DrawerLayout)) {
-            return;
-        }
-        final Activity activity = owner;
-        ((DrawerLayout) view).addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
-            @Override
-            public void onDrawerSlide(View drawerView, float slideOffset) {
-                if (slideOffset > 0.02f && !BackCallbackHelper.isRegisteredFor(activity)) {
-                    BackCallbackHelper.register(activity);
-                }
-            }
+    // Sync's bundled DrawerLayout listener and adapter are obfuscated. Hook
+    // its native dispatch methods instead of creating a listener of our own.
+    private static Activity drawerActivity(View drawer) {
+        if (Build.VERSION.SDK_INT < 34) return null;
+        if (drawer == null || !drawer.getClass().getName().equals(
+                "com.laurencedawson.reddit_sync.ui.views.drawer.SyncDrawerLayout")) return null;
+        Activity activity = activityOf(drawer);
+        return activity != null && MAIN_ACTIVITY.equals(activity.getClass().getName())
+                ? activity : null;
+    }
 
-            @Override
-            public void onDrawerOpened(View drawerView) {
-                BackCallbackHelper.register(activity);
-            }
+    public static void onDrawerSlide(View drawer, float offset) {
+        Activity activity = drawerActivity(drawer);
+        if (activity == null) return;
+        if (offset > 0.02f && !BackCallbackHelper.isRegisteredFor(activity)) {
+            BackCallbackHelper.register(activity);
+        } else if (offset == 0f) {
+            // A cancelled drawer drag may not dispatch an actual close event.
+            updateRegistration(activity);
+        }
+    }
 
-            @Override
-            public void onDrawerClosed(View drawerView) {
-                // The drawer closing may have returned the app to root state;
-                // hand the gesture to the system again.
-                updateRegistration(activity);
-            }
-        });
+    public static void onDrawerOpened(View drawer) {
+        Activity activity = drawerActivity(drawer);
+        if (activity != null) BackCallbackHelper.register(activity);
+    }
+
+    public static void onDrawerClosed(View drawer) {
+        updateRegistration(drawerActivity(drawer));
     }
 
     /** Hooked into the end of OverlappingPanelsLayout.w(F,F). */
