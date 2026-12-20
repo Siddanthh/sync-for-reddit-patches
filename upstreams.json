@@ -1,17 +1,35 @@
 {
   "AfterSync": {
     "branch": "main",
-    "reviewed": null,
+    "history": [
+      {
+        "commit": "c57ce74733695a1b6a72bddb418971c3e2cad04d",
+        "note": "Only gradlew.bat differs from the supplied source snapshot; no patch or extension changes. Retain the unified Gradle wrapper."
+      }
+    ],
+    "reviewed": "c57ce74733695a1b6a72bddb418971c3e2cad04d",
     "url": "https://github.com/ram-prices/AfterSync"
   },
   "SyncIt": {
     "branch": "main",
-    "reviewed": null,
+    "history": [
+      {
+        "commit": "d53b58a585920d8c33637a8647f1bbc5fef9802f",
+        "note": "Only gradlew.bat differs from the supplied source snapshot; no patch or extension changes. Retain the unified Gradle wrapper."
+      }
+    ],
+    "reviewed": "d53b58a585920d8c33637a8647f1bbc5fef9802f",
     "url": "https://github.com/OgunHva/SyncIt"
   },
   "SyncPatch": {
     "branch": "main",
-    "reviewed": null,
+    "history": [
+      {
+        "commit": "9cc17aa4853ccf9cc1f3506881d3259f13c449b0",
+        "note": "Only gradlew.bat differs from the supplied source snapshot; no patch or extension changes. Retain the unified Gradle wrapper."
+      }
+    ],
+    "reviewed": "9cc17aa4853ccf9cc1f3506881d3259f13c449b0",
     "url": "https://github.com/burakdede0/SyncPatch"
   },
   "mix-patches": {
@@ -31,7 +49,13 @@
   },
   "sync-patches": {
     "branch": "main",
-    "reviewed": null,
+    "history": [
+      {
+        "commit": "db91688c4ee68fabbbd3162e8d68c9f4c08eda8a",
+        "note": "Only gradlew.bat differs from the supplied source snapshot; no patch or extension changes. Retain the unified Gradle wrapper."
+      }
+    ],
+    "reviewed": "db91688c4ee68fabbbd3162e8d68c9f4c08eda8a",
     "url": "https://github.com/sazap10/sync-patches"
   },
   "sync-up": {

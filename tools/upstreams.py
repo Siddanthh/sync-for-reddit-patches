@@ -26,8 +26,12 @@ def save(path, obj):
 def snapshot(repo):
     with tempfile.TemporaryDirectory() as folder:
         def git(*args):
-            return subprocess.check_output(["git", "-C", folder, *args], timeout=180,
-                                           env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+            # Trust only this newly created, private temporary repository. On Windows
+            # sandboxed Git can see its owner as Administrators rather than the current user.
+            private_repo = Path(folder).resolve().as_posix()
+            return subprocess.check_output(
+                ["git", "-c", f"safe.directory={private_repo}", "-C", folder, *args],
+                timeout=180, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
         git("init", "--bare", "--quiet")
         git("fetch", "--quiet", "--no-tags", "--depth=1", repo["url"] + ".git",
             "refs/heads/" + repo["branch"])

@@ -161,6 +161,7 @@ public final class OkHttpRequestHook {
         interceptors.add(new app.morphe.extension.syncforreddit.http.posts.CrosspostGalleriesPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.ui.haptics.HapticsInterceptor());
         interceptors.add(new FixMoreCommentsPatch());
+        interceptors.add(new app.morphe.extension.syncforreddit.http.random.RandomSubredditPatch());
         interceptors.add(new SubmitPicturePatch());
         interceptors.add(new InsertPicturePatch());
         return interceptors;

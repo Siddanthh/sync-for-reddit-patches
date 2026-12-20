@@ -443,7 +443,10 @@
   },
   "Fix loading more comments": {
     "candidates": [
+      "patcheddit/extensions/shared/library/src/main/java/app/morphe/extension/shared/fixes/api/RedditCommentContext.java",
+      "patcheddit/extensions/shared/library/src/main/java/app/morphe/extension/shared/fixes/comments/MoreChildrenResponsePatch.java",
       "patcheddit/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/morecomments/FixMoreCommentsPatch.kt",
+      "revanced-redditsync/src/extension/app/revanced/extension/syncforreddit/CommentTransport.java",
       "revanced-redditsync/src/extension/app/revanced/extension/syncforreddit/FixLoadMoreCommentsPatch.java",
       "revanced-redditsync/src/patches/SyncCompatPatches.kt",
       "revanced-redditsync/upstream/extensions/syncforreddit/src/main/java/app/revanced/extension/syncforreddit/FixLoadMoreCommentsPatch.java",
@@ -451,9 +454,11 @@
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/comments/FixMoreCommentsPatch.java",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/FixMoreCommentsPatch.kt"
     ],
-    "implementation": "Sync Up + Unified",
+    "implementation": "Sync Up + TheLastWallaby + Patcheddit + Unified",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/FixMoreCommentsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lc9/c;->a(Landroid/content/Context;ILorg/json/JSONObject;Ljava/util/ArrayList;IZZLjava/lang/String;)V"
+    ]
   },
   "Fix opening albums": {
     "candidates": [
@@ -480,10 +485,13 @@
   },
   "Fix r/random": {
     "candidates": [
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/random/RandomSubredditPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/random/RandomSubredditPatch.kt",
+      "patcheddit/extensions/shared/library/src/main/java/app/morphe/extension/shared/fixes/feed/RandomSubreddit.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/random/RandomSubredditPatch.java",
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/random/FixRandomSubredditPatch.kt"
     ],
-    "implementation": "Mix",
-    "local": "app/mix/patches/reddit/sync/upstream/humzakh/fix/random/RandomSubredditPatch.kt",
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/random/FixRandomSubredditPatch.kt",
     "sharedTargets": []
   },
   "Fix redirected threads": {
@@ -615,7 +623,9 @@
     ],
     "implementation": "TheLastWallaby + Unified",
     "local": "app/unified/compat/HandleAwardDataPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lc9/c;->a(Landroid/content/Context;ILorg/json/JSONObject;Ljava/util/ArrayList;IZZLjava/lang/String;)V"
+    ]
   },
   "Haptic feedback (Experimental)": {
     "candidates": [

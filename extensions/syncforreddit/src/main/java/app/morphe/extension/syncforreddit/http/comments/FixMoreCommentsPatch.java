@@ -1,3 +1,8 @@
+/*
+ * Comment recovery: Sync Up; completion-order lookup adapted from TheLastWallaby/revanced-redditsync,
+ * and placement indexing/continuation ordering from wchill/patcheddit.
+ * See CREDITS.md and notices/ for source attribution and license terms.
+ */
 package app.morphe.extension.syncforreddit.http.comments;
 
 import androidx.annotation.NonNull;
@@ -13,12 +18,23 @@ import app.mix.extension.syncforreddit.web.RequestForms;
 import okhttp3.Call;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Map;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.atomic.AtomicLong;
+import app.morphe.extension.syncforreddit.ui.sort.CommentSorts;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
@@ -93,11 +109,63 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
                 .build();
     }
 
-    private static final ExecutorService fetching = Executors.newFixedThreadPool(AT_ONCE, job -> {
+    private static final int WORKERS = 6;
+    private static final long SOFT_LIMIT = TimeUnit.SECONDS.toNanos(5);
+    private static final long HARD_LIMIT = TimeUnit.SECONDS.toNanos(30);
+    private static final long PEEK_LIMIT = 4L * 1024 * 1024;
+    private static final int MAX_PLACEMENTS = 10_000;
+    private static final java.util.regex.Pattern REDDIT_ID =
+            java.util.regex.Pattern.compile("[a-zA-Z0-9]{1,64}");
+    private static final AtomicLong retryUntilNanos = new AtomicLong();
+    private static final ExecutorService fetching = new ThreadPoolExecutor(
+            WORKERS, WORKERS, 0L, TimeUnit.SECONDS, new ArrayBlockingQueue<>(24), job -> {
         Thread thread = new Thread(job, "sync-up-more-comments");
         thread.setDaemon(true);
         return thread;
     });
+
+    // Adapted from Patcheddit's placement cache. Only IDs, parent IDs and depths are
+    // retained, not the contents of comments or account credentials.
+    private static final Map<String, Placement> placements = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Placement> eldest) {
+            return size() > MAX_PLACEMENTS;
+        }
+    };
+
+    private static final Map<String, String> commentPosts = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+            return size() > MAX_PLACEMENTS;
+        }
+    };
+
+    private static final class Placement {
+        final String parent;
+        final int depth;
+        Placement(String parent, int depth) {
+            this.parent = parent;
+            this.depth = depth;
+        }
+    }
+
+    private static final class Page {
+        final JSONArray nodes;
+        Page(JSONArray nodes) { this.nodes = nodes; }
+    }
+
+    private static final class Attempt {
+        final Page page;
+        final int status;
+        final boolean tryAlternate;
+        Attempt(Page page, int status, boolean tryAlternate) {
+            this.page = page;
+            this.status = status;
+            this.tryAlternate = tryAlternate;
+        }
+    }
+
+    private interface Caller {
+        Response fetch(Request request) throws IOException;
+    }
 
     /**
      * What Sync asks of Reddit beside the comments themselves, and what has to be asked for
@@ -138,94 +206,87 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
         HttpUrl url = request.url();
 
         if (!HOST.equals(url.host()) || !PATH.equals(url.encodedPath())) {
-            return chain.proceed(request);
+            Response response = chain.proceed(request);
+            if (!nativePlacementHook() && HOST.equals(url.host())
+                    && url.encodedPath().contains("/comments/")) {
+                rememberThread(response);
+            }
+            return response;
         }
 
         String link = idOf(asked(request, "link_id"));
         List<String> children = named(asked(request, "children"));
-        if (link == null || children.isEmpty()) {
-            // Nothing to go on, so it is left to fail the way it would have anyway rather than
-            // guessed at.
-            Logger.printInfo(() -> "A view more named no comments, left alone");
+        if (link == null || !validId(link) || children.isEmpty()) {
             return chain.proceed(request);
         }
+        if (coolingDown()) return unavailable(request, 429);
 
         try {
-            long began = System.currentTimeMillis();
+            long began = System.nanoTime();
             JSONArray things = new JSONArray();
             Set<String> delivered = new HashSet<>();
-            Response last = null;
-
-            if (children.size() == 1) {
-                // One comment, and everything that hangs from it, in one answer.
-                Response only = chain.proceed(comment(request, link, children.get(0), MOST_COMMENTS));
-                if (!only.isSuccessful() || only.body() == null) {
-                    Logger.printInfo(() -> "Could not read a view more: HTTP " + only.code());
-                    return only;
-                }
-                String body = only.body().string();
-                only.close();
-                last = only;
-                JSONArray page = commentsIn(body);
-                if (page == null) return gone(request);
-                gather(page, new HashSet<>(children), false, things, delivered);
+            List<String> now = children.subList(0, Math.min(AT_ONCE, children.size()));
+            Page[] pages;
+            if (now.size() == 1) {
+                Attempt result = lookup(chain::proceed, chain.call(), request,
+                        link, now.get(0), MOST_COMMENTS);
+                if (result.page == null) return unavailable(request, result.status);
+                pages = new Page[]{result.page};
             } else {
-                List<String> now = children.subList(0, Math.min(AT_ONCE, children.size()));
-                String[] bodies = fetchEach(request, link, now);
-                long tookAll = System.currentTimeMillis() - began;
-
-                // What could not be read goes back first with the rest, in the order it was
-                // asked, to be asked for again next time rather than lost.
-                List<String> left = new ArrayList<>();
-                String parent = null;
-                int read = 0;
-                for (int i = 0; i < now.size(); i++) {
-                    String body = bodies[i];
-                    if (body == null) {
-                        left.add(now.get(i));
-                        continue;
-                    }
-                    String wanted = now.get(i);
-                    try {
-                        JSONArray page = commentsIn(body);
-                        String candidate = parentOf(page, wanted);
-                        if (candidate == null) {
-                            left.add(wanted);
-                            continue;
-                        }
-                        Set<String> one = new HashSet<>();
-                        one.add(wanted);
-                        gather(page, one, false, things, delivered);
-                        if (parent == null) parent = candidate;
-                        read++;
-                    } catch (JSONException malformed) {
-                        // Do not lose successful siblings because one page was malformed.
-                        left.add(wanted);
-                    }
-                }
-                if (read == 0) {
-                    Logger.printInfo(() -> "Could not read any of a view more");
-                    return gone(request);
-                }
-                left.addAll(children.subList(now.size(), children.size()));
-                // Overlapping subtrees can contain IDs that were also requested separately.
-                left.removeAll(delivered);
-                if (!left.isEmpty() && parent != null) {
-                    things.put(more(left, parent));
-                }
-                int got = read;
-                int remaining = left.size();
-                Logger.printDebug(() -> "A view more: fetched " + got + " of " + now.size()
-                        + " at once in " + tookAll + "ms, " + remaining + " left for later");
+                pages = fetchEach(chain.call(), request, link, now);
+            }
+            if (chain.call().isCanceled() || Thread.currentThread().isInterrupted()) {
+                throw new IOException("Comment expansion canceled");
             }
 
-            int found = things.length();
-            Logger.printDebug(() -> "A view more asked for " + children.size()
-                    + " comments under " + link + "; answered with " + found);
-            return respond(request, last, envelope(reconcileContinuations(things, delivered)));
+            // Consume only validated pages, in the originally requested order.
+            for (int i = 0; i < now.size(); i++) {
+                Page page = pages[i];
+                if (page == null) continue;
+                Set<String> wanted = new HashSet<>();
+                wanted.add(now.get(i));
+                gather(page.nodes, wanted, false, things, delivered);
+            }
+            if (delivered.isEmpty()) return unavailable(request, 503);
+
+            // Use known placement from Reddit, NOT the first successful sibling's parent.
+            // On a cache miss, preserve the original expansion instead of losing a child
+            // or attaching it to an unrelated branch.
+            Map<String, List<String>> remaining = new LinkedHashMap<>();
+            Map<String, Integer> depths = new LinkedHashMap<>();
+            String explicitParent = asked(request, "parent_id");
+            for (String id : children) {
+                if (delivered.contains(id)) continue;
+                Placement placement;
+                synchronized (placements) {
+                    placement = placements.get(placementKey(link, id));
+                }
+                if (placement == null && validParent(link, explicitParent)) {
+                    placement = new Placement(explicitParent, -1);
+                }
+                if (placement == null) {
+                    Logger.printDebug(() -> "View more placement was not available; retaining expansion");
+                    return unavailable(request, 503);
+                }
+                remaining.computeIfAbsent(placement.parent, ignored -> new ArrayList<>()).add(id);
+                if (placement.depth >= 0) depths.putIfAbsent(placement.parent, placement.depth);
+            }
+            for (Map.Entry<String, List<String>> entry : remaining.entrySet()) {
+                JSONObject continuation = more(entry.getValue(), entry.getKey());
+                Integer depth = depths.get(entry.getKey());
+                if (depth != null) continuation.getJSONObject("data").put("depth", depth);
+                things.put(continuation);
+            }
+
+            JSONArray reconciled = reconcileContinuations(things, delivered);
+            JSONArray ordered = orderThings(reconciled, new HashSet<>(children), delivered);
+            int found = delivered.size();
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - began);
+            Logger.printDebug(() -> "A view more delivered " + found + " comments in " + elapsed + "ms");
+            return respond(request, null, envelope(ordered));
         } catch (JSONException ex) {
             Logger.printInfo(() -> "Could not read the comments behind a view more", ex);
-            return gone(request);
+            return unavailable(request, 503);
         }
     }
 
@@ -311,88 +372,299 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
         Set<String> seen = new HashSet<>();
         for (String id : children.split(",")) {
             String trimmed = id.trim();
-            if (!trimmed.isEmpty() && seen.add(trimmed)) {
+            if (trimmed.startsWith("t1_")) trimmed = trimmed.substring(3);
+            if (validId(trimmed) && seen.add(trimmed)) {
                 ids.add(trimmed);
             }
         }
         return ids;
     }
 
-    /** A comment and everything hanging from it, without the ancestors above it. */
-    private static Request comment(Request request, String link, String id, String limit) {
-        return request.newBuilder()
-                .get()
+    private static boolean validId(String id) {
+        return id != null && REDDIT_ID.matcher(id).matches();
+    }
+
+    private static boolean validParent(String link, String parent) {
+        return parent != null && (parent.equals("t3_" + link)
+                || (parent.startsWith("t1_") && validId(parent.substring(3))));
+    }
+
+    private static String placementKey(String post, String child) {
+        return post + ":" + child;
+    }
+
+    /** Set by the patch only when the native parser matches the verified Free APK. */
+    public static boolean nativePlacementHook() { return false; }
+
+    /**
+     * Called at entry to the native parser. No response is parsed twice, including large
+     * comment listings and listings restored from Volley's cache. The kind and JSON are
+     * the original arguments; only immutable identifiers are retained.
+     */
+    public static void rememberNative(int kind, JSONObject data) {
+        if (data == null || (kind != 1 && kind != 9)) return;
+        try {
+            String post = data.optString("link_id", "");
+            post = post.startsWith("t3_") ? post.substring(3) : null;
+            String parent = data.optString("parent_id", "");
+            if (!validId(post)) {
+                if (parent.startsWith("t3_")) post = parent.substring(3);
+                else if (parent.startsWith("t1_")) {
+                    synchronized (placements) { post = commentPosts.get(parent.substring(3)); }
+                }
+            }
+            if (validId(post)) rememberNode(post, kind == 9 ? "more" : "t1", data);
+        } catch (RuntimeException ignored) {
+            // Indexing must never prevent the original parser from running.
+        }
+    }
+
+    private static void rememberNode(String post, String kind, JSONObject data) {
+        String parent = data.optString("parent_id");
+        if (!validParent(post, parent)) return;
+        Placement placement = new Placement(parent, data.optInt("depth", -1));
+        synchronized (placements) {
+            if ("more".equals(kind)) {
+                JSONArray ids = data.optJSONArray("children");
+                if (ids != null) for (int j = 0; j < ids.length(); j++) {
+                    String id = ids.optString(j);
+                    if (id.startsWith("t1_")) id = id.substring(3);
+                    if (validId(id)) placements.put(placementKey(post, id), placement);
+                }
+            } else if ("t1".equals(kind)) {
+                String id = data.optString("id");
+                if (validId(id)) {
+                    commentPosts.put(id, post);
+                    placements.put(placementKey(post, id), placement);
+                }
+            }
+        }
+    }
+
+    /** Record known placement before gather clears replies. */
+    private static void rememberPage(String post, JSONArray nodes, int depth) {
+        if (nodes == null || depth > 128) return;
+        for (int i = 0; i < nodes.length(); i++) {
+            JSONObject node = nodes.optJSONObject(i);
+            JSONObject data = node == null ? null : node.optJSONObject("data");
+            if (data == null) continue;
+            String kind = node.optString("kind");
+            rememberNode(post, kind, data);
+            if ("t1".equals(kind)) rememberPage(post, repliesOf(data), depth + 1);
+        }
+    }
+
+    /** Non-destructive and bounded: a failed/truncated peek never consumes the real reply. */
+    private static void rememberThread(Response response) {
+        if (!response.isSuccessful() || response.body() == null ||
+                response.body().contentLength() > PEEK_LIMIT) return;
+        try (ResponseBody peek = response.peekBody(PEEK_LIMIT + 1)) {
+            String text = peek.string();
+            JSONArray listings = new JSONArray(text);
+            String post = postIn(listings);
+            if (post != null) rememberPage(post, commentsIn(listings), 0);
+        } catch (Exception ignored) {
+            // Optional placement index; leave the original response untouched.
+        }
+    }
+
+    private static String requestSort(Request request) {
+        String sort = CommentSorts.sheetKey(CommentSorts.chosen(asked(request, "sort")));
+        if (sort == null) return null;
+        switch (sort) {
+            case "best": return "confidence";
+            case "top": case "new": case "old": case "controversial":
+            case "qa": case "random": case "live": return sort;
+            default: return null; // Suggested/unknown: let Reddit select the order.
+        }
+    }
+
+    /** Preserve Sync's headers and parameters, changing only the requested Reddit route. */
+    private static Request comment(Request request, String link, String id, String limit,
+                                   boolean alternate) {
+        HttpUrl.Builder url = new HttpUrl.Builder().scheme("https").host(HOST)
+                .addPathSegment("comments");
+        if (alternate) {
+            url.addPathSegment(link + ".json").addQueryParameter("comment", id)
+                    .addQueryParameter("depth", "10");
+        } else {
+            url.addPathSegment(link).addPathSegment("_").addPathSegment(id + ".json");
+        }
+        url.addQueryParameter("limit", limit)
+                .addQueryParameter("context", "0")
+                .addQueryParameter(SHOW_MEDIA, "1")
+                .addQueryParameter(AUTHOR_PICTURES, "true");
+        String sort = requestSort(request);
+        if (sort != null) url.addQueryParameter("sort", sort);
+        return request.newBuilder().get()
                 .removeHeader("Content-Length")
                 .removeHeader("Content-Type")
                 .removeHeader("Transfer-Encoding")
                 .removeHeader("If-None-Match")
                 .removeHeader("If-Modified-Since")
-                .url(new HttpUrl.Builder()
-                        .scheme("https").host(HOST)
-                        .addPathSegment("comments").addPathSegment(link)
-                        .addPathSegment("_").addPathSegment(id + ".json")
-                        .addQueryParameter("limit", limit)
-                        .addQueryParameter("context", "0")
-                        .addQueryParameter(SHOW_MEDIA, "1")
-                        .addQueryParameter(AUTHOR_PICTURES, "true")
-                        .build())
-                .build();
+                .url(url.build()).build();
     }
 
-    /**
-     * Fetches each of these comments, with what hangs from it, all at the same time.
-     *
-     * @return The answer for each, in the order asked, or null for one that could not be read.
-     */
-    private static String[] fetchEach(Request request, String link, List<String> ids) {
-        String[] bodies = new String[ids.size()];
-        List<Call> calls = new ArrayList<>();
-        List<Future<String>> running = new ArrayList<>();
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        try {
-            for (String id : ids) {
-                Call call = ThreadClient.INSTANCE.newCall(comment(request, link, id, UNDER_EACH));
-                calls.add(call);
-                running.add(fetching.submit(() -> {
-                    try (Response answered = call.execute()) {
-                        if (answered.isSuccessful() && answered.body() != null) {
-                            return answered.body().string();
-                        }
-                        Logger.printInfo(() -> "Comment lookup HTTP " + answered.code());
-                        return null;
-                    }
-                }));
-            }
-            // Only this thread publishes results. A late call cannot change the returned batch.
-            for (int i = 0; i < running.size(); i++) {
-                Future<String> task = running.get(i);
+    private static long retryRemainingNanos() {
+        long until = retryUntilNanos.get();
+        return until == 0L ? 0L : Math.max(0L, until - System.nanoTime());
+    }
+
+    private static boolean coolingDown() {
+        return retryRemainingNanos() > 0;
+    }
+
+    private static void throttle(Response response) {
+        if (response.code() != 429) return;
+        long seconds = 30;
+        String retryAfter = response.header("Retry-After");
+        if (retryAfter != null) {
+            try {
+                seconds = Long.parseLong(retryAfter.trim());
+            } catch (NumberFormatException notSeconds) {
                 try {
-                    long remaining = Math.max(0L, deadline - System.nanoTime());
-                    bodies[i] = task.get(remaining, TimeUnit.NANOSECONDS);
-                } catch (java.util.concurrent.TimeoutException timeout) {
-                    calls.get(i).cancel();
-                    task.cancel(true);
+                    java.text.SimpleDateFormat date = new java.text.SimpleDateFormat(
+                            "EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US);
+                    date.setLenient(false);
+                    java.util.Date until = date.parse(retryAfter);
+                    if (until != null) seconds = (until.getTime() - System.currentTimeMillis() + 999L) / 1000L;
+                } catch (java.text.ParseException ignored) { }
+            }
+        }
+        long delay = TimeUnit.SECONDS.toNanos(Math.max(1, Math.min(86400, seconds)));
+        long until = System.nanoTime() + delay;
+        // Avoid newer atomic update APIs on older Android versions.
+        long previous;
+        do {
+            previous = retryUntilNanos.get();
+            if (previous != 0L && until - previous <= 0L) return;
+        } while (!retryUntilNanos.compareAndSet(previous, until));
+    }
+
+    private static Attempt attempt(Caller caller, Request request, String link, String id,
+                                   String limit, boolean alternate) throws IOException {
+        if (coolingDown()) return new Attempt(null, 429, false);
+        try (Response response = caller.fetch(comment(request, link, id, limit, alternate))) {
+            int status = response.code();
+            throttle(response);
+            if (!response.isSuccessful() || response.body() == null) {
+                return new Attempt(null, status, status == 404);
+            }
+            try {
+                JSONArray listings = new JSONArray(response.body().string());
+                if (!link.equals(postIn(listings))) return new Attempt(null, 503, false);
+                JSONArray nodes = commentsIn(listings);
+                rememberPage(link, nodes, 0);
+                String parent = parentOf(nodes, id);
+                if (validParent(link, parent)) return new Attempt(new Page(nodes), status, false);
+                // A valid thread with no focal ID can be retried once on the alternate route.
+                return new Attempt(null, 503, nodes != null);
+            } catch (JSONException invalid) {
+                return new Attempt(null, 503, false);
+            }
+        }
+    }
+
+    /** Wallaby's alternate focused listing, only after a missing focal ID or HTTP 404. */
+    private static Attempt lookup(Caller caller, Call outer, Request request, String link,
+                                  String id, String limit) throws IOException {
+        Attempt first = attempt(caller, request, link, id, limit, false);
+        if (first.page != null || !first.tryAlternate || coolingDown() ||
+                outer.isCanceled() || Thread.currentThread().isInterrupted()) return first;
+        return attempt(caller, request, link, id, limit, true);
+    }
+
+    private static final class Lookup implements Caller {
+        private Call current;
+        private boolean canceled;
+        @Override public Response fetch(Request request) throws IOException {
+            Call call;
+            synchronized (this) {
+                if (canceled) throw new IOException("Comment lookup canceled");
+                call = ThreadClient.INSTANCE.newCall(request);
+                current = call;
+            }
+            return call.execute();
+        }
+        synchronized void cancel() {
+            canceled = true;
+            if (current != null) current.cancel();
+        }
+    }
+
+    private static final class IndexedPage {
+        final int index;
+        final Page page;
+        IndexedPage(int index, Page page) { this.index = index; this.page = page; }
+    }
+
+    /** Completion-order waiting (Wallaby), request-order delivery (Sync Up). */
+    private static Page[] fetchEach(Call outer, Request request, String link, List<String> ids)
+            throws IOException {
+        Page[] pages = new Page[ids.size()];
+        ExecutorCompletionService<IndexedPage> completed = new ExecutorCompletionService<>(fetching);
+        List<Future<IndexedPage>> running = new ArrayList<>();
+        List<Lookup> lookups = new ArrayList<>();
+        long start = System.nanoTime();
+        boolean gotPage = false;
+        try {
+            for (int i = 0; i < ids.size() && !coolingDown() && !outer.isCanceled(); i++) {
+                final int index = i;
+                Lookup task = new Lookup();
+                try {
+                    Future<IndexedPage> future = completed.submit(() ->
+                            new IndexedPage(index, lookup(task, outer, request, link,
+                                    ids.get(index), UNDER_EACH).page));
+                    running.add(future);
+                    lookups.add(task);
+                } catch (RejectedExecutionException busy) {
+                    // A different expansion occupies the bounded queue; keep the remaining IDs.
+                    break;
+                }
+            }
+            int outstanding = running.size();
+            while (outstanding > 0 && !outer.isCanceled()) {
+                Future<IndexedPage> done = completed.poll();
+                if (done == null) {
+                    long deadline = start + (gotPage ? SOFT_LIMIT : HARD_LIMIT);
+                    long remaining = deadline - System.nanoTime();
+                    if (remaining <= 0 || coolingDown()) break;
+                    done = completed.poll(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(100)),
+                            TimeUnit.NANOSECONDS);
+                    if (done == null) continue;
+                }
+                outstanding--;
+                try {
+                    IndexedPage page = done.get();
+                    pages[page.index] = page.page;
+                    gotPage |= page.page != null;
                 } catch (java.util.concurrent.ExecutionException failed) {
-                    Logger.printInfo(() -> "Comment lookup failed: " + failed.getCause().getClass().getSimpleName());
+                    Logger.printDebug(() -> "Comment lookup failed: " + failed.getCause().getClass().getSimpleName());
                 }
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
+            throw new IOException("Comment expansion interrupted", interrupted);
         } finally {
             for (int i = 0; i < running.size(); i++) {
                 if (!running.get(i).isDone()) {
-                    calls.get(i).cancel();
+                    lookups.get(i).cancel();
                     running.get(i).cancel(true);
                 }
             }
         }
-        return bodies;
+        if (outer.isCanceled()) throw new IOException("Comment expansion canceled");
+        return pages;
     }
 
     /** @return What the comment that was fetched hangs from, as Reddit names it, or null. */
     @Nullable
     private static String parentOf(JSONArray page, String wanted) {
-        if (page == null) return null;
+        return parentOf(page, wanted, 0);
+    }
+
+    private static String parentOf(JSONArray page, String wanted, int depth) {
+        if (page == null || depth > 64) return null;
         for (int i = 0; i < page.length(); i++) {
             JSONObject node = page.optJSONObject(i);
             if (node == null || !"t1".equals(node.optString("kind"))) continue;
@@ -402,7 +674,7 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
                 String parent = data.optString("parent_id", "");
                 return parent.isEmpty() ? null : parent;
             }
-            String found = parentOf(repliesOf(data), wanted);
+            String found = parentOf(repliesOf(data), wanted, depth + 1);
             if (found != null) return found;
         }
         return null;
@@ -430,14 +702,23 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
 
     /** A thread is two listings, the post first and its comments second. */
     @Nullable
-    private static JSONArray commentsIn(String body) throws JSONException {
-        JSONArray listings = new JSONArray(body);
-        if (listings.length() < 2) {
-            return null;
-        }
+    private static JSONArray commentsIn(JSONArray listings) {
+        if (listings.length() < 2) return null;
         JSONObject comments = listings.optJSONObject(1);
         JSONObject data = comments == null ? null : comments.optJSONObject("data");
         return data == null ? null : data.optJSONArray("children");
+    }
+
+    @Nullable
+    private static String postIn(JSONArray listings) {
+        JSONObject listing = listings.optJSONObject(0);
+        JSONObject data = listing == null ? null : listing.optJSONObject("data");
+        JSONArray children = data == null ? null : data.optJSONArray("children");
+        JSONObject post = children == null || children.length() != 1 ? null : children.optJSONObject(0);
+        if (post == null || !"t3".equals(post.optString("kind"))) return null;
+        JSONObject postData = post.optJSONObject("data");
+        String id = postData == null ? null : postData.optString("id");
+        return validId(id) ? id : null;
     }
 
     /**
@@ -447,6 +728,12 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
      */
     private static void gather(@Nullable JSONArray children, Set<String> wanted, boolean inside,
                                JSONArray things, Set<String> delivered) throws JSONException {
+        gather(children, wanted, inside, things, delivered, 0);
+    }
+
+    private static void gather(@Nullable JSONArray children, Set<String> wanted, boolean inside,
+                               JSONArray things, Set<String> delivered, int depth) throws JSONException {
+        if (depth > 128) throw new JSONException("Comment tree too deep");
         if (children == null) {
             return;
         }
@@ -481,7 +768,7 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
                 data.put("replies", "");
                 things.put(node);
             }
-            gather(replies, wanted, take, things, delivered);
+            gather(replies, wanted, take, things, delivered, depth + 1);
         }
     }
 
@@ -496,12 +783,14 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
         return data == null ? null : data.optJSONArray("children");
     }
 
-    // Overlapping focused pages can include a continuation for a comment
-    // delivered on another page. Preserve each parent and the first row position.
+    // Combine paged placeholders per verified parent, keeping the first row position.
+    // Empty placeholders (continue thread links) retain their native representation.
     private static JSONArray reconcileContinuations(JSONArray things, Set<String> delivered)
             throws JSONException {
         JSONArray result = new JSONArray();
-        java.util.Map<String, Set<String>> byParent = new java.util.HashMap<>();
+        Map<String, JSONObject> first = new LinkedHashMap<>();
+        Map<String, Set<String>> pending = new LinkedHashMap<>();
+        List<JSONObject> ordered = new ArrayList<>();
         for (int i = 0; i < things.length(); i++) {
             JSONObject node = things.getJSONObject(i);
             JSONObject data = node.optJSONObject("data");
@@ -509,19 +798,80 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
             String parent = data == null ? "" : data.optString("parent_id", "");
             if (!"more".equals(node.optString("kind")) || ids == null || ids.length() == 0
                     || parent.isEmpty()) {
-                result.put(node);
+                ordered.add(node);
                 continue;
             }
-            Set<String> seen = byParent.computeIfAbsent(parent, key -> new HashSet<>());
-            List<String> left = new ArrayList<>();
+            JSONObject prior = first.get(parent);
+            if (prior == null) {
+                first.put(parent, node);
+                ordered.add(node);
+            } else {
+                JSONObject priorData = prior.getJSONObject("data");
+                priorData.put("count", Math.max(priorData.optInt("count"), data.optInt("count")));
+                if (!priorData.has("depth") && data.has("depth")) priorData.put("depth", data.getInt("depth"));
+            }
+            Set<String> left = pending.computeIfAbsent(parent, key -> new LinkedHashSet<>());
             for (int j = 0; j < ids.length(); j++) {
                 String id = ids.optString(j, "");
-                if (!id.isEmpty() && !delivered.contains(id) && seen.add(id)) left.add(id);
+                if (validId(id) && !delivered.contains(id)) left.add(id);
             }
-            if (left.size() == ids.length()) result.put(node);
-            else if (!left.isEmpty()) result.put(more(left, parent));
+        }
+        for (JSONObject node : ordered) {
+            JSONObject data = node.optJSONObject("data");
+            String parent = data == null ? "" : data.optString("parent_id", "");
+            if (first.get(parent) == node) {
+                Set<String> ids = pending.get(parent);
+                if (ids.isEmpty()) continue;
+                String id = ids.iterator().next();
+                data.put("id", id);
+                data.put("name", "t1_" + id);
+                data.put("children", new JSONArray(ids));
+                data.put("count", Math.max(data.optInt("count"), ids.size()));
+            }
+            result.put(node);
         }
         return result;
+    }
+
+    // Some Sync paths walk the flat response in order. Preserve sibling order and
+    // emit each parent before its descendants, refusing an orphan or a cycle.
+    private static JSONArray orderThings(JSONArray things, Set<String> requested,
+                                         Set<String> delivered) throws JSONException {
+        List<JSONObject> roots = new ArrayList<>();
+        Map<String, List<JSONObject>> replies = new LinkedHashMap<>();
+        int comments = 0;
+        for (int i = 0; i < things.length(); i++) {
+            JSONObject node = things.getJSONObject(i);
+            JSONObject data = node.getJSONObject("data");
+            String parent = data.optString("parent_id", "");
+            String parentId = parent.startsWith("t1_") ? parent.substring(3) : null;
+            if (parentId != null && requested.contains(parentId) && !delivered.contains(parentId)) {
+                throw new JSONException("Unresolved requested parent");
+            }
+            List<JSONObject> siblings = parentId != null && delivered.contains(parentId)
+                    ? replies.computeIfAbsent(parentId, key -> new ArrayList<>()) : roots;
+            siblings.add(node);
+            if ("t1".equals(node.optString("kind"))) comments++;
+        }
+        JSONArray ordered = new JSONArray();
+        ArrayDeque<Iterator<JSONObject>> stack = new ArrayDeque<>();
+        stack.push(roots.iterator());
+        while (!stack.isEmpty()) {
+            Iterator<JSONObject> branch = stack.peek();
+            if (!branch.hasNext()) {
+                stack.pop();
+                continue;
+            }
+            JSONObject node = branch.next();
+            ordered.put(node);
+            if ("t1".equals(node.optString("kind"))) {
+                comments--;
+                List<JSONObject> children = replies.get(node.getJSONObject("data").optString("id"));
+                if (children != null) stack.push(children.iterator());
+            }
+        }
+        if (comments != 0) throw new JSONException("Invalid comment parent graph");
+        return ordered;
     }
 
     /** The shape the old endpoint answered in. */
@@ -556,14 +906,20 @@ public class FixMoreCommentsPatch extends PatchedditInterceptor {
                 .build();
     }
 
-    private static Response gone(Request request) {
-        return new Response.Builder()
-                .message("Gone")
-                .code(HttpURLConnection.HTTP_GONE)
+    /** Return a retryable failure instead of a false empty success or a permanent Gone. */
+    private static Response unavailable(Request request, int code) {
+        int status = coolingDown() || code == 429 ? 429 :
+                (code == 401 || code == 403 ? code : 503);
+        Response.Builder builder = new Response.Builder()
+                .message(status == 429 ? "Too Many Requests" : "Comment expansion unavailable")
+                .code(status)
                 .protocol(Protocol.HTTP_1_1)
                 .request(request)
-                .header("Content-Type", "application/json")
-                .body(ResponseBody.create("{}", MediaType.get("application/json")))
-                .build();
+                .header("Content-Type", "application/json");
+        if (status == 429) {
+            long remaining = retryRemainingNanos();
+            builder.header("Retry-After", String.valueOf(Math.max(1, (remaining + 999999999L) / 1000000000L)));
+        }
+        return builder.body(ResponseBody.create("{}", MediaType.get("application/json"))).build();
     }
 }

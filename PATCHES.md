@@ -46,12 +46,12 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Fix Imgur links | Sync Up | true | Resolves Imgur links in the app instead of through Sync's proxy, which no longer exists. |
 | Fix install source lookup | Mix | true | Avoids the startup and Sync Ultra settings crash on Android 10 and older, where the install-source check needs Android 11. |
 | Fix links broken by Reddit's escaping | Sync Up | true | Opens a link whose address contains an underscore or other punctuation. |
-| Fix loading more comments | Sync Up + Unified | true | Loads sibling threads with bounded concurrency and deduplicates returned comments. |
+| Fix loading more comments | Sync Up + TheLastWallaby + Patcheddit + Unified | true | Loads missing comments in bounded parallel batches, preserves sort and verified parent placement, and respects rate limits. |
 | Fix OAuth rate-limit date parsing | Mix | true | Reads Reddit's rate-limit response dates on devices using non-English locales. |
 | Fix opening albums | Sync Up + ReVanced RedditSync | true | Checks the requested post ID and inherits gallery media only from a matching crosspost parent. |
 | Fix Other discussions | Mix | true | Uses Reddit search for Other discussions and applies the selected sort. |
 | Fix post thumbnails | Sync Up | true | Fixes loading post thumbnails by correcting their URLs. |
-| Fix r/random | Mix | true | Restores random subreddit functionality by fetching from an alternative API. |
+| Fix r/random | Sync Up + Unified | true | Restores random subreddit selection using RedditRand with a Reddit-search fallback or Reddit search only. |
 | Fix Reddit Video Links | Mix + Unified | true | Fixes reddit video links (reddit.com/link/.../video) so they open in the native video player. |
 | Fix Redgifs API | Sync Up | true | Fixes loading RedGifs media, which RedGifs otherwise refuses. |
 | Fix RedGifs link IDs | TheLastWallaby + Unified | true | Normalizes RedGifs links with trailing slashes and query parameters before extracting their IDs. |
