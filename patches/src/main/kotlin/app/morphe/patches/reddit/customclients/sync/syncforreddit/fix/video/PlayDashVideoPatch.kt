@@ -50,8 +50,8 @@ val playDashVideoPatch = bytecodePatch(
             store.getReference<FieldReference>()?.name == "mSource") { "Unsupported video source setter" }
         for (method in listOf(init, autoplay)) {
             val refs = method.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
-            check(refs.any { it.definingClass.endsWith("/DashMediaSource$Factory;") && it.name == "createMediaSource" } &&
-                refs.any { it.definingClass.endsWith("/HlsMediaSource$Factory;") && it.name == "createMediaSource" }) {
+            check(refs.any { it.definingClass.endsWith("/DashMediaSource\$Factory;") && it.name == "createMediaSource" } &&
+                refs.any { it.definingClass.endsWith("/HlsMediaSource\$Factory;") && it.name == "createMediaSource" }) {
                 "Native DASH and HLS playback branches are required"
             }
         }
