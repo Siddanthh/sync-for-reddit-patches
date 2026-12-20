@@ -40,7 +40,7 @@ val playDashVideoPatch = bytecodePatch(
             it.name == "initPlayer" && it.parameterTypes == listOf("Z") && it.returnType == "V"
         }
         val autoplay = Fingerprint(
-            accessFlags = listOf(AccessFlags.STATIC),
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
             parameters = listOf("Ljava/lang/String;"),
             returnType = MEDIA_SOURCE,
             custom = { _, cls -> cls.sourceFile == "ExoplayerUtils.java" },

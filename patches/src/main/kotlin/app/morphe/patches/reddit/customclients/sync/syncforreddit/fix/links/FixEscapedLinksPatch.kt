@@ -40,8 +40,8 @@ val fixEscapedLinksPatch = bytecodePatch(
             name = "q",
             returnType = "Z",
             parameters = listOf("Ljava/lang/String;"),
-            strings = listOf("?is_gallery=true", "https://www.reddit.com/r/"),
-            accessFlags = listOf(AccessFlags.STATIC),
+            strings = listOf("https://www.reddit.com/r/", "?is_gallery=true"),
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
         ).method.apply {
             if (implementation!!.registerCount < 2) throw PatchException("Unsupported Sync gallery classifier")
             val first = implementation!!.instructions.first()

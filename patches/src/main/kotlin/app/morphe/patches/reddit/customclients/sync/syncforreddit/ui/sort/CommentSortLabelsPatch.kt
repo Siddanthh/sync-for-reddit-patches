@@ -61,7 +61,7 @@ val commentSortLabelsPatch = bytecodePatch(
             name = "f",
             returnType = STRING,
             parameters = listOf("Landroid/content/Context;", STRING, STRING, STRING, STRING, "Z"),
-            accessFlags = listOf(AccessFlags.STATIC),
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
             strings = listOf("comments/", "/_/", "suggested", "&sort="),
         ).method.apply {
             val code = implementation!!.instructions

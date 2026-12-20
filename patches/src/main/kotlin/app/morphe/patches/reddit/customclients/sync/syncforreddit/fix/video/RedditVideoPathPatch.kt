@@ -15,7 +15,7 @@ internal val redditVideoPathPatch = bytecodePatch {
     dependsOn(sharedExtensionPatch)
     execute {
         val method = Fingerprint(
-            accessFlags = listOf(AccessFlags.STATIC),
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
             parameters = listOf("Ljava/lang/String;"),
             returnType = "Ljava/lang/String;",
             strings = listOf("/HLSPlaylist.m3u8", "/DASHPlaylist.mpd", "/DASH_9_6_M"),
