@@ -8,19 +8,10 @@
 package app.mix.patches.reddit.sync.upstream.humzakh.fix.redditvideolink
 
 import app.mix.patches.reddit.sync.shared.Constants.COMPATIBILITY_SYNC
-
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.patch.classDefBy
-import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.linkRouterPatch
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.enableRoute
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.video.redditVideoPathPatch
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.util.smali.ExternalLabel
-import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
-import com.android.tools.smali.dexlib2.iface.reference.StringReference
-
-private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/mix/extension/syncforreddit/media/video/RedditVideoLinkExtension;"
 
 val redditVideoLinkPatch = patch(
     name = "Fix Reddit Video Links",
@@ -28,26 +19,7 @@ val redditVideoLinkPatch = patch(
     default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
-    dependsOn(app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.linkRouterPatch)
+    dependsOn(linkRouterPatch, redditVideoPathPatch)
     compatibleWith(COMPATIBILITY_SYNC)
-
-    execute {
-        val videoId = mutableClassDefBy(classDefBy { definition ->
-            definition.sourceFile == "LinkHandler.java" && definition.methods.any { method ->
-                method.implementation?.instructions?.any { instruction ->
-                    ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string == "/DASH_9_6_M"
-                } == true
-            }
-        }.type).methods.single { method -> method.instructions.any { instruction ->
-            ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string == "/DASH_9_6_M"
-        } }
-        videoId.addInstructions(0, """
-            invoke-static/range {p0 .. p0}, $EXTENSION_CLASS_DESCRIPTOR->assetPath(Ljava/lang/String;)Ljava/lang/String;
-            move-result-object t0
-            if-eqz t0, :original_video_id
-            return-object t0
-        """.trimIndent(), ExternalLabel("original_video_id", videoId.getInstruction(0)))
-
-        app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.enableRoute("videos")
-    }
+    execute { enableRoute("videos") }
 }

@@ -37,7 +37,7 @@ Fix opening albums,true,fixPostLookupPatch,bytecodePatch,"sharedExtensionPatch, 
 Fix Other discussions,true,fixOtherDiscussionsPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/discussions/FixOtherDiscussionsPatch.kt
 Fix post thumbnails,true,fixPostThumbnailsPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/thumbnail/FixPostThumbnailsPatch.kt
 Fix r/random,false,randomSubredditPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/upstream/humzakh/fix/random/RandomSubredditPatch.kt
-Fix Reddit Video Links,false,redditVideoLinkPatch,patch,app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.linkRouterPatch,,app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt
+Fix Reddit Video Links,true,redditVideoLinkPatch,patch,"linkRouterPatch, redditVideoPathPatch",,app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt
 Fix Redgifs API,true,fixRedgifsApi,fixRedgifsApiPatch,,sharedExtensionPatch,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/redgifs/FixRedgifsApiPatch.kt
 Fix redirected threads,false,fixThreadPathPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook,,app/mix/patches/reddit/sync/api/FixThreadPathPatch.kt
 Fix revealing spoilers,true,revealSpoilersPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/RevealSpoilersPatch.kt
@@ -68,7 +68,7 @@ Offer reasons when reporting,true,reportReasonsPatch,bytecodePatch,"sharedExtens
 Open links from search,true,openLinksFromSearchPatch,bytecodePatch,"sharedExtensionPatch, openLinksFromSearchSettingsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/search/OpenLinksFromSearchPatch.kt
 Open Redgifs links in WebView on failure,true,openRedgifsInWebViewPatch,patch,sharedExtensionPatch,,app/mix/patches/reddit/sync/redgifswebview/OpenRedgifsInWebViewPatch.kt
 Play a YouTube video where Sync's player cannot,true,youTubePlayerPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/youtube/YouTubePlayerPatch.kt
-Play Reddit videos that have no HLS playlist,true,playDashVideoPatch,bytecodePatch,,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/PlayDashVideoPatch.kt
+Play Reddit videos that have no HLS playlist,true,playDashVideoPatch,bytecodePatch,redditVideoPathPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/PlayDashVideoPatch.kt
 Predictive back gesture,false,predictiveBackExitPatch,bytecodePatch,inline manifest resource patch | app.syncit.patches.sync.extension.sharedExtensionPatch,,app/syncpatches/patches/predictiveback/PredictiveBackPatch.kt
 Read Instagram posts in Sync,true,instagramPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, privateSettingsPatch, interceptHttpRequests, instagramSettingsPatch, instagramChipPatch, mirroredLinksPatch, mirroredVideoPatch, mirroredPicturePatch, mirroredViewsPatch,",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/instagram/InstagramPatch.kt
 Read X posts in Sync,true,xPatch,bytecodePatch,"app.mix.patches.reddit.sync.shared.settingsRowsHook | sharedExtensionPatch, privateSettingsPatch, interceptHttpRequests, xSettingsPatch, mirroredLinksPatch, mirroredVideoPatch, mirroredPicturePatch, mirroredViewsPatch",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/x/XPatch.kt
@@ -91,7 +91,7 @@ Show posts hidden from a profile,true,hiddenPostsPatch,bytecodePatch,"sharedExte
 Show subreddit highlights,false,subredditHighlightsPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook | subredditPagePatch,,app/mix/patches/reddit/sync/subreddit/SubredditHighlightsPatch.kt
 Show subreddit weekly stats,true,subredditWeeklyStatsPatch,patch,app.mix.patches.reddit.sync.shared.apiClientHook | subredditPagePatch,,app/mix/patches/reddit/sync/subreddit/SubredditWeeklyStatsPatch.kt
 Show the feed while a post is swiped away,true,swipeBackPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/swipe/SwipeBackPatch.kt
-Show videos posted in comments,true,playCommentVideoPatch,bytecodePatch,"sharedExtensionPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/PlayCommentVideoPatch.kt
+Show videos posted in comments,true,playCommentVideoPatch,bytecodePatch,"redditVideoPathPatch, interceptHttpRequests",,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/PlayCommentVideoPatch.kt
 Sign in again without a duplicate account,true,replaceAccountPatch,bytecodePatch,sharedExtensionPatch,,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/accounts/ReplaceAccountPatch.kt
 Skip onboarding,false,skipOnboardingPatch,patch,,,io/github/sazap10/patches/sync/onboarding/SkipOnboardingPatch.kt
 Spoof client,true,spoofClientPatch,spoofClientPatch,"settingsRowsHook | privateSettingsPatch, disablePiracyDetectionPatch, clientSettingsPatch, sharedExtensionPatch, replaceStringPatch (SSL redirect)",,app/morphe/patches/reddit/customclients/sync/syncforreddit/api/SpoofClientPatch.kt

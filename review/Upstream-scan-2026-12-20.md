@@ -18,3 +18,5 @@ The earlier Mix Other discussions patch remains: it already retains the user-sel
 Only wrapper-only source baselines are eligible for acceptance here; do not advance the four source-changing repositories until their remaining changes have been reviewed.
 
 Deleted-content review follow-up: adapted Wallaby's native ID/field response normalization, strict body validation and isolated bounded archive transport into the existing Mix recovery flow; kept partial successful batches. The manual post menu action has now been ported using the shared guarded write and archive transport. It fills missing fields rather than replacing intact live ones. Patcheddit's new archive retry state/merge classes target Boost, so they were not imported. Source-changing baselines remain pending.
+
+Video review follow-up: unified the Mix/Patcheddit nested asset mapping with the Sync Up comment preview and Wallaby final playback sources; compared the download manifest selectors and retained the existing Wallaby implementation with a shared small-preview selector. Full Mix inline linked playback and Wallaby poster rendering remain pending. No source-changing baseline advanced.

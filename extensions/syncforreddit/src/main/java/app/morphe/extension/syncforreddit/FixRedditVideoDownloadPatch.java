@@ -1,6 +1,8 @@
 /* Adapted from TheLastWallaby/revanced-redditsync's VideoDownloadManifest and DashManifest (GPL-3.0); see notices/revanced-redditsync-main. */
 package app.morphe.extension.syncforreddit;
 
+import app.mix.extension.syncforreddit.media.video.RedditVideoLinkExtension;
+
 import java.io.IOException;
 import java.io.StringReader;
 import java.net.URI;
@@ -44,14 +46,49 @@ public final class FixRedditVideoDownloadPatch {
      */
     public static String[] links(byte[] data, String manifestUrl) {
         try {
-            if (data == null || data.length > MAX_MANIFEST_BYTES) return null;
-            String text = new String(data, StandardCharsets.UTF_8);
-            if (text.startsWith("﻿")) text = text.substring(1);
-            if (!isManifest(text)) return null;
+            String text = manifestText(data);
+            if (text == null) return null;
             return select(text, manifestUrl);
         } catch (RuntimeException | LinkageError | StackOverflowError unusable) {
             return null;
         }
+    }
+
+    /** Smallest single-file video rendition for an inline native thumbnail; never chooses audio. */
+    public static String previewLink(byte[] data, String manifestUrl) {
+        try {
+            String text = manifestText(data);
+            if (text == null) return null;
+            String identity = RedditVideoLinkExtension.videoPath(manifestUrl);
+            if (identity == null) return null;
+            String result = null;
+            long bestArea = Long.MAX_VALUE, bestRate = Long.MAX_VALUE;
+            for (DashManifest.Representation rep : DashManifest.representations(text)) {
+                if (rep.segmented || rep.base == null || !"video".equals(kind(rep))) continue;
+                String url = resolve(manifestUrl, rep.base);
+                if (url == null || !identity.equals(RedditVideoLinkExtension.videoPath(url))
+                        || !new URI(url).getPath().toLowerCase(Locale.ROOT).endsWith(".mp4")) continue;
+                long area = (long) dimension(rep.attribute("width")) * dimension(rep.attribute("height"));
+                if (area <= 0) area = Long.MAX_VALUE;
+                long rate = bandwidth(rep);
+                if (rate <= 0) rate = Long.MAX_VALUE;
+                if (result == null || area < bestArea || (area == bestArea && rate < bestRate)) {
+                    result = url;
+                    bestArea = area;
+                    bestRate = rate;
+                }
+            }
+            return result;
+        } catch (RuntimeException | URISyntaxException | LinkageError | StackOverflowError unusable) {
+            return null;
+        }
+    }
+
+    private static String manifestText(byte[] data) {
+        if (data == null || data.length > MAX_MANIFEST_BYTES) return null;
+        String text = new String(data, StandardCharsets.UTF_8);
+        if (text.startsWith("\uFEFF")) text = text.substring(1);
+        return isManifest(text) ? text : null;
     }
 
     static String[] select(String manifest, String manifestUrl) {

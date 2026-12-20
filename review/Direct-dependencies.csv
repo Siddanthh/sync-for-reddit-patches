@@ -94,7 +94,7 @@ app.morphe.patches.reddit.customclients.sync.syncforreddit.help.helpPatch,app.mo
 app.morphe.patches.reddit.customclients.sync.syncforreddit.help.helpPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.help.helpPagesPatch
 app.morphe.patches.reddit.customclients.sync.syncforreddit.http.comments.fixMoreCommentsPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 app.morphe.patches.reddit.customclients.sync.syncforreddit.http.comments.fixMoreCommentsPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.http.interceptHttpRequests
-app.morphe.patches.reddit.customclients.sync.syncforreddit.http.comments.playCommentVideoPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
+app.morphe.patches.reddit.customclients.sync.syncforreddit.http.comments.playCommentVideoPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.video.redditVideoPathPatch
 app.morphe.patches.reddit.customclients.sync.syncforreddit.http.comments.playCommentVideoPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.http.interceptHttpRequests
 app.morphe.patches.reddit.customclients.sync.syncforreddit.http.imgur.fixImgurProxyPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 app.morphe.patches.reddit.customclients.sync.syncforreddit.http.imgur.fixImgurProxyPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.http.interceptHttpRequests
@@ -251,3 +251,6 @@ io.github.sazap10.patches.sync.targetsdk.bottomSheetEdgeToEdgePatch,io.github.sa
 io.github.sazap10.patches.sync.targetsdk.receiverExportFlagsPatch,io.github.sazap10.patches.sync.shared.syncRuntime
 io.github.sazap10.patches.sync.targetsdk.targetSdkPatch,io.github.sazap10.patches.sync.targetsdk.bottomSheetEdgeToEdgePatch
 io.github.sazap10.patches.sync.targetsdk.targetSdkPatch,io.github.sazap10.patches.sync.targetsdk.receiverExportFlagsPatch
+app.mix.patches.reddit.sync.upstream.humzakh.fix.redditvideolink.redditVideoLinkPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.video.redditVideoPathPatch
+app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.video.playDashVideoPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.video.redditVideoPathPatch
+app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.video.redditVideoPathPatch,app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch

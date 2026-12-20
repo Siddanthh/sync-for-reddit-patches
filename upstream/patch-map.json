@@ -349,12 +349,17 @@
   },
   "Fix Reddit Video Links": {
     "candidates": [
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt",
+      "patcheddit/extensions/shared/library/src/main/java/app/morphe/extension/shared/fixes/media/CommentVideoLinks.java",
+      "patcheddit/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixCommentVideoLinksPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/links/RedditVideoLinks.java",
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/links/RedditVideoLinksPatch.kt"
     ],
     "implementation": "Mix + Unified",
     "local": "app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt",
     "sharedTargets": [
-      "Ly7/b;->c(Landroid/content/Context;[Lr0/d;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZ)Z"
+      "Ly7/b;->c(Landroid/content/Context;[Lr0/d;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZ)Z",
+      "Ly7/a;->k(Ljava/lang/String;)Ljava/lang/String;"
     ]
   },
   "Fix Redgifs API": {
@@ -555,7 +560,9 @@
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/wchill/fix/video/FixVideoDownloadsPatch.kt",
       "patcheddit/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixVideoDownloadsPatch.kt",
       "revanced-redditsync/upstream/revanced-patches-v6.1.0/patches/src/main/kotlin/app/revanced/patches/reddit/customclients/sync/syncforreddit/fix/video/FixVideoDownloadsPatch.kt",
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixVideoDownloadsPatch.kt"
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixVideoDownloadsPatch.kt",
+      "revanced-redditsync/src/extension/app/revanced/extension/synccompat/VideoDownloadManifest.java",
+      "revanced-redditsync/src/extension/app/revanced/extension/synccompat/DashManifest.java"
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/FixVideoDownloadsPatch.kt",
@@ -843,13 +850,16 @@
   },
   "Play Reddit videos that have no HLS playlist": {
     "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/PlayDashVideoPatch.kt"
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/PlayDashVideoPatch.kt",
+      "revanced-redditsync/src/extension/app/revanced/extension/synccompat/RedditVideoCompat.java",
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/video/PlayDashVideoPatch.kt",
     "sharedTargets": [
-      "Lcom/laurencedawson/reddit_sync/ui/fragments/ImageViewerFragment;->X3(Ljava/lang/String;)V",
-      "Lc8/b;->a(Lorg/json/JSONObject;III)Lwa/a;"
+      "Ly7/a;->k(Ljava/lang/String;)Ljava/lang/String;",
+      "Lxc/a;->a(Ljava/lang/String;)Lcom/google/android/exoplayer2/source/MediaSource;",
+      "Lcom/laurencedawson/reddit_sync/ui/views/video/CustomExoPlayerView;->setSource(Ljava/lang/String;ZZ)V"
     ]
   },
   "Play a YouTube video where Sync's player cannot": {
@@ -1114,11 +1124,15 @@
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/linkedvideos/InlineLinkedVideosPatch.kt",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/comments/PlayCommentVideoPatch.java",
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/PlayCommentVideoPatch.kt"
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/PlayCommentVideoPatch.kt",
+      "revanced-redditsync/src/extension/app/revanced/extension/synccompat/CommentVideo.java",
+      "patcheddit/extensions/shared/library/src/main/java/app/morphe/extension/shared/fixes/media/CommentVideoLinks.java"
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/comments/PlayCommentVideoPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Ly7/a;->k(Ljava/lang/String;)Ljava/lang/String;"
+    ]
   },
   "Sign in again without a duplicate account": {
     "candidates": [
