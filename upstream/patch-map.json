@@ -982,6 +982,7 @@
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/RemovalIndicatorPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/restore/RestoreDeletedContentPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/ultra/RestoreCommentPatch.kt",
+      "revanced-redditsync/src/extension/app/revanced/extension/synccompat/ArcticShiftRestore.java",
       "revanced-redditsync/src/patches/SyncCompatPatches.kt",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/undelete/RestoreInPlace.java",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/undelete/UndeleteRedditPatch.java",

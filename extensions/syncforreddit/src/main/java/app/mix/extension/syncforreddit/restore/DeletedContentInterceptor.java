@@ -60,19 +60,23 @@ public final class DeletedContentInterceptor implements Interceptor {
         if ("GET".equals(request.method())
                 && "arctic-shift.photon-reddit.com".equals(request.url().host())
                 && "/api/comments/ids".equals(request.url().encodedPath())) {
-            String id = request.url().queryParameter("ids");
-            if (id != null && id.matches("(?:t1_)?[a-z0-9]+")) {
-                if (id.startsWith("t1_")) id = id.substring(3);
-                if (!UndeleteSettings.manualComments() || LazyThreadRestore.isRestoring(id))
-                    throw new IOException("Manual recovery unavailable");
-                try {
-                    org.json.JSONObject record = DeletedPostRestorer.manualComment(id, request.header("User-Agent"));
-                    if (record == null) throw new IOException("No archived comment");
-                    return jsonResponse(request, new org.json.JSONObject()
-                            .put("data", new org.json.JSONArray().put(record)).toString());
-                } catch (Exception failure) {
-                    throw new IOException("Comment recovery failed", failure);
-                }
+            String nativeId = request.url().queryParameter("ids");
+            if (nativeId == null || !nativeId.matches("(?:t1_)?[a-z0-9]{1,13}"))
+                throw new IOException("Invalid manual comment ID");
+            String id = nativeId.startsWith("t1_") ? nativeId.substring(3) : nativeId;
+            if (!UndeleteSettings.manualComments() || LazyThreadRestore.isRestoring(id))
+                throw new IOException("Manual recovery unavailable");
+            try {
+                org.json.JSONObject record = DeletedPostRestorer.manualComment(id, request.header("User-Agent"));
+                if (record == null) throw new IOException("No archived comment");
+                org.json.JSONObject nativeRecord = new org.json.JSONObject()
+                        .put("id", nativeId)
+                        .put("author", record.getString("author"))
+                        .put("body", record.getString("body"));
+                return jsonResponse(request, new org.json.JSONObject()
+                        .put("data", new org.json.JSONArray().put(nativeRecord)).toString());
+            } catch (Exception failure) {
+                throw new IOException("Comment recovery failed", failure);
             }
         }
         if (!UndeleteSettings.undeleteEnabled() || !isReddit(request)) return chain.proceed(request);

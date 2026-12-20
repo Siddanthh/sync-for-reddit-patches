@@ -16,3 +16,5 @@ All eight configured branches were fetched and compared against the supplied arc
 The earlier Mix Other discussions patch remains: it already retains the user-selected sort and cursor. The Sync Up alternative only rewrites the submit URL into a search, without a corresponding sort-selection fix. Do not install both. Other fonts, predictive back, video-link and archive implementations are not assumed equivalent merely because their patch names match.
 
 Only wrapper-only source baselines are eligible for acceptance here; do not advance the four source-changing repositories until their remaining changes have been reviewed.
+
+Deleted-content review follow-up: adapted Wallaby's native ID/field response normalization, strict body validation and isolated bounded archive transport into the existing Mix recovery flow; kept partial successful batches. The manual post menu action needs a guarded write before porting. Patcheddit's new archive retry state/merge classes target Boost, so they were not imported. Source-changing baselines remain pending.

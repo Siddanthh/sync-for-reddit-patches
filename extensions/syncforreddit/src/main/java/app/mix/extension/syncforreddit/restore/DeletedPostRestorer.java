@@ -312,10 +312,11 @@ final class DeletedPostRestorer {
         boolean changed = restoreLink(post, archived);
         for (String field : new String[]{"selftext", "title", "author", "url", "thumbnail"}) {
             String original = post.optString(field);
-            String replacement = archived.optString(field);
-            if ((original.isEmpty() || isRemoved(original) || "default".equals(original)
-                    || "self".equals(original)) && !replacement.isEmpty()
-                    && !isRemoved(replacement)) {
+            String replacement = archiveText(archived, field);
+            boolean mediaPlaceholder = ("thumbnail".equals(field) || "url".equals(field))
+                    && ("default".equals(original) || "self".equals(original));
+            if ((original.isEmpty() || isRemoved(original) || mediaPlaceholder)
+                    && !replacement.isEmpty()) {
                 post.put(field, replacement);
                 changed = true;
                 if ("selftext".equals(field)) post.remove("selftext_html");
@@ -340,11 +341,11 @@ final class DeletedPostRestorer {
 
     /** Restores only the name of an author who deleted their account, as the content was never removed. */
     private static boolean fillAuthor(JSONObject item, JSONObject archived) throws Exception {
-        String author = archived.optString("author");
-        if (author.isEmpty() || isRemoved(author)) return false;
+        String author = archiveText(archived, "author");
+        if (author.isEmpty()) return false;
         item.put("author", author);
         RemovalIndicator.markAuthorRestored(item.optString("id"));
-        String fullname = archived.optString("author_fullname");
+        String fullname = archiveText(archived, "author_fullname");
         if (!fullname.isEmpty() && item.optString("author_fullname").isEmpty()) {
             item.put("author_fullname", fullname);
         }
@@ -361,9 +362,9 @@ final class DeletedPostRestorer {
      * still has the link it was.
      */
     private static boolean restoreLink(JSONObject post, JSONObject archived) throws Exception {
-        String url = archived.optString("url");
+        String url = archiveText(archived, "url");
         if (!post.optBoolean("is_self") || !archived.has("is_self") || archived.optBoolean("is_self")
-                || url.isEmpty() || isRemoved(url)) return false;
+                || url.isEmpty()) return false;
         post.put("is_self", false);
         post.put("url", url);
         for (String field : new String[]{"domain", "post_hint", "url_overridden_by_dest"}) {
@@ -414,9 +415,8 @@ final class DeletedPostRestorer {
             if (archived == null) continue;
             for (String field : COMMENT_FIELDS) {
                 String original = comment.optString(field);
-                String replacement = archived.optString(field);
-                if ((original.isEmpty() || isRemoved(original)) && !replacement.isEmpty()
-                        && !isRemoved(replacement)) {
+                String replacement = archiveText(archived, field);
+                if ((original.isEmpty() || isRemoved(original)) && !replacement.isEmpty()) {
                     comment.put(field, replacement);
                     changed = true;
                     if ("body".equals(field)) comment.remove("body_html");
@@ -434,18 +434,23 @@ final class DeletedPostRestorer {
     static JSONObject manualComment(String id, String agent) throws Exception {
         String key = "t1_" + id;
         JSONObject hit = lookup(key);
-        if (usable(hit)) return hit;
+        if (manualRecord(id, hit)) return hit;
         // The shared archive client joins an active lookup or starts a fresh retry.
         JSONObject item = ArcticShiftApi.retryComment(id, agent);
-        if (!usable(item)) return null;
+        if (!manualRecord(id, item)) return null;
         store(key, item);
         return item;
     }
 
     private static boolean usable(JSONObject record) {
-        if (record == null || record.isNull("body")) return false;
-        String body = record.optString("body").trim();
-        return !body.isEmpty() && !isRemoved(body) && body.equals(RemovalIndicator.failedRestore(body));
+        return record != null && !archiveText(record, "body").isEmpty();
+    }
+
+    private static boolean manualRecord(String id, JSONObject record) {
+        // Sync's native parser writes both fields. Refuse incomplete author data
+        // here rather than replacing a live author with a placeholder.
+        return usable(record) && id.equals(record.opt("id"))
+                && !archiveText(record, "author").isEmpty();
     }
 
     private static Map<String, JSONObject> archivedComments(List<JSONObject> removed, String userAgent)
@@ -471,7 +476,16 @@ final class DeletedPostRestorer {
             JSONArray archived = null;
             try {
                 archived = ArcticShiftApi.commentsByIds(batch, userAgent);
+                if (archived == null) break;
                 found.putAll(storeAll("t1_", batch, archived));
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw interrupted;
+            } catch (Exception unavailable) {
+                // Keep earlier successful batches and their cached records.
+                // Do not negative-cache a transport failure or keep hammering the archive.
+                Log.w(LOG_TAG, "Archive comments batch failed", unavailable);
+                break;
             } finally {
                 if (tracing) Diagnostics.trace(LOG_TAG, "archive comments requested=" + batch.size()
                         + " returned=" + (archived == null ? -1 : archived.length())
@@ -557,7 +571,7 @@ final class DeletedPostRestorer {
         JSONObject post = null;
         for (int i = 0; i < posts.length(); i++) {
             JSONObject candidate = posts.optJSONObject(i);
-            if (candidate != null && id.equals(candidate.optString("id"))) {
+            if (candidate != null && id.equals(candidate.opt("id"))) {
                 post = candidate;
                 break;
             }
@@ -590,7 +604,10 @@ final class DeletedPostRestorer {
         Map<String, JSONObject> found = new HashMap<>();
         for (int i = 0; i < archived.length(); i++) {
             JSONObject candidate = archived.optJSONObject(i);
-            if (candidate != null) found.put(candidate.optString("id"), candidate);
+            if (candidate != null && candidate.opt("id") instanceof String) {
+                String id = (String) candidate.opt("id");
+                if (ids.contains(id)) found.put(id, candidate);
+            }
         }
         for (String id : ids) store(prefix + id, found.get(id));
         return found;
@@ -611,11 +628,15 @@ final class DeletedPostRestorer {
      * and the archives that copy Reddit, leave behind.
      */
     private static boolean isRemoved(String text) {
-        String lower = text.toLowerCase(java.util.Locale.ROOT);
-        if ("[deleted]".equals(lower) || "[removed]".equals(lower)) return true;
-        if (!lower.startsWith("[") || !lower.endsWith("]")) return false;
-        String notice = lower.substring(1, lower.length() - 1).trim();
-        return notice.startsWith("removed by ") || notice.startsWith("deleted by ");
+        return RemovalIndicator.isPlaceholder(text);
+    }
+
+    /** Do not coerce numeric, object or null archive fields into visible text. */
+    private static String archiveText(JSONObject record, String field) {
+        Object value = record.opt(field);
+        if (!(value instanceof String)) return "";
+        String text = (String) value;
+        return text.trim().isEmpty() || isRemoved(text) ? "" : text;
     }
 
     private static final class CacheEntry {

@@ -50,7 +50,7 @@ public final class RemovalIndicator {
     // Reddit's body placeholders, e.g. "[removed]", "[deleted by user]", "[ Removed by Reddit ]",
     // "[ Removed by Reddit on account of violating the content policy. ]".
     private static final Pattern PLACEHOLDER = Pattern.compile(
-            "(?i)\\[\\s*(?:removed|deleted)(?: by [a-z ]+?)?(?: on account of [^\\]]*)?\\s*]");
+            "(?i)\\[\\s*(?:removed|deleted)(?:\\s+(?:by|on account of)\\s+[^\\]]+)?\\s*]");
     private static final Map<Class<?>, Method> contentValuesMethods = new HashMap<>();
     private static final Map<String, Boolean> ANSWERED = new LinkedHashMap<String, Boolean>(16, .75f, true) {
         @Override
@@ -187,8 +187,12 @@ public final class RemovalIndicator {
         store(id, new Entry(previous == null ? "" : previous.reason, AUTHOR));
     }
 
+    static boolean isPlaceholder(String text) {
+        return text != null && PLACEHOLDER.matcher(text.trim()).matches();
+    }
+
     public static String failedRestore(String body) {
-        return body != null && PLACEHOLDER.matcher(body.trim()).matches()
+        return isPlaceholder(body)
                 ? "[failed to restore comment]" : body;
     }
 

@@ -14,6 +14,9 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -27,8 +30,6 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 
-import app.mix.extension.shared.requests.Requester;
-
 public final class ArcticShiftApi {
     private static final String LOG_TAG = "MixArchive";
     private static final String HOST = "arctic-shift.photon-reddit.com";
@@ -36,6 +37,10 @@ public final class ArcticShiftApi {
     private static final int HTTP_TIMEOUT = 422;
     private static final int LISTING_RETRIES = Integer.parseInt(ArchivePolicy.listingRetries());
     private static final int FIRST_RETRY_DELAY_MS = 500;
+    // ID calls may contain up to 500 records; a tree can contain 25,000 comments.
+    // Keep the larger tree allowance separate from ordinary archive responses.
+    private static final int MAX_RESPONSE_CHARS = 16 * 1024 * 1024;
+    private static final int MAX_TREE_CHARS = 32 * 1024 * 1024;
     private static final Map<String, FutureTask<Map<String, JSONObject>>> flights = new HashMap<>();
     private ArcticShiftApi() {
     }
@@ -167,9 +172,12 @@ public final class ArcticShiftApi {
         for (String id : missing) fetched.put(id, null);
         for (int i = 0; i < data.length(); i++) {
             JSONObject item = data.optJSONObject(i);
-            if (item == null) continue;
-            String id = item.optString("id");
-            if (fetched.containsKey(id)) fetched.put(id, item);
+            if (item == null || !(item.opt("id") instanceof String))
+                throw new IOException("Invalid archive ID response");
+            String id = (String) item.opt("id");
+            if (!fetched.containsKey(id))
+                throw new IOException("Unexpected archive ID");
+            fetched.put(id, item);
         }
         // A failed manual retry must not overwrite a previously usable record.
         if (!fresh || fetched.get(missing.get(0)) != null)
@@ -217,7 +225,28 @@ public final class ArcticShiftApi {
         return response == null ? null : response.get(id);
     }
 
+    private static JSONObject readResponse(HttpURLConnection connection, int limit) throws Exception {
+        // Bound decoded text too, not only Content-Length (which may be compressed or absent).
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                connection.getInputStream(), StandardCharsets.UTF_8))) {
+            StringBuilder text = new StringBuilder();
+            char[] buffer = new char[8192];
+            for (int count; (count = reader.read(buffer)) != -1; ) {
+                if (count > limit - text.length())
+                    throw new IOException("Archive response exceeds size limit");
+                text.append(buffer, 0, count);
+            }
+            return new JSONObject(text.toString());
+        }
+    }
+
     private static JSONArray get(String url, String userAgent, int retries, boolean cacheResponse) throws Exception {
+        URL endpoint = new URL(url);
+        if (!"https".equalsIgnoreCase(endpoint.getProtocol())
+                || !HOST.equalsIgnoreCase(endpoint.getHost())
+                || (endpoint.getPort() != -1 && endpoint.getPort() != 443)
+                || endpoint.getUserInfo() != null || !endpoint.getPath().startsWith("/api/"))
+            throw new IOException("Unexpected archive endpoint");
         byte[] cached = cacheResponse ? ArchiveResponseCache.RESPONSES.get(url) : null;
         if (cached != null) {
             try {
@@ -227,11 +256,11 @@ public final class ArcticShiftApi {
                 Log.w(LOG_TAG, "Ignoring malformed cached archive data");
             }
         }
-        URL endpoint = new URL(url);
         for (int attempt = 0; ; attempt++) {
             if (ArcticShiftRateLimit.isThrottled()) return null;
             HttpURLConnection connection = (HttpURLConnection) endpoint.openConnection();
             try {
+                connection.setInstanceFollowRedirects(false);
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(10_000);
                 connection.setReadTimeout(20_000);
@@ -243,7 +272,9 @@ public final class ArcticShiftApi {
                         connection.getHeaderField("X-RateLimit-Reset"),
                         connection.getHeaderField("X-RateLimit-Reset-At"));
                 if (status == 200) {
-                    JSONObject json = Requester.parseJSONObjectAndDisconnect(connection);
+                    int limit = "/api/comments/tree".equals(endpoint.getPath())
+                            ? MAX_TREE_CHARS : MAX_RESPONSE_CHARS;
+                    JSONObject json = readResponse(connection, limit);
                     JSONArray data = json.optJSONArray("data");
                     if (cacheResponse && data != null) ArchiveResponseCache.RESPONSES.put(url,
                             json.toString().getBytes(StandardCharsets.UTF_8),
