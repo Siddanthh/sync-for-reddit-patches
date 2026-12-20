@@ -41,6 +41,7 @@ public final class LazyThreadRestore {
     static final String AGENT = "mix_lazy_comment_agent";
     static final String IDS = "mix_lazy_comment_ids";
     static final String MISSING = "mix_lazy_missing_thread";
+    static final String MANUAL_POST_GUARD = "mix_manual_post_v1";
     private static final String LOG_TAG = "MixThreadRestore";
     private static final String[] CONTENT = {
             "author", "body_raw", "body_processed", "post_author_fullname", "post_author_profile_pic",
@@ -199,18 +200,25 @@ public final class LazyThreadRestore {
     }
 
     public static boolean isGuardedUpdate(Uri uri, String[] args) {
-        return args != null && args.length == 2 && contentUri().equals(uri);
+        return args != null && (args.length == 2 || isManualPostUpdate(args))
+                && contentUri().equals(uri);
+    }
+
+    private static boolean isManualPostUpdate(String[] args) {
+        return args != null && args.length > 0 && MANUAL_POST_GUARD.equals(args[0]);
     }
 
     /** Compare the original body and author atomically so a newer edit wins. */
     public static int guardedUpdate(SQLiteOpenHelper helper, ContentValues values, String id, String[] args) {
+        if (isManualPostUpdate(args))
+            return ManualPostRestore.guardedUpdate(helper, values, id, args);
         ArrayList<String> params = new ArrayList<>(3);
         params.add(id);
         String where = "_id=?" + expected("author", args[0], params) + expected("body_raw", args[1], params);
         return helper.getWritableDatabase().update("tbl_posts", values, where, params.toArray(new String[0]));
     }
 
-    private static String expected(String column, String value, ArrayList<String> params) {
+    static String expected(String column, String value, ArrayList<String> params) {
         if (value == null) return " AND " + column + " IS NULL";
         params.add(value);
         return " AND " + column + "=?";

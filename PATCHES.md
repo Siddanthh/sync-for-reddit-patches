@@ -109,7 +109,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Repair relative Markdown links | Patcheddit | true | Repairs malformed user and subreddit links before Sync parses HTML. |
 | Report a Sync problem | Sync Up + Unified | true | Offers session recording and prepares a GitHub issue with build details. |
 | Resizable panes | Sync Up | true | Adds handles in tablet mode that drag to resize the two panes and to widen the side bar, which then shows each button's name. |
-| Restore deleted content | Mix + Unified | true | Restores archived posts, comments and media. Supports automatic, manual and combined comment recovery. |
+| Restore deleted content | Mix + Unified | true | Restores archived posts, comments and media. Supports manual post recovery and automatic, manual and combined comment recovery. |
 | Send a message without a subject | Sync Up | true | Sends a message to a person without asking for a subject, which Reddit never shows: a new message arrives as a Reddit Chat message. |
 | Show a hidden profile from the archive | Sync Up | true | Fills in a profile from Project Arctic Shift when Reddit answers with nothing. |
 | Show a subreddit's banner on its feed | Sync Up | true | Draws the banner a subreddit sets at the top of its posts, rather than only on its About page. |

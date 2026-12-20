@@ -220,7 +220,15 @@ public final class ArcticShiftApi {
     // An explicit retry may bypass a cached miss. Keep rate limiting and the
     // same transport and per-record cache as batch recovery.
     public static JSONObject retryComment(String id, String agent) throws Exception {
-        Map<String, JSONObject> response = sharedBatch("comments", null, agent, "comments",
+        return retryRecord("comments", id, agent);
+    }
+
+    public static JSONObject retryPost(String id, String agent) throws Exception {
+        return retryRecord("posts", id, agent);
+    }
+
+    private static JSONObject retryRecord(String kind, String id, String agent) throws Exception {
+        Map<String, JSONObject> response = sharedBatch(kind, null, agent, kind,
                 java.util.Collections.singletonList(id), true);
         return response == null ? null : response.get(id);
     }

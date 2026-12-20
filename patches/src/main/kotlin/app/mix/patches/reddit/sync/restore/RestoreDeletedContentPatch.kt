@@ -19,6 +19,8 @@ import app.mix.patches.reddit.sync.shared.PostsRequestConstructorFingerprint
 import app.mix.patches.reddit.sync.shared.installOkHttpInterceptor
 import app.mix.patches.reddit.sync.shared.themePatch
 
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.afterPostMenuBinding
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.postSheetBindingFingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.classDefBy
@@ -55,7 +57,7 @@ internal val avatarBindingPatch = patch {
 val restoreDeletedContentPatch = patch(
     name = "Restore deleted content",
     default = true,
-    description = "Restores archived posts, comments and media. Supports automatic, manual and combined comment recovery.",
+    description = "Restores archived posts, comments and media. Supports manual post recovery and automatic, manual and combined comment recovery.",
 ) {
     dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_restore.xml"))
     dependsOn(app.unified.credits.attributionPatch)
@@ -93,6 +95,14 @@ val restoreDeletedContentPatch = patch(
         installArchiveClients()
         hookLazyFeedRestore()
         hookLazyThreadRestore()
+        // The existing automatic and comment restoration must remain available if an
+        // unsupported APK lacks the optional manual post sheet or native converters.
+        try {
+            hookManualPostRestore()
+        } catch (error: Exception) {
+            java.util.logging.Logger.getLogger("SyncRestore")
+                .warning("Manual post recovery unavailable: " + error.message)
+        }
         hookVideoPlayback()
         hookCardPreview()
         hookImageIntent()
@@ -161,6 +171,33 @@ private fun hookLazyThreadRestore() {
     }
     hookThreadCursor()
     hookGuardedThreadWrites(provider)
+}
+
+/** Use the existing menu-binding anchor, not a second hook on the sheet's return. */
+private fun hookManualPostRestore() {
+    val sheet = "Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/bottom/PostMoreBottomSheetFragment;"
+    val post = "Lxa/d;"
+    check(classDefBy(sheet).fields.any { it.name == "P0" && it.type == post })
+    val string = "Ljava/lang/String;"
+    fun requireMethod(type: String, name: String, parameters: List<String>, result: String) {
+        check(classDefBy(type).methods.any {
+            it.name == name && it.parameterTypes == parameters && it.returnType == result &&
+                    AccessFlags.PUBLIC.isSet(it.accessFlags)
+        }) { "Missing $type->$name" }
+    }
+    requireMethod(post, "U", emptyList(), string)
+    requireMethod(post, "Y0", emptyList(), "I")
+    requireMethod(post, "c1", emptyList(), "Landroid/content/ContentValues;")
+    requireMethod("Lc9/f;", "a", listOf(string), string)
+    requireMethod("Lwc/p;", "a", listOf(string), string)
+    requireMethod("Ld7/f;", "r", listOf(string, string), string)
+    postSheetBindingFingerprint.method.apply {
+        val index = afterPostMenuBinding()
+        addInstructions(index, """
+            iget-object t0, p0, $sheet->P0:$post
+            invoke-static {p0, p1, t0}, Lapp/mix/extension/syncforreddit/restore/ManualPostRestore;->offer(Ljava/lang/Object;Landroid/view/View;Lxa/d;)V
+        """.trimIndent())
+    }
 }
 
 private fun hookThreadCursor() {

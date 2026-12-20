@@ -128,7 +128,7 @@ All 109 patch selections retain their 1.2 defaults. See review/Changes-1.3.md fo
 
 ## Comment recovery
 
-Sync extras → Restore content → Comment recovery. Automatic only runs the selected filters without manual actions. Manual only skips automatic comment and missing-tree requests. Automatic with manual fallback is the default. The manual menu, profile action and swipe are available on unresolved visible comments when no lazy lookup is pending. Reload an open thread after changing mode. The Undelete switch controls all three. Post and media recovery are separate from this comment preference. Restore deleted content now pulls in Unlock Sync Ultra for the native manual workflow.
+Sync extras → Restore content → Comment recovery. Automatic only runs the selected filters without manual actions. Manual only skips automatic comment and missing-tree requests. Automatic with manual fallback is the default. The manual menu, profile action and swipe are available on unresolved visible comments when no lazy lookup is pending. Reload an open thread after changing mode. The Undelete switch controls all three. Post and media recovery are separate from this comment preference. With Undelete on, the post options sheet also offers Restore post: it fills only missing or removed title, author and text fields from Arctic Shift, leaving current text and media untouched. It declines a stale database row; reopen the post and retry if needed. Restore deleted content now pulls in Unlock Sync Ultra for the native manual workflow.
 
 ## Review files
 

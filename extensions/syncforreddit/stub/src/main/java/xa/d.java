@@ -36,6 +36,11 @@ public abstract class d {
         throw new UnsupportedOperationException("Stub");
     }
 
+    /** The native store snapshot for this model, including its raw and rendered text. */
+    public android.content.ContentValues c1() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
     /** What kind of thing this is. A comment answers {@code 11}. */
     public int Y0() {
         throw new UnsupportedOperationException("Stub");

@@ -62,13 +62,19 @@ public final class Stored {
 
     /** Fills in every column the text of a post or a comment is kept across. */
     public static void into(ContentValues values, boolean isAComment, String title, String body) {
+        into(values, isAComment, title, body, false);
+    }
+
+    /** Shared native text conversion for translation and guarded archive recovery. */
+    public static void into(ContentValues values, boolean isAComment, String title, String body,
+                            boolean spoiler) {
         if (body != null) {
             String drawn = d7.f.r(null, body);
             values.put(isAComment ? COMMENT_WRITTEN : POST_WRITTEN, body);
             values.put(isAComment ? COMMENT_DRAWN : POST_DRAWN, drawn);
             if (!isAComment) {
                 // What a feed shows under a title is kept apart from the text it came from.
-                values.put(POST_PREVIEW, previewOf(drawn));
+                values.put(POST_PREVIEW, previewOf(drawn, spoiler));
             }
         }
         if (title != null) {
@@ -147,12 +153,15 @@ public final class Stored {
      *         than as tags, with a mark to say there is more. Built the way Sync builds it, so
      *         that a translated post reads in a feed exactly as an untranslated one does.
      */
-    private static String previewOf(String drawn) {
-        if (drawn == null || drawn.isEmpty()) {
-            return null;
-        }
+    private static String previewOf(String drawn, boolean spoiler) {
+        // Match PostParserHelper: hide spoilers, omit tables and strip zero-width entities.
+        if (spoiler) return "<Spoiler hidden>";
+        if (drawn == null) return null;
+        drawn = drawn.replace("&#x200B;", "").trim();
+        if (drawn.isEmpty() || drawn.contains("<table>")) return null;
         try {
             String[] parts = drawn.split(FIRST_OF_IT);
+            if (parts.length == 0) return null;
             boolean thereIsMore = parts.length > 1;
             String first = thereIsMore ? parts[0].trim() : drawn;
 

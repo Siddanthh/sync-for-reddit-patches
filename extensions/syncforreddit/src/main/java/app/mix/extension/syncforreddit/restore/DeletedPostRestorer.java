@@ -563,6 +563,19 @@ final class DeletedPostRestorer {
         RemovalIndicator.remember(comment.optString("id"), RemovalIndicator.reason(comment, false));
     }
 
+    static JSONObject cachedPost(String id) {
+        return lookup("t3_" + id);
+    }
+
+    static JSONObject retryPost(String id, String userAgent) throws Exception {
+        JSONObject item = ArcticShiftApi.retryPost(id, userAgent);
+        if (item != null && id.equals(item.opt("id"))) {
+            store("t3_" + id, item);
+            return item;
+        }
+        return null;
+    }
+
     private static JSONObject postById(String id, String userAgent) throws Exception {
         CacheEntry entry = currentEntry("t3_" + id);
         if (entry != null) return entry.data;
@@ -632,7 +645,7 @@ final class DeletedPostRestorer {
     }
 
     /** Do not coerce numeric, object or null archive fields into visible text. */
-    private static String archiveText(JSONObject record, String field) {
+    static String archiveText(JSONObject record, String field) {
         Object value = record.opt(field);
         if (!(value instanceof String)) return "";
         String text = (String) value;
