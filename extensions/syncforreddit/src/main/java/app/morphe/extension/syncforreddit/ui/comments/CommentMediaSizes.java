@@ -154,6 +154,17 @@ public class CommentMediaSizes extends PatchedditInterceptor {
                         found++;
                     }
                 }
+                org.json.JSONArray previews = about.optJSONArray("p");
+                if (previews != null) {
+                    for (int i = 0; i < previews.length(); i++) {
+                        JSONObject preview = previews.optJSONObject(i);
+                        if (preview != null) {
+                            InlineCommentMediaPatch.remember(preview.optString("u", ""),
+                                    preview.optInt("x"), preview.optInt("y"));
+                        }
+                    }
+                }
+                InlineCommentMediaPatch.rememberRedditId(name, wide, tall);
                 continue;
             }
 

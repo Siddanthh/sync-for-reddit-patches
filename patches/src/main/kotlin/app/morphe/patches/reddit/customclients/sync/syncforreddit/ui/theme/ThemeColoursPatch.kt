@@ -53,7 +53,7 @@ val themeColoursPatch = bytecodePatch(
     description = "Adds link, background, card, chip, icon, bar, selected tab, rail, pane " +
             "divider, and navigation pill colors to Theme management, set separately for dark " +
             "and light mode, and lets its preview show two panes and the navigation pill.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

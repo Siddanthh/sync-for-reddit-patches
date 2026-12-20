@@ -63,7 +63,7 @@ private val EXCLUDED_ACTIVITIES = setOf(
 val predictiveBackExitPatch = bytecodePatch(
     name = "Predictive back gesture",
     description = "Enables predictive back gestures.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(

@@ -146,7 +146,7 @@ val paintsAndTagsPatch = bytecodePatch(
     name = "Lists of painted and tagged users",
     description = "Adds pages to the Comments settings listing the users you have painted and " +
             "tagged, where each can be searched for, changed, or removed.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)

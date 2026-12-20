@@ -20,7 +20,7 @@ private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/mix/extension/syncforreddit
 val randomSubredditPatch = patch(
     name = "Fix r/random",
     description = "Restores random subreddit functionality by fetching from an alternative API.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(sharedExtensionPatch)

@@ -570,7 +570,7 @@ val glassLookPatch = bytecodePatch(
             "comments, and settings as panes over a soft wash of the theme's color, glass " +
             "buttons and chips, dark glass controls in the viewer and the album, and gentle " +
             "motion, each of which can be shaped or turned off. Off until turned on.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

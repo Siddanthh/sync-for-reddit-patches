@@ -23,7 +23,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 val fixGlideDecodeFallbackPatch = patch(
     name = "Fix Glide decode fallback",
     description = "Lets Glide report a missing decoder and try another image source.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

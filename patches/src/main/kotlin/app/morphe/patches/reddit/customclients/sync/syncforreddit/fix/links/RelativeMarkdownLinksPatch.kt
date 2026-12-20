@@ -25,7 +25,7 @@ private object HtmlParser : Fingerprint(
 val relativeMarkdownLinksPatch = bytecodePatch(
     name = "Repair relative Markdown links",
     description = "Repairs malformed user and subreddit links before Sync parses HTML.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(SyncForRedditFreeCompatible)

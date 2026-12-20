@@ -52,7 +52,7 @@ private val viewerControlsResources = patch {
 val chooseVideoQualityPatch = patch(
     name = "Choose video quality",
     description = "Replaces the viewer's HD button on Reddit videos with a choice of the video's renditions.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(sharedExtensionPatch, viewerControlsResources)

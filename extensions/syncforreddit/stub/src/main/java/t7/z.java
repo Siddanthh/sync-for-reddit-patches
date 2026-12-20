@@ -40,4 +40,8 @@ public class z {
     public static android.content.SharedPreferences g(String asking) {
         throw new UnsupportedOperationException("Stub");
     }
+    /** Compile-only inbox-check preference accessor. */
+    public static android.content.SharedPreferences f(android.content.Context context, String asking) {
+        throw new UnsupportedOperationException("Stub");
+    }
 }

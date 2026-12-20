@@ -238,7 +238,7 @@ val navigationPillPatch = bytecodePatch(
     description = "Adds a setting under Settings > General for a floating pill that moves " +
             "through posts, comments, and pictures, opens posts, and goes back, so Sync can be " +
             "used from the pill alone. Off until turned on.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

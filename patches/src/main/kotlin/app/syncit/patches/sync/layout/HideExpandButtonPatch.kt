@@ -3,10 +3,11 @@ package app.syncit.patches.sync.layout
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.getReference
 import app.syncit.patches.sync.Constants.SYNC_FOR_REDDIT
 import app.syncit.patches.sync.extension.sharedExtensionPatch
+import app.syncit.patches.sync.extension.runtimeSettingsPatch
+import app.syncit.patches.sync.extension.appearanceSwitch
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR =
@@ -24,26 +25,16 @@ internal val compactHolderFingerprint = Fingerprint(
 @Suppress("unused")
 val hideExpandButtonPatch = patch(
     name = "Hide the card dropdown button",
-    default = false,
+    default = true,
     description = "Hides the expand button in compact layouts to give post text more room."
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(SYNC_FOR_REDDIT)
 
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedExtensionPatch, runtimeSettingsPatch)
 
     execute {
-        listOf(
-            "res/layout/holder_smaller_cards.xml",
-            "res/layout/holder_compact.xml",
-            "res/layout/holder_list.xml",
-        ).forEach { path ->
-            resourceXml(path).use { layout ->
-                layout.elementByAttribute("android:id", "@id/holder_list_expand")
-                    .setAttribute("android:visibility", "gone")
-            }
-        }
-
+        appearanceSwitch("morphe_appearance_hide_expand", "Hide the card dropdown button", "Hide the expand button in compact layouts. Reopen the feed to refresh visible cards.")
         // The holder still pads the text for the chevron it can no longer see. Trim that padding
         // right after the title is drawn, which every branch of the holder passes through.
         val method = compactHolderFingerprint.method

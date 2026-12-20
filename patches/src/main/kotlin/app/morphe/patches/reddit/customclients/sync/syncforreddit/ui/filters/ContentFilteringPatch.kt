@@ -201,7 +201,7 @@ val contentFilteringPatch = bytecodePatch(
     description = "Filters comments by words, by who wrote them, or by score, on Sync's own " +
             "Filters screen, and lets post keyword filters take a regular expression or apply " +
             "to one subreddit.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)

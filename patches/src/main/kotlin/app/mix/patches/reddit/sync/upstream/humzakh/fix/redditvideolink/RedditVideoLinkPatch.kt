@@ -25,7 +25,7 @@ private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/mix/extension/syncforreddit
 val redditVideoLinkPatch = patch(
     name = "Fix Reddit Video Links",
     description = "Fixes reddit video links (reddit.com/link/.../video) so they open in the native video player.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(app.morphe.patches.reddit.customclients.sync.syncforreddit.fix.slink.linkRouterPatch)

@@ -103,7 +103,7 @@ val pictureInPicturePatch = bytecodePatch(
     name = "Picture-in-picture for videos",
     description = "Adds a setting under Settings > Media that keeps a video playing in a " +
             "small window when you leave the viewer. Off until turned on.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")

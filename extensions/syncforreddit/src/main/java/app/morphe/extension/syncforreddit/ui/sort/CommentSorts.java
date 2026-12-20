@@ -82,6 +82,37 @@ public final class CommentSorts {
         return suffix < 0 ? said : said.substring(0, suffix).trim();
     }
 
+    /**
+     * Sync omits an explicitly selected sort when a URL opens one comment thread. Preserve
+     * existing sorts and allow Reddit to choose when the reader has selected Suggested.
+     * Based on TheLastWallaby's SuggestedCommentSort.threadUrl (GPL-3.0).
+     */
+    public static String threadUrl(String url, String comment, String sort) {
+        if (url == null || comment == null || comment.isEmpty() || isNothing(sort)
+                || SUGGESTED.equalsIgnoreCase(sort.trim())) return url;
+        try {
+            java.net.URI uri = new java.net.URI(url);
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getRawUserInfo() != null
+                    || !("oauth.reddit.com".equalsIgnoreCase(host)
+                    || "www.reddit.com".equalsIgnoreCase(host))) return url;
+            String query = uri.getRawQuery();
+            if (query != null) for (String part : query.split("&")) {
+                if (part.equalsIgnoreCase("sort") || part.toLowerCase(Locale.ROOT).startsWith("sort=")) return url;
+            }
+            String value = sheetKey(sort);
+            if ("best".equals(value)) value = "confidence";
+            if (value == null || !value.matches("confidence|top|new|old|controversial|qa|random|live")) return url;
+            int fragment = url.indexOf('#');
+            String base = fragment < 0 ? url : url.substring(0, fragment);
+            String suffix = fragment < 0 ? "" : url.substring(fragment);
+            return base + (query == null ? "?" : base.endsWith("?") || base.endsWith("&") ? "" : "&")
+                    + "sort=" + value + suffix;
+        } catch (Exception malformed) {
+            return url;
+        }
+    }
+
     static String inEffect(@Nullable String sort, @Nullable String suggested) {
         if (isNothing(sort) || SUGGESTED.equalsIgnoreCase(sort.trim())) {
             String key = sheetKey(suggested);

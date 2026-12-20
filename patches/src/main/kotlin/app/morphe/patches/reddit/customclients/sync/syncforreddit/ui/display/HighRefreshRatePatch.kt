@@ -17,7 +17,7 @@ val highRefreshRatePatch = bytecodePatch(
     name = "Unlock 90 or 120 Hz where Sync is held at 60",
     description = "For phones that keep apps at 60 Hz unless they ask for more: Sync asks for the " +
             "screen's highest refresh rate. Phones that already run it faster see no change.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

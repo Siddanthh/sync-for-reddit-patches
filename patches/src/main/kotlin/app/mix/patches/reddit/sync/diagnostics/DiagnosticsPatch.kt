@@ -41,9 +41,9 @@ private val diagnosticPaths = app.morphe.patcher.patch.resourcePatch {
 
 @Suppress("unused")
 val diagnosticsPatch = patch(
-    name = "Diagnostics",
-    description = "Adds shareable diagnostic reports and optional detailed tracing.",
-    default = false,
+    name = "Diagnostics and crash logging",
+    description = "Captures crashes, optionally exports reports to Downloads, and supports on-demand reports and detailed tracing.",
+    default = true,
 ) {
     dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_diagnostics.xml"))
     dependsOn(diagnosticPaths)

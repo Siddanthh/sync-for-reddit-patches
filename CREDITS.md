@@ -25,6 +25,10 @@ Thanks to the maintainers named below and all contributors to each repository. P
 | [sazap10/sync-patches](https://github.com/sazap10/sync-patches) | Kept SDK 36, onboarding and local crash logging. SDK 36 preserves explicitly selected back behavior. Best in sort menus is a separate Mix feature. | [Archive](notices/sync-patches-main) |
 | [ram-prices/AfterSync](https://github.com/ram-prices/AfterSync) | Selected broader telemetry removal over Crashlytics alone. Kept native image layout repairs and optional settings cleanup. Resource dependencies are hidden. Dropped rebranding and conflicting removal of the Ultra, preview, purchase and cloud settings. | [Archive](notices/AfterSync-main) |
 
+## Restored compatibility patches (1.9.0)
+
+The seven compatibility repairs in app/unified/compat and their Java helpers originate from [TheLastWallaby/revanced-redditsync](https://github.com/TheLastWallaby/revanced-redditsync). The image post selftext repair comes from [IMXEren/mix-patches](https://gitlab.com/IMXEren/mix-patches) and humzakh (HK-Morphe-Patches). Upstream notices and author headers are retained.
+
 ## Additional acknowledgements
 
 - [MorpheApp developers](https://github.com/MorpheApp) provided the patching foundation.

@@ -12,11 +12,15 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.Context;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -26,6 +30,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -34,6 +39,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Crash capture and opt-in tracing, for reports a problem can be reproduced from. A report holds the
@@ -82,6 +88,8 @@ public final class Diagnostics {
         }
     }
     private static Callable<String> settings;
+    private static volatile Callable<Boolean> exportCrashes;
+    private static final AtomicBoolean handlingCrash = new AtomicBoolean();
 
     private Diagnostics() {
     }
@@ -90,21 +98,37 @@ public final class Diagnostics {
      * Starts crash capture, first thing as the app starts so a crash while it starts is reported too.
      * Once per process.
      */
-    public static synchronized void install(Context app, ReportUri uri) {
+    public static synchronized void install(Context app, ReportUri uri, Callable<Boolean> startupExport) {
         if (directory != null) return;
         context = app.getApplicationContext() != null ? app.getApplicationContext() : app;
         directory = new File(context.getFilesDir(), "mix_diagnostics");
         reportUri = uri;
+        exportCrashes = startupExport;
         Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
             try {
-                File report = write("Crash", thread, error);
-                // The app can't be opened to share it if it crashes as it starts.
-                if (!started) notifyStartupCrash(report);
+                if (handlingCrash.compareAndSet(false, true)) {
+                    File report = write("Crash", thread, error);
+                    if (exportEnabled()) {
+                        // The exported file is the same privacy-conscious report, not a second stack dump.
+                        try {
+                            exportCrash(report);
+                        } catch (Throwable ignored) {
+                            Log.w(TAG, "Could not export crash report");
+                        }
+                    }
+                    // The app can't be opened to share it if it crashes as it starts.
+                    if (!started) notifyStartupCrash(report);
+                }
             } catch (Throwable ignored) {
-                // The original handler still reports the crash.
+                // Never let reporting prevent the original crash handler from running.
+            } finally {
+                if (previous != null) previous.uncaughtException(thread, error);
+                else {
+                    android.os.Process.killProcess(android.os.Process.myPid());
+                    System.exit(10);
+                }
             }
-            if (previous != null) previous.uncaughtException(thread, error);
         });
         if (context instanceof Application) ((Application) context).registerActivityLifecycleCallbacks(new Screens());
     }
@@ -113,9 +137,73 @@ public final class Diagnostics {
      * Once the app has set itself up: whether tracing is on, and what describes the patch settings in
      * effect when a report is written.
      */
-    public static void ready(boolean trace, Callable<String> settings) {
+    public static void ready(boolean trace, Callable<String> settings, Callable<Boolean> exportCrashes) {
         tracing = trace;
         Diagnostics.settings = settings;
+        Diagnostics.exportCrashes = exportCrashes;
+    }
+
+    private static boolean exportEnabled() {
+        Callable<Boolean> reader = exportCrashes;
+        try {
+            return reader != null && Boolean.TRUE.equals(reader.call());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Adapted from sazap10/sync-patches CrashLogger (credited in CREDITS.md).
+     * On Android 10+ export via MediaStore without storage permissions. Older devices use
+     * app-specific external storage. A failed export never destroys the private report.
+     */
+    private static void exportCrash(File report) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentResolver resolver = context.getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, report.getName());
+            values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SyncCrashes");
+            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) throw new IOException("Could not allocate crash export");
+            boolean written = false;
+            try {
+                try (OutputStream output = resolver.openOutputStream(uri)) {
+                    if (output == null) throw new IOException("No crash export stream");
+                    copyReport(report, output);
+                }
+                ContentValues complete = new ContentValues();
+                complete.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                if (resolver.update(uri, complete, null, null) <= 0) throw new IOException("Export not committed");
+                written = true;
+            } finally {
+                if (!written) resolver.delete(uri, null, null);
+            }
+        } else {
+            File root = context.getExternalFilesDir(null);
+            if (root == null) return; // The private copy has already been saved.
+            File folder = new File(root, "SyncCrashes");
+            if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Crash directory unavailable");
+            File destination = new File(folder, report.getName());
+            boolean written = false;
+            try {
+                try (FileOutputStream output = new FileOutputStream(destination)) {
+                    copyReport(report, output);
+                }
+                written = true;
+            } finally {
+                if (!written) destination.delete();
+            }
+        }
+    }
+
+    private static void copyReport(File report, OutputStream output) throws IOException {
+        try (FileInputStream input = new FileInputStream(report)) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+        }
     }
 
     public static boolean tracing() {
@@ -185,6 +273,8 @@ public final class Diagnostics {
                 .append(kind).append(' ')
                 .append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date())).append('\n')
                 .append("App ").append(appVersion()).append('\n')
+                .append("Package ").append(context.getPackageName()).append('\n')
+                .append("Target SDK ").append(context.getApplicationInfo().targetSdkVersion).append('\n')
                 .append("Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT)
                 .append("), ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n');
         Runtime runtime = Runtime.getRuntime();
@@ -193,7 +283,7 @@ public final class Diagnostics {
                 .append(SystemClock.elapsedRealtime() / 1000).append(" s\n")
                 .append("Tracing ").append(tracing ? "on" : "off").append('\n');
         if (error != null) {
-            text.append("\nThread ").append(thread.getName()).append('\n');
+            text.append("\nThread ").append(thread == null ? "unknown" : thread.getName()).append('\n');
             int depth = 0;
             for (Throwable cause = error; cause != null && depth < MAX_CAUSES; cause = cause.getCause(), depth++) {
                 text.append(depth == 0 ? "" : "Caused by ").append(cause.getClass().getName()).append('\n');
@@ -227,8 +317,7 @@ public final class Diagnostics {
             if (!pending.renameTo(report)) throw new IOException("Could not save report");
             for (int i = reports.size() - 1; i >= MAX_REPORTS - 1; i--) {
                 if (!reports.get(i).delete()) {
-                    report.delete();
-                    throw new IOException("Could not rotate report history");
+                    Log.w(TAG, "Could not rotate an older report");
                 }
             }
         } finally {

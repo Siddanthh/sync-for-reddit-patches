@@ -21,7 +21,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 val fixSavedPostSortPatch = patch(
     name = "Fix saved post sort",
     description = "Corrects how Sync reads saved default and per-feed post sorts.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

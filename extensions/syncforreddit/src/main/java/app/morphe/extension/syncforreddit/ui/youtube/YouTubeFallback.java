@@ -76,6 +76,46 @@ public final class YouTubeFallback {
 
     private static final Pattern CLOCK = Pattern.compile("(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?");
 
+    /** Baked by the patch option. "webview" preserves the original fallback. */
+    public static String playbackMode() { return "webview"; }
+
+    private static boolean externalSelected() {
+        return !"webview".equals(playbackMode());
+    }
+
+    private static boolean validId(String id) {
+        return id != null && id.matches("[A-Za-z0-9_-]{11}");
+    }
+
+    private static String videoUrl(String id, int startSeconds) {
+        return "https://www.youtube.com/watch?v=" + id
+                + (startSeconds > 0 ? "&t=" + startSeconds : "");
+    }
+
+    /** Explicit package first; fall back to Android's normal handler if unavailable. */
+    private static boolean launchExternal(Context context, String url) {
+        if (context == null || url == null || url.isEmpty()) return false;
+        String normalized = YouTubeLinks.appUrl(url);
+        if (normalized == null) return false;
+        String mode = playbackMode();
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(normalized));
+        if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (!"external".equals(mode) && !"webview".equals(mode)) {
+            try {
+                context.startActivity(new Intent(intent).setPackage(mode));
+                return true;
+            } catch (RuntimeException unavailable) {
+                // The specified app is missing, disabled or cannot handle this link.
+            }
+        }
+        try {
+            context.startActivity(intent);
+            return true;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     public static boolean isPatchIncluded() {
         // Overridden by patch.
         return false;
@@ -112,13 +152,18 @@ public final class YouTubeFallback {
                 }
             }
 
-            if (!isPatchIncluded() || frame == null || id == null || id.isEmpty()) {
+            if (!isPatchIncluded() || frame == null || !validId(id)) {
                 hide(frame);
                 return;
             }
 
+            if (externalSelected() && launchExternal(frame.getContext(), videoUrl(id, startMs / 1000))) {
+                hide(frame);
+                return;
+            }
             WebView player = player(frame.getContext(), id, startMs / 1000);
             if (player == null) {
+                launchExternal(frame.getContext(), videoUrl(id, startMs / 1000));
                 hide(frame);
                 return;
             }
@@ -154,6 +199,11 @@ public final class YouTubeFallback {
 
             Intent intent = activity.getIntent();
             url = intent == null ? null : intent.getStringExtra(URL_EXTRA);
+
+            if (externalSelected() && launchExternal(activity, url)) {
+                activity.finish();
+                return;
+            }
 
             View found = activity.findViewById(
                     ResourceUtils.getIdentifier(ResourceType.ID, YOUTUBE_VIEW));
@@ -347,12 +397,7 @@ public final class YouTubeFallback {
             if (activity == null) {
                 return;
             }
-            if (url != null && !url.isEmpty()) {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                activity.startActivity(intent);
-            }
-            activity.finish();
+            if (launchExternal(activity, url)) activity.finish();
         } catch (Throwable ex) {
             Logger.printInfo(() -> "youtube: could not hand the link on: " + ex);
         }

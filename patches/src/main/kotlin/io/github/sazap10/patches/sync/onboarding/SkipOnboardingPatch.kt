@@ -26,7 +26,7 @@ internal object HomeActivityRouteFingerprint : Fingerprint(
 val skipOnboardingPatch = patch(
     name = "Skip onboarding",
     description = "Opens the main feed on first launch instead of Sync's welcome and setup screens.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(*SyncCompatibility.SyncForReddit)

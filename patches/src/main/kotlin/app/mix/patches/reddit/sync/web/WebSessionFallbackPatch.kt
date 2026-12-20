@@ -31,7 +31,7 @@ val webSessionFallbackPatch = patch(
     name = "Use Reddit web session",
     description = "Keeps a Reddit website session per account for features the app's API access " +
             "cannot reach, and retries requests Reddit blocks through it.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_web.xml"))
     dependsOn(app.unified.credits.attributionPatch)

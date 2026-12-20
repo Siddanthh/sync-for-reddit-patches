@@ -31,7 +31,7 @@ val copiedMessagesPatch = bytecodePatch(
     name = "Let Android say what was copied",
     description = "Drops Sync's own message after copying something on Android 13 and later, " +
             "which show their own.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

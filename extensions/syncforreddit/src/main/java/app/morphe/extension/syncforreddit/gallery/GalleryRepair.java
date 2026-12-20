@@ -16,6 +16,8 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.util.regex.Matcher;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -53,6 +55,9 @@ public final class GalleryRepair {
     private GalleryRepair() {}
 
     /** A media id is the only thing that is ever put into an address. */
+    // Expiry detection adapted from TheLastWallaby's GalleryCompat (GPL-3.0).
+    private static final Pattern EXPIRY = Pattern.compile("(?:^|&)(?:expires|exp)=([0-9]{1,13})(?=&|$)",
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern MEDIA_ID = Pattern.compile("[A-Za-z0-9]+");
 
     /** Tried in this order, after whichever answered last. */
@@ -95,7 +100,9 @@ public final class GalleryRepair {
 
         // Nothing is parsed for a response that cannot be holding a failed picture, since this
         // runs on every gallery that is opened.
-        if (!response.contains("media_metadata") || !response.contains("failed")) {
+        if (!response.contains("media_metadata") || !(response.contains("failed")
+                || response.contains("expires=") || response.contains("Expires=")
+                || response.contains("exp="))) {
             return response;
         }
 
@@ -129,7 +136,14 @@ public final class GalleryRepair {
             return response;
         }
 
-        if (!anythingBroken(meta)) {
+        // A valid image source can stand in for an expired thumbnail, with no network call.
+        boolean repairedPreview = false;
+        for (Iterator<String> keys = meta.keys(); keys.hasNext();) {
+            JSONObject entry = meta.optJSONObject(keys.next());
+            repairedPreview |= refreshPreview(entry);
+        }
+
+        if (!anythingBroken(meta) && !repairedPreview) {
             return response;
         }
 
@@ -150,7 +164,9 @@ public final class GalleryRepair {
                 continue;
             }
 
-            if (readable(meta.optJSONObject(id))) {
+            JSONObject previous = meta.optJSONObject(id);
+            boolean expiredSource = expiredImageSource(previous);
+            if (readable(previous) && !expiredSource) {
                 usable++;
                 kept.put(item);
                 continue;
@@ -165,8 +181,25 @@ public final class GalleryRepair {
             }
 
             if (found != null) {
+                // Keep the original gallery item's caption and outbound URL;
+                // only the media address changes. Preserve known dimensions as well.
+                if (expiredSource && previous != null) {
+                    JSONObject oldSource = previous.optJSONObject("s");
+                    JSONObject newSource = found.optJSONObject("s");
+                    if (oldSource != null && newSource != null) {
+                        for (String dimension : new String[] {"x", "y"}) {
+                            if (oldSource.optInt(dimension) > 0)
+                                newSource.put(dimension, oldSource.optInt(dimension));
+                        }
+                    }
+                }
                 meta.put(id, found);
                 mended++;
+                usable++;
+                kept.put(item);
+            } else if (expiredSource && readable(previous)) {
+                // Do not delete an otherwise structurally valid gallery item (or its caption)
+                // merely because the direct image could not be recovered.
                 usable++;
                 kept.put(item);
             } else {
@@ -196,7 +229,11 @@ public final class GalleryRepair {
     }
 
     private static boolean anythingBroken(JSONObject meta) {
-        return !broken(meta).isEmpty();
+        if (!broken(meta).isEmpty()) return true;
+        for (Iterator<String> keys = meta.keys(); keys.hasNext();) {
+            if (expiredImageSource(meta.optJSONObject(keys.next()))) return true;
+        }
+        return false;
     }
 
     private static List<String> broken(JSONObject meta) {
@@ -228,6 +265,50 @@ public final class GalleryRepair {
         }
         JSONArray previews = entry.optJSONArray("p");
         return previews != null && previews.length() > 0;
+    }
+
+    private static boolean expired(String url) {
+        if (url == null || url.isEmpty()) return false;
+        try {
+            URI uri = new URI(url.replace("&amp;", "&"));
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getRawUserInfo() != null ||
+                    !("i.redd.it".equalsIgnoreCase(host) || "preview.redd.it".equalsIgnoreCase(host)
+                            || "external-preview.redd.it".equalsIgnoreCase(host))) return false;
+            Matcher match = EXPIRY.matcher(uri.getRawQuery() == null ? "" : uri.getRawQuery());
+            while (match.find()) {
+                long end = Long.parseLong(match.group(1));
+                if (match.group(1).length() <= 10) end *= 1000;
+                if (end <= System.currentTimeMillis()) return true;
+            }
+        } catch (RuntimeException | java.net.URISyntaxException ignored) {}
+        return false;
+    }
+
+    private static boolean expiredImageSource(JSONObject entry) {
+        JSONObject source = entry == null ? null : entry.optJSONObject("s");
+        // An expired video is not an image and must not be replaced with an arbitrary still.
+        return source != null && !source.has("mp4") && expired(source.optString("u", ""));
+    }
+
+    private static boolean refreshPreview(JSONObject entry) throws JSONException {
+        if (entry == null) return false;
+        JSONObject source = entry.optJSONObject("s");
+        JSONArray previews = entry.optJSONArray("p");
+        if (source == null || source.has("mp4") || previews == null) return false;
+        String url = source.optString("u", "");
+        if (url.isEmpty() || expired(url)) return false;
+        boolean changed = false;
+        for (int i = 0; i < previews.length(); i++) {
+            JSONObject preview = previews.optJSONObject(i);
+            if (preview != null && expired(preview.optString("u", ""))) {
+                preview.put("u", url);
+                if (source.optInt("x") > 0) preview.put("x", source.optInt("x"));
+                if (source.optInt("y") > 0) preview.put("y", source.optInt("y"));
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /** @return An entry for the picture behind the id, or nothing where it cannot be found. */

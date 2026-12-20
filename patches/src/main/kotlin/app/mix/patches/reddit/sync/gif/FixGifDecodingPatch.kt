@@ -22,7 +22,7 @@ private const val GIF_TRAILER = 0x3b
 val fixGifDecodingPatch = patch(
     name = "Fix GIF decoding",
     description = "Opens GIFs with a stray byte between frames, which the image viewer fails to load.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

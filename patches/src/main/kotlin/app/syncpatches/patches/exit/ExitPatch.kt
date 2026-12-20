@@ -50,7 +50,7 @@ object MainKeyUpFingerprint : Fingerprint(
 val exitOnSingleBackPatch = bytecodePatch(
     name = "Exit on single back press",
     description = "Makes the app exit on the first back press.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(

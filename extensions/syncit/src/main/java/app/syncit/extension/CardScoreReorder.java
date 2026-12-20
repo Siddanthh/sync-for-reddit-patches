@@ -42,10 +42,13 @@ public final class CardScoreReorder {
             return;
         }
 
-        TextView scoreView = findScoreView(bottom);
-        if (scoreView == null) {
+        if (!RuntimeSettings.enabled("morphe_appearance_reorder_score")) {
+            restore(bottom, description, wrapper);
             return;
         }
+
+        TextView scoreView = findScoreView(bottom);
+        if (scoreView == null || !prepare(bottom, description, wrapper)) return;
 
         CharSequence text = description.getText();
         if (!(text instanceof Spanned)) {
@@ -102,14 +105,14 @@ public final class CardScoreReorder {
         scoreView.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         bottom.setGravity(Gravity.CENTER_VERTICAL);
 
-        fillHeight(description, wrapper);
+        fillHeight(description, wrapper, bottom);
     }
 
     /**
      * Stretches the text block over the whole row, so the title sits at the top, the score and
      * flair at the bottom, and the author line is centered between them.
      */
-    private static void fillHeight(TextView description, LinearLayout wrapper) {
+    private static void fillHeight(TextView description, LinearLayout wrapper, LinearLayout bottom) {
         View row = (View) wrapper.getParent();
         if (row == null) {
             return;
@@ -123,7 +126,11 @@ public final class CardScoreReorder {
         wrapperParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
         wrapper.setLayoutParams(wrapperParams);
 
+        Object state = bottom.getTag();
         row.post(() -> {
+            if (bottom.getTag() != state || !RuntimeSettings.enabled("morphe_appearance_reorder_score")) {
+                return;
+            }
             int height = row.getHeight();
             if (height <= 0) {
                 return;
@@ -150,11 +157,86 @@ public final class CardScoreReorder {
         }
     }
 
+    /** Snapshot only the native properties this feature changes; the disabled XML stays stock. */
+    private static final class LayoutState {
+        final View flair;
+        final int flairIndex;
+        final ViewGroup.LayoutParams flairParams;
+        final LinearLayout.LayoutParams descriptionParams;
+        final int descriptionGravity;
+        final int wrapperGravity;
+        final int wrapperHeight;
+
+        LayoutState(View flair, LinearLayout wrapper, TextView description) {
+            this.flair = flair;
+            this.flairIndex = wrapper.indexOfChild(flair);
+            this.flairParams = new LinearLayout.LayoutParams((LinearLayout.LayoutParams) flair.getLayoutParams());
+            this.descriptionParams = new LinearLayout.LayoutParams((LinearLayout.LayoutParams) description.getLayoutParams());
+            this.descriptionGravity = description.getGravity();
+            this.wrapperGravity = wrapper.getGravity();
+            this.wrapperHeight = wrapper.getLayoutParams().height;
+        }
+    }
+
+    private static int dp(View view, float value) {
+        return Math.round(value * view.getResources().getDisplayMetrics().density);
+    }
+
+    private static boolean prepare(LinearLayout bottom, TextView description, LinearLayout wrapper) {
+        if (bottom.getTag() instanceof LayoutState) return true;
+        int id = wrapper.getResources().getIdentifier("holder_list_generic_extra_wrapper", "id",
+                wrapper.getContext().getPackageName());
+        View flair = id == 0 ? null : wrapper.findViewById(id);
+        // Unknown layouts retain their exact original structure.
+        if (flair == null || flair.getParent() != wrapper ||
+                !(flair.getLayoutParams() instanceof LinearLayout.LayoutParams) ||
+                !(description.getLayoutParams() instanceof LinearLayout.LayoutParams) ||
+                wrapper.getLayoutParams() == null) return false;
+        LayoutState state = new LayoutState(flair, wrapper, description);
+        LinearLayout.LayoutParams inline = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        inline.gravity = Gravity.CENTER_VERTICAL;
+        inline.setMarginStart(dp(wrapper, 8));
+        wrapper.removeView(flair);
+        bottom.addView(flair, inline);
+        bottom.setTag(state);
+        bottom.setVisibility(View.VISIBLE);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) description.getLayoutParams();
+        params.topMargin = dp(wrapper, 4);
+        description.setLayoutParams(params);
+        return true;
+    }
+
+    /** The native description was already redrawn by Sync before the hook runs. */
+    private static void restore(LinearLayout bottom, TextView description, LinearLayout wrapper) {
+        if (!(bottom.getTag() instanceof LayoutState)) return;
+        LayoutState state = (LayoutState) bottom.getTag();
+        if (state.flair.getParent() == bottom) {
+            bottom.removeView(state.flair);
+            wrapper.addView(state.flair, Math.min(state.flairIndex, wrapper.getChildCount()), state.flairParams);
+        }
+        TextView score = findScoreView(bottom);
+        if (score != null) {
+            score.setText("");
+            score.setVisibility(View.GONE);
+        }
+        description.setLayoutParams(state.descriptionParams);
+        description.setGravity(state.descriptionGravity);
+        wrapper.setGravity(state.wrapperGravity);
+        ViewGroup.LayoutParams params = wrapper.getLayoutParams();
+        if (params != null) {
+            params.height = state.wrapperHeight;
+            wrapper.setLayoutParams(params);
+        }
+        bottom.setVisibility(View.GONE);
+        bottom.setTag(BOTTOM_TAG);
+    }
+
     private static LinearLayout findBottom(ViewGroup wrapper) {
         for (int i = 0; i < wrapper.getChildCount(); i++) {
             View child = wrapper.getChildAt(i);
             if (child instanceof LinearLayout
-                    && BOTTOM_TAG.equals(String.valueOf(child.getTag()))) {
+                    && (BOTTOM_TAG.equals(child.getTag()) || child.getTag() instanceof LayoutState)) {
                 return (LinearLayout) child;
             }
         }

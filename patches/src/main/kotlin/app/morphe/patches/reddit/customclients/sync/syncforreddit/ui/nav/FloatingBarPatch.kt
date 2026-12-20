@@ -201,7 +201,7 @@ val floatingBarPatch = bytecodePatch(
     description = "Adds settings under Settings > General to draw the bottom bar as a rounded " +
             "bar floating over the feed, and to put see-through or frosted glass behind the " +
             "bar and the floating button. Off until turned on.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

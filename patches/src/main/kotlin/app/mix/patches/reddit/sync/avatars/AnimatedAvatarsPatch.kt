@@ -110,7 +110,7 @@ private fun animateInViewer() {
 val animatedAvatarsPatch = patch(
     name = "Animated profile pictures",
     description = "Plays animated profile pictures and animated PNGs in the image viewer.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

@@ -91,14 +91,17 @@ private data class RestoreRefs(
 
 /** Resolves native holder, request and settings methods before any of the hooks modify them. */
 private fun resolveRestoreRefs(): RestoreRefs {
-    val commentClassType = CommentHolderBindFingerprint.method.parameters.first().type
+    // Resolve the native model from the request constructor, not the mutable [Filtered] UI label.
+    val restoreRequestType = RestoreCommentParseNetworkResponseFingerprint.method.definingClass
+    val commentClassType = classDefBy(restoreRequestType).methods.single {
+        it.name == "<init>" && it.parameters.size == 1 && it.parameters[0].type.startsWith("L")
+    }.parameters.single().type
     val profileClickReferences = CommentHolderOnProfileClickedFingerprint.method.instructions
         .mapNotNull { it.getReference<MethodReference>() }
     val holderGetter = profileClickReferences.single {
         it.parameterTypes.isEmpty() && it.returnType == commentClassType
     }
     val holderType = holderGetter.definingClass
-    val restoreRequestType = RestoreCommentParseNetworkResponseFingerprint.method.definingClass
     val swipeType = CommentSwipeActionDrawFingerprint.method.definingClass
     val queueMethod = classDefBy { it.sourceFile == "OAuthRequestManager.java" }.methods.single {
         it.parameters.size == 1 && it.parameters.first().type == "Lcom/android/volley/Request;"

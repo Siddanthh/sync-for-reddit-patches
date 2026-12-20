@@ -160,7 +160,7 @@ public final class InlineCommentMediaPatch {
             if (wide <= 0 || tall <= 0) {
                 return;
             }
-            float middleX = wide / 2f;
+            float middleX = centerOffset(span, wide) + wide / 2f;
             float middleY = tall / 2f;
             float radius = Math.max(1f, Math.min(wide, tall) * 0.14f);
 
@@ -197,6 +197,21 @@ public final class InlineCommentMediaPatch {
      */
     private static final java.util.Map<nb.c, Integer> gaps =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<nb.c, Integer>());
+    private static final java.util.Map<nb.c, Integer> centered =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<nb.c, Integer>());
+
+    public static void markCentered(nb.c span, int width) {
+        if (span != null && width > 0) centered.put(span, width);
+    }
+
+    public static int centeredWidth(nb.c span, int width) {
+        Integer room = centered.get(span);
+        return room == null ? width : Math.max(room, width);
+    }
+
+    private static int centerOffset(nb.c span, int width) {
+        return (centeredWidth(span, width) - width) / 2;
+    }
 
     /** @return A span that draws this picture with room left under it. */
     private static nb.c pictureOf(String link, int wide, int tall) {
@@ -274,7 +289,7 @@ public final class InlineCommentMediaPatch {
             }
             int pictureTall = heightOf(span) - gap;
             canvas.save();
-            canvas.translate(0, pictureTall + CAPTION_GAP_DP * density());
+            canvas.translate(centerOffset(span, wide), pictureTall + CAPTION_GAP_DP * density());
             words.draw(canvas);
             canvas.restore();
         } catch (Throwable ex) {
@@ -314,7 +329,24 @@ public final class InlineCommentMediaPatch {
         }
         Integer said = gaps.get(span);
         int under = said == null ? 0 : said;
-        drawable.setBounds(0, 0, wide, Math.max(1, tall - under));
+        int height = Math.max(1, tall - under);
+        // Preserve native layout for unrelated spans (e.g. translation icons).
+        if (said == null && !centered.containsKey(span)) {
+            drawable.setBounds(0, 0, wide, height);
+            return;
+        }
+        int x = centerOffset(span, wide);
+        int iw = drawable.getIntrinsicWidth(), ih = drawable.getIntrinsicHeight();
+        if (iw > 0 && ih > 0 && wide > 0) {
+            double scale = Math.min(wide / (double) iw, height / (double) ih);
+            int w = Math.max(1, (int) Math.round(iw * scale));
+            int h = Math.max(1, (int) Math.round(ih * scale));
+            x += (wide - w) / 2;
+            int y = (height - h) / 2;
+            drawable.setBounds(x, y, x + w, y + h);
+        } else {
+            drawable.setBounds(x, 0, x + wide, height);
+        }
     }
 
     /**
@@ -367,8 +399,97 @@ public final class InlineCommentMediaPatch {
      * screen. Sync draws one inline only where the address itself carries both numbers and
      * falls back to a card otherwise, which is why a card is what most of them were.
      */
-    private static final java.util.Map<String, int[]> shapes =
-            java.util.Collections.synchronizedMap(new java.util.HashMap<String, int[]>());
+    private static java.util.Map<String, int[]> shapeCache() {
+        return java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, int[]>(64, 0.75f, true) {
+            @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, int[]> eldest) {
+                return size() > 2048;
+            }
+        });
+    }
+
+    private static final java.util.Map<String, int[]> shapes = shapeCache();
+    // Reddit serves the same image at different signed preview widths. Cache its ratio,
+    // not a rewritten network URL, so missing dimensions can be filled without breaking signatures.
+    private static final java.util.Map<String, int[]> redditShapes = shapeCache();
+
+    private static String redditMediaKey(android.net.Uri uri) {
+        String host = uri.getHost();
+        String path = uri.getEncodedPath();
+        if (!("preview.redd.it".equalsIgnoreCase(host) || "i.redd.it".equalsIgnoreCase(host))
+                || path == null || path.length() <= 1) return null;
+        String name = uri.getLastPathSegment();
+        if (name == null) return null;
+        int dot = name.lastIndexOf('.');
+        String id = dot > 0 ? name.substring(0, dot) : name;
+        return id.matches("[a-zA-Z0-9]+") ? id : path;
+    }
+
+    public static void rememberRedditId(String id, int width, int height) {
+        if (id != null && id.matches("[a-zA-Z0-9]+") && width > 0 && height > 0) {
+            redditShapes.put(id, new int[]{width, height});
+        }
+    }
+
+    private static int positiveDimension(String value) {
+        try {
+            int n = Integer.parseInt(value);
+            return n > 0 && n <= 65535 ? n : 0;
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    public static int previewHeight(android.net.Uri uri, int width) {
+        int height = positiveDimension(uri.getQueryParameter("height"));
+        if (height > 0) return height;
+        String key = redditMediaKey(uri);
+        int[] known = key == null ? null : redditShapes.get(key);
+        if (known == null || width <= 0) return 0;
+        return Math.max(1, Math.min(65535, (int) Math.round(width * (double) known[1] / known[0])));
+    }
+
+    public static boolean validPreviewDimensions(String link) {
+        try {
+            android.net.Uri uri = android.net.Uri.parse(link);
+            if (!"preview.redd.it".equalsIgnoreCase(uri.getHost())) return false;
+            int width = positiveDimension(uri.getQueryParameter("width"));
+            return width > 0 && previewHeight(uri, width) > 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    public static int previewWidth(int available, int width, int height) {
+        if (available <= 0 || width <= 0 || height <= 0) return available;
+        int[] configured = inlineEverything() ? sizeFor(new int[]{width, height}, available) : null;
+        int result = configured == null ? available : configured[0];
+        // Bound the rendered height as well as the original dimensions; a very tall
+        // image must not allocate an unbounded bitmap.
+        return Math.max(1, Math.min(result, (int) Math.min(4096L, 4096L * width / height)));
+    }
+
+    public static int emoteSize(int stockDp) {
+        return SyncUpSettings.flag("morphe_appearance_large_emotes", false) ? 160 : stockDp;
+    }
+
+    public static void postBodyWidth(android.view.View view, nc.a options, int screenWidth) {
+        if (view == null || options == null) return;
+        int width = screenWidth;
+        android.view.ViewParent parent = view.getParent();
+        if (parent instanceof android.view.View) {
+            android.view.View container = (android.view.View) parent;
+            width = container.getWidth() > 0 ? container.getWidth() : width;
+            width -= container.getPaddingLeft() + container.getPaddingRight();
+        }
+        if (view.getWidth() > 0) width = Math.min(width, view.getWidth());
+        options.e = Math.max(1, width - view.getPaddingLeft() - view.getPaddingRight());
+    }
+
+    public static String previewAddress(String link) {
+        // Sync adds an artificial trailing height to some URLs. Remove only that suffix;
+        // preserve the rest (including signed query parameters and fragments).
+        return link.replaceFirst("&height=[0-9]+$", "");
+    }
 
     /** Pictures already being measured, so a list redrawing does not ask again. */
     private static final java.util.Set<String> measuring =
@@ -400,6 +521,8 @@ public final class InlineCommentMediaPatch {
         // Kept under both spellings: Reddit writes its addresses with the ampersands escaped
         // and asks for them unescaped.
         shapes.put(link, new int[]{ wide, tall });
+        String key = redditMediaKey(android.net.Uri.parse(plain));
+        if (key != null) redditShapes.put(key, new int[]{ wide, tall });
     }
 
     /**
@@ -431,11 +554,17 @@ public final class InlineCommentMediaPatch {
             android.net.Uri asked = android.net.Uri.parse(link);
             String wide = asked.getQueryParameter("width");
             String tall = asked.getQueryParameter("height");
-            if (wide != null && tall != null) {
-                int[] shape = { Integer.parseInt(wide), Integer.parseInt(tall) };
+            int width = positiveDimension(wide);
+            int height = positiveDimension(tall);
+            if (width > 0 && height == 0) height = previewHeight(asked, width);
+            if (width > 0 && height > 0) {
+                int[] shape = { width, height };
                 shapes.put(link, shape);
                 return shape;
             }
+            String key = redditMediaKey(asked);
+            int[] sameImage = key == null ? null : redditShapes.get(key);
+            if (sameImage != null) return sameImage;
         } catch (Exception ignored) {
             // Measured below instead.
         }
@@ -853,11 +982,14 @@ public final class InlineCommentMediaPatch {
         }
         final int drawAt = width;
         try {
-            int[] shape = shapeOf(link);
-            if (shape == null) {
-                Logger.printDebug(() -> "inline comments: the shape of " + link
-                        + " is not known yet, leaving it as Sync drew it");
-                return spans;
+            int[] measured = shapeOf(link);
+            final int[] shape;
+            if (measured == null) {
+                // AfterSync's animated fallback: use a modest landscape box if
+                // measurement has not finished. The shared draw hook letterboxes the GIF.
+                shape = new int[]{200, 112};
+            } else {
+                shape = measured;
             }
             int[] size = sizeFor(shape, drawAt);
             if (size == null) {

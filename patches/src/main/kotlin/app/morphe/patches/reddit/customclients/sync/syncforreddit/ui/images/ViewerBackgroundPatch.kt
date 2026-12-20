@@ -18,7 +18,7 @@ val viewerBackgroundPatch = bytecodePatch(
     name = "Colorful viewer backgrounds everywhere",
     description = "Sync's Use colorful backgrounds applies however a picture is opened, so one " +
         "opened from the feed is drawn on a color from the picture, as one opened from its post is.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")

@@ -23,7 +23,7 @@ private const val LOCALE = "Ljava/util/Locale;"
 val fixRateLimitDatePatch = patch(
     name = "Fix OAuth rate-limit date parsing",
     description = "Reads Reddit's rate-limit response dates on devices using non-English locales.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

@@ -69,7 +69,8 @@ public final class MorpheSettings {
         WEBVIEW(-104, "morphe_web", "WebView"),
         CUSTOM_FEED(-105, "morphe_custom_feed", "Custom feed"),
         DIAGNOSTICS(-106, "morphe_diagnostics", "Diagnostics"),
-        FONTS(-108, "morphe_fonts", "Fonts");
+        FONTS(-108, "morphe_fonts", "Fonts"),
+        APPEARANCE(-109, "morphe_appearance", "Appearance and activity");
 
         final int mode;
         final String resource;
@@ -108,6 +109,7 @@ public final class MorpheSettings {
             case -105 -> new CustomFeedFragment();
             case -106 -> new DiagnosticsSettingsUi.DiagnosticsFragment();
             case -108 -> new FontsFragment();
+            case -109 -> new AppearanceFragment();
             default -> null;
         };
     }
@@ -121,6 +123,9 @@ public final class MorpheSettings {
     }
 
     public static class FontsFragment {
+    }
+
+    public static class AppearanceFragment {
     }
 
     public static void prepareRestore(JSONObject backup) throws JSONException {

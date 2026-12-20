@@ -51,7 +51,7 @@ val shareActionsPatch = bytecodePatch(
     name = "Sync's actions in the share sheet",
     description = "Adds Open in browser, Copy title, and Copy as Markdown to the top of " +
             "Android's share sheet when sharing from Sync, on Android 14 and later.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

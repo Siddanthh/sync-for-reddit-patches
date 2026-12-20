@@ -16,7 +16,7 @@ private const val WEBPAGE = "Lapp/mix/extension/syncforreddit/media/preview/Webp
 val webpagePreviewsPatch = patch(
     name = "Fix webpage previews",
     description = "Recovers broken webpage preview images from their own Open Graph metadata.",
-    default = false
+    default = true
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(app.mix.patches.reddit.sync.shared.imageClientHook)

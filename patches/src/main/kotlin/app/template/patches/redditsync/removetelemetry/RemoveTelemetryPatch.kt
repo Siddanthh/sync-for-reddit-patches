@@ -35,7 +35,7 @@ import app.template.patches.redditsync.removetelemetry.fingerprints.deviceRegist
 val removeTelemetryPatch = bytecodePatch(
     name = "Remove telemetry",
     description = "Disables Crashlytics, Firebase Analytics and device registration.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(disableAnalyticsCollectionPatch, sharedExtensionPatch)

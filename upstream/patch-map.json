@@ -37,6 +37,14 @@
     "local": "app/mix/patches/reddit/sync/avatars/AnimatedAvatarsPatch.kt",
     "sharedTargets": []
   },
+  "Ask for notification permission": {
+    "candidates": [
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
+    ],
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/NotificationPermissionPatch.kt",
+    "sharedTargets": []
+  },
   "Back a see-through picture with grey": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/TransparentPicturesPatch.kt"
@@ -80,8 +88,16 @@
     "candidates": [
       "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/centerpostmedia/CenterPostMediaPatch.kt"
     ],
-    "implementation": "AfterSync",
+    "implementation": "AfterSync + Sync Up + Unified",
     "local": "app/template/patches/redditsync/centerpostmedia/CenterPostMediaPatch.kt",
+    "sharedTargets": []
+  },
+  "Choose pictures with the photo picker": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt",
     "sharedTargets": []
   },
   "Choose video quality": {
@@ -131,6 +147,30 @@
       "Lq8/e;->g(Loc/c;Landroid/widget/TextView;Lxa/d;IZZZZ)V"
     ]
   },
+  "Colorful viewer backgrounds everywhere": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/ViewerBackgroundPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/ViewerBackgroundPatch.kt",
+    "sharedTargets": []
+  },
+  "Continue on another device": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/handoff/HandoffPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/handoff/HandoffPatch.kt",
+    "sharedTargets": []
+  },
+  "Copy the text of any post": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/CopyPostTextPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/CopyPostTextPatch.kt",
+    "sharedTargets": []
+  },
   "Custom fonts": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt"
@@ -139,13 +179,16 @@
     "local": "app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt",
     "sharedTargets": []
   },
-  "Diagnostics": {
+  "Diagnostics and crash logging": {
     "candidates": [
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt",
+      "sync-patches/patches/src/main/kotlin/io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt"
     ],
-    "implementation": "Mix",
+    "implementation": "Mix + sazap10",
     "local": "app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/RedditApplication;->onCreate()V"
+    ]
   },
   "Disable Sync for Lemmy bottom sheet": {
     "candidates": [
@@ -173,12 +216,36 @@
     "local": "app/morphe/patches/reddit/customclients/sync/ads/DisableAdsPatch.kt",
     "sharedTargets": []
   },
+  "Don't report Amazon links": {
+    "candidates": [
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
+    ],
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/StopAmazonReportsPatch.kt",
+    "sharedTargets": []
+  },
+  "Drag pictures into other apps": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/PictureDragPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/PictureDragPatch.kt",
+    "sharedTargets": []
+  },
   "Enable Android debugging": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/all/misc/debugging/EnableAndroidDebugging.kt"
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/all/misc/debugging/EnableAndroidDebugging.kt",
+    "sharedTargets": []
+  },
+  "Enlarge inline emotes": {
+    "candidates": [
+      "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt"
+    ],
+    "implementation": "AfterSync",
+    "local": "app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt",
     "sharedTargets": []
   },
   "Exit on single back press": {
@@ -188,6 +255,16 @@
     "implementation": "SyncPatch",
     "local": "app/syncpatches/patches/exit/ExitPatch.kt",
     "sharedTargets": []
+  },
+  "Filter comments": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt",
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
   },
   "Fix /s/ links": {
     "candidates": [
@@ -227,6 +304,14 @@
     "local": "app/mix/patches/reddit/sync/fixes/FixGlideDecodeFallbackPatch.kt",
     "sharedTargets": []
   },
+  "Fix Image Post Selftext": {
+    "candidates": [
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/imagepostselftext/ImagePostSelftext.kt"
+    ],
+    "implementation": "Mix / humzakh",
+    "local": "app/mix/patches/reddit/sync/upstream/humzakh/fix/imagepostselftext/ImagePostSelftext.kt",
+    "sharedTargets": []
+  },
   "Fix Imgur links": {
     "candidates": [
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/imgur/FixImgurProxyPatch.java",
@@ -253,6 +338,14 @@
     "sharedTargets": [
       "Lt9/o2;->r0(Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/bottom/material_dialogs/base/AbstractSelectionDialogBottomSheet$h;)V"
     ]
+  },
+  "Fix RedGifs link IDs": {
+    "candidates": [
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
+    ],
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/FixRedgifsLinkIdsPatch.kt",
+    "sharedTargets": []
   },
   "Fix Reddit Video Links": {
     "candidates": [
@@ -296,16 +389,16 @@
     "candidates": [
       "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixpostbodyimages/FixPostBodyImagesPatch.kt"
     ],
-    "implementation": "AfterSync",
+    "implementation": "AfterSync + Unified",
     "local": "app/template/patches/redditsync/fixpostbodyimages/FixPostBodyImagesPatch.kt",
     "sharedTargets": []
   },
-  "Fix comment image margins from missing dimensions": {
+  "Fix deleting a download": {
     "candidates": [
-      "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagedimensions/FixCommentImageDimensionsPatch.kt"
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt"
     ],
-    "implementation": "AfterSync",
-    "local": "app/template/patches/redditsync/fixcommentimagedimensions/FixCommentImageDimensionsPatch.kt",
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt",
     "sharedTargets": []
   },
   "Fix hardcoded title fonts": {
@@ -324,12 +417,12 @@
     "local": "app/mix/patches/reddit/sync/linkedimages/ImageLinksPatch.kt",
     "sharedTargets": []
   },
-  "Fix inline comment/post images": {
+  "Fix image peek": {
     "candidates": [
-      "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt"
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
     ],
-    "implementation": "AfterSync",
-    "local": "app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt",
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/FixImagePeekPatch.kt",
     "sharedTargets": []
   },
   "Fix install source lookup": {
@@ -468,6 +561,14 @@
     "local": "app/mix/patches/reddit/sync/webpage/WebpagePreviewsPatch.kt",
     "sharedTargets": []
   },
+  "Floating bottom bar": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt",
+    "sharedTargets": []
+  },
   "Gather this bundle's settings in one place": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/settings/SyncUpScreenPatch.kt"
@@ -484,12 +585,44 @@
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/gestures/VideoGesturesPatch.kt",
     "sharedTargets": []
   },
+  "Glass look": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt",
+    "sharedTargets": []
+  },
   "Hacker News Feed": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/customfeeds/hackernews/HackerNewsPatch.kt"
     ],
     "implementation": "Mix + Unified",
     "local": "app/mix/patches/reddit/sync/upstream/humzakh/customfeeds/hackernews/HackerNewsPatch.kt",
+    "sharedTargets": []
+  },
+  "Hand off retired messaging to Reddit Chat": {
+    "candidates": [
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
+    ],
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/RetiredMessagingHandoffPatch.kt",
+    "sharedTargets": []
+  },
+  "Handle unavailable award data": {
+    "candidates": [
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
+    ],
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/HandleAwardDataPatch.kt",
+    "sharedTargets": []
+  },
+  "Haptic feedback (Experimental)": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt",
     "sharedTargets": []
   },
   "Hide the card dropdown button": {
@@ -500,6 +633,16 @@
     "implementation": "SyncIt",
     "local": "app/syncit/patches/sync/layout/HideExpandButtonPatch.kt",
     "sharedTargets": []
+  },
+  "Icon sets": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt",
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
   },
   "Keep the links in the text of a post": {
     "candidates": [
@@ -535,6 +678,24 @@
     "local": "app/mix/patches/reddit/sync/filters/KeywordFilterMatchingPatch.kt",
     "sharedTargets": []
   },
+  "Let Android say what was copied": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/clipboard/CopiedMessagesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/clipboard/CopiedMessagesPatch.kt",
+    "sharedTargets": []
+  },
+  "Lists of painted and tagged users": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt",
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V"
+    ]
+  },
   "Load threads whose text contains a dollar sign": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/markdown/QuoteReplacementsPatch.kt"
@@ -552,16 +713,6 @@
     "sharedTargets": [
       "Lpa/d;->t3(I)V",
       "Lcom/laurencedawson/reddit_sync/ui/activities/MainActivity;->onCreate(Landroid/os/Bundle;)V"
-    ]
-  },
-  "Log crashes": {
-    "candidates": [
-      "sync-patches/patches/src/main/kotlin/io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt"
-    ],
-    "implementation": "sazap10",
-    "local": "io/github/sazap10/patches/sync/crashlog/LogCrashesPatch.kt",
-    "sharedTargets": [
-      "Lcom/laurencedawson/reddit_sync/RedditApplication;->onCreate()V"
     ]
   },
   "Make an address in a post tappable": {
@@ -606,6 +757,14 @@
       "Lcom/laurencedawson/reddit_sync/ui/views/posts/PostsFab;->Q(ILjava/lang/String;)V"
     ]
   },
+  "More theme colors": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ThemeColoursPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ThemeColoursPatch.kt",
+    "sharedTargets": []
+  },
   "Move the card score to the bottom": {
     "candidates": [
       "SyncIt/patches/src/main/kotlin/app/syncit/patches/sync/layout/CardScoreToBottomPatch.kt"
@@ -620,6 +779,14 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/sort/CommentSortLabelsPatch.kt",
+    "sharedTargets": []
+  },
+  "Navigation pill": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt",
     "sharedTargets": []
   },
   "Offer reasons when reporting": {
@@ -646,6 +813,22 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/search/OpenLinksFromSearchPatch.kt",
+    "sharedTargets": []
+  },
+  "Pick colors from the screen or a picture": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ScreenColorPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ScreenColorPatch.kt",
+    "sharedTargets": []
+  },
+  "Picture-in-picture for videos": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/PictureInPicturePatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/PictureInPicturePatch.kt",
     "sharedTargets": []
   },
   "Play Reddit videos that have no HLS playlist": {
@@ -776,6 +959,14 @@
       "Lt9/s;->A4()V"
     ]
   },
+  "Resizable panes": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/tablet/ResizablePanesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/tablet/ResizablePanesPatch.kt",
+    "sharedTargets": []
+  },
   "Restore deleted content": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/RemovalIndicatorPatch.kt",
@@ -829,13 +1020,31 @@
     "local": "app/syncit/patches/sync/comments/CommentActivityPatch.kt",
     "sharedTargets": []
   },
+  "Show crossposted galleries": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/CrosspostGalleriesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/CrosspostGalleriesPatch.kt",
+    "sharedTargets": []
+  },
+  "Show downloads as a Live Update": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/LiveDownloadsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/LiveDownloadsPatch.kt",
+    "sharedTargets": []
+  },
   "Show media in a comment where it sits": {
     "candidates": [
+      "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagedimensions/FixCommentImageDimensionsPatch.kt",
+      "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/linkedimages/InlineLinkedImagesPatch.kt",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/comments/InlineCommentMediaPatch.java",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/InlineCommentMediaPatch.kt"
     ],
-    "implementation": "Sync Up",
+    "implementation": "Sync Up + AfterSync + Unified",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/InlineCommentMediaPatch.kt",
     "sharedTargets": [
       "Lpa/d;->t3(I)V"
@@ -916,6 +1125,14 @@
     "local": "io/github/sazap10/patches/sync/onboarding/SkipOnboardingPatch.kt",
     "sharedTargets": []
   },
+  "Skip retired media hosts": {
+    "candidates": [
+      "revanced-redditsync/src/patches/SyncCompatPatches.kt"
+    ],
+    "implementation": "TheLastWallaby + Unified",
+    "local": "app/unified/compat/SkipRetiredMediaHostsPatch.kt",
+    "sharedTargets": []
+  },
   "Spoof client": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/api/SpoofClientPatch.kt",
@@ -952,6 +1169,14 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/sheet/ToolbarMenuCrashPatch.kt",
+    "sharedTargets": []
+  },
+  "Sync's actions in the share sheet": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/share/ShareActionsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/share/ShareActionsPatch.kt",
     "sharedTargets": []
   },
   "Target SDK 36": {
@@ -992,6 +1217,14 @@
     "sharedTargets": [
       "Landroidx/activity/ComponentActivity;->onActivityResult(IILandroid/content/Intent;)V"
     ]
+  },
+  "Unlock 90 or 120 Hz where Sync is held at 60": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/display/HighRefreshRatePatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/display/HighRefreshRatePatch.kt",
+    "sharedTargets": []
   },
   "Unlock Sync Ultra": {
     "candidates": [
@@ -1035,194 +1268,12 @@
       "Lw8/a;->o2(Landroid/view/View;Landroid/os/Bundle;)V"
     ]
   },
-  "Show crossposted galleries": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/CrosspostGalleriesPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/CrosspostGalleriesPatch.kt",
-    "sharedTargets": []
-  },
-  "Continue on another device": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/handoff/HandoffPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/handoff/HandoffPatch.kt",
-    "sharedTargets": []
-  },
-  "Glass look": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt",
-    "sharedTargets": []
-  },
-  "Let Android say what was copied": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/clipboard/CopiedMessagesPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/clipboard/CopiedMessagesPatch.kt",
-    "sharedTargets": []
-  },
-  "Unlock 90 or 120 Hz where Sync is held at 60": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/display/HighRefreshRatePatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/display/HighRefreshRatePatch.kt",
-    "sharedTargets": []
-  },
-  "Filter comments": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/filters/ContentFilteringPatch.kt",
-    "sharedTargets": [
-      "Lpa/d;->t3(I)V"
-    ]
-  },
-  "Icon sets": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/IconSetsPatch.kt",
-    "sharedTargets": [
-      "Lpa/d;->t3(I)V"
-    ]
-  },
-  "Drag pictures into other apps": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/PictureDragPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/PictureDragPatch.kt",
-    "sharedTargets": []
-  },
-  "Haptic feedback (Experimental)": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt",
-    "sharedTargets": []
-  },
-  "Fix deleting a download": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt",
-    "sharedTargets": []
-  },
-  "Navigation pill": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt",
-    "sharedTargets": []
-  },
-  "Floating bottom bar": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt",
-    "sharedTargets": []
-  },
-  "Colorful viewer backgrounds everywhere": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/ViewerBackgroundPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/images/ViewerBackgroundPatch.kt",
-    "sharedTargets": []
-  },
-  "Choose pictures with the photo picker": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt",
-    "sharedTargets": []
-  },
-  "Resizable panes": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/tablet/ResizablePanesPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/tablet/ResizablePanesPatch.kt",
-    "sharedTargets": []
-  },
-  "Sync's actions in the share sheet": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/share/ShareActionsPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/share/ShareActionsPatch.kt",
-    "sharedTargets": []
-  },
-  "Show downloads as a Live Update": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/LiveDownloadsPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/LiveDownloadsPatch.kt",
-    "sharedTargets": []
-  },
-  "Copy the text of any post": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/CopyPostTextPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/selftext/CopyPostTextPatch.kt",
-    "sharedTargets": []
-  },
-  "Pick colors from the screen or a picture": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ScreenColorPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ScreenColorPatch.kt",
-    "sharedTargets": []
-  },
-  "More theme colors": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ThemeColoursPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/theme/ThemeColoursPatch.kt",
-    "sharedTargets": []
-  },
-  "Picture-in-picture for videos": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/PictureInPicturePatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/PictureInPicturePatch.kt",
-    "sharedTargets": []
-  },
   "Views per feed": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/views/ViewsPerFeedPatch.kt"
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/views/ViewsPerFeedPatch.kt",
-    "sharedTargets": [
-      "Lpa/d;->t3(I)V"
-    ]
-  },
-  "Lists of painted and tagged users": {
-    "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt"
-    ],
-    "implementation": "Sync Up",
-    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ultra/PaintsAndTagsPatch.kt",
     "sharedTargets": [
       "Lpa/d;->t3(I)V"
     ]

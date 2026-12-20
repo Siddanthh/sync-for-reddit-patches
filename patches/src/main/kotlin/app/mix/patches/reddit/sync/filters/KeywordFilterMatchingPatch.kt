@@ -35,7 +35,7 @@ private const val FRAGMENT = "Lcom/laurencedawson/reddit_sync/ui/fragments/prefe
 val keywordFilterMatchingPatch = patch(
     name = "Keyword filter matching",
     description = "Adds whole-word, regex and loose matching to keyword filters, with per-filter toggles and bulk editing.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

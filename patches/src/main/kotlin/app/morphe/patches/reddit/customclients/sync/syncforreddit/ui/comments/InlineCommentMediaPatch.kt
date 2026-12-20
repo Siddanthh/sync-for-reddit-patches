@@ -18,6 +18,8 @@ import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -563,6 +565,61 @@ val inlineCommentMediaPatch = bytecodePatch(
                 getInstruction(at).getReference<MethodReference>()?.let {
                     it.definingClass == owner && it.name == named
                 } == true
+            // The Free APK uses the same parser as AfterSync. Keep its control flow,
+            // but accept metadata-backed width-only previews and preserve signed URLs.
+            val base = sized - 25
+            if (base >= 0 &&
+                getInstruction(base).getReference<StringReference>()?.string == "preview.redd.it" &&
+                getInstruction(base + 5).getReference<StringReference>()?.string == "width" &&
+                getInstruction(base + 9).getReference<StringReference>()?.string == "height" &&
+                calls(base + 10, "Ljava/lang/String;", "contains") &&
+                calls(base + 17, "Landroid/net/Uri;", "getQueryParameter") &&
+                calls(base + 19, "Ljava/lang/Integer;", "parseInt") &&
+                calls(base + 21, "Landroid/net/Uri;", "getQueryParameter") &&
+                calls(base + 23, "Ljava/lang/Integer;", "parseInt") &&
+                calls(base + 26, "Ljava/lang/String;", "indexOf") &&
+                calls(base + 28, "Ljava/lang/String;", "substring")
+            ) {
+                val address = getInstruction<FiveRegisterInstruction>(base + 10).registerC
+                val uri = getInstruction<FiveRegisterInstruction>(base + 21).registerC
+                val width = getInstruction<OneRegisterInstruction>(base + 20).registerA
+                val height = getInstruction<OneRegisterInstruction>(base + 24).registerA
+                val linkReg = getInstruction<OneRegisterInstruction>(base + 29).registerA
+                replaceInstruction(base + 10, "invoke-static {v$address}, $EXTENSION_CLASS_DESCRIPTOR->validPreviewDimensions(Ljava/lang/String;)Z")
+                replaceInstruction(base + 21, "invoke-static {v$uri, v$width}, $EXTENSION_CLASS_DESCRIPTOR->previewHeight(Landroid/net/Uri;I)I")
+                replaceInstruction(base + 22, "move-result v$height")
+                replaceInstruction(base + 23, "nop")
+                replaceInstruction(base + 24, "nop")
+                replaceInstruction(base + 26, "invoke-static {v$address}, $EXTENSION_CLASS_DESCRIPTOR->previewAddress(Ljava/lang/String;)Ljava/lang/String;")
+                replaceInstruction(base + 27, "move-result-object v$linkReg")
+                replaceInstruction(base + 28, "nop")
+                replaceInstruction(base + 29, "nop")
+                // Preserve the native branch structure; widen only its two known gates.
+                val aspect = (base + 30 until instructions.size).firstOrNull {
+                    (getInstruction(it) as? NarrowLiteralInstruction)?.narrowLiteral == 0.2f.toRawBits()
+                }
+                val limit = (base + 30 until instructions.size).firstOrNull {
+                    (getInstruction(it) as? NarrowLiteralInstruction)?.narrowLiteral == 2000
+                }
+                val available = (base + 30 until instructions.size).firstOrNull {
+                    val ins = getInstruction(it)
+                    val fields = ins.getReference<FieldReference>()
+                    ins.opcode == Opcode.IGET && fields?.definingClass == "Lnc/a;" &&
+                        fields.name == "e" && ins is TwoRegisterInstruction && ins.registerA == ins.registerB
+                }
+                if (aspect != null && limit != null && available != null &&
+                    available < aspect && aspect < limit) {
+                    val a = getInstruction<OneRegisterInstruction>(aspect).registerA
+                    val l = getInstruction<OneRegisterInstruction>(limit).registerA
+                    val room = getInstruction<OneRegisterInstruction>(available).registerA
+                    replaceInstruction(aspect, "const v$a, ${0.05f.toRawBits()}")
+                    replaceInstruction(limit, "const/16 v$l, 8192")
+                    addInstructions(available + 1, """
+                        invoke-static {v$room, v$width, v$height}, $EXTENSION_CLASS_DESCRIPTOR->previewWidth(III)I
+                        move-result v$room
+                    """.trimIndent())
+                }
+            }
             val takesWords = (sized until instructions.size).first { calls(it, "Loc/c;", "r") }
             if (getInstruction(takesWords + 1).opcode == Opcode.MOVE_RESULT_OBJECT) {
                 throw PatchException("Sync now reads the words of a preview's link")

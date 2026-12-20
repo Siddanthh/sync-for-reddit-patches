@@ -378,7 +378,7 @@ val hapticsPatch = bytecodePatch(
     description = "Adds shaped haptics, as Android's own apps have, when you vote, save, " +
         "refresh, swipe, scroll, send, or open things, each of which can be turned off. They " +
         "are off until turned on in Settings > General.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

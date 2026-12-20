@@ -35,6 +35,14 @@ public final class ScoreColorPatch {
      * @param score    The post's score.
      */
     public static void apply(oc.c builder, int start, int score) {
+        if (RuntimeSettings.enabled("morphe_appearance_post_scores")) color(builder, start, score);
+    }
+
+    public static void applyComment(oc.c builder, int start, int score) {
+        if (RuntimeSettings.enabled("morphe_appearance_comment_scores")) color(builder, start, score);
+    }
+
+    private static void color(oc.c builder, int start, int score) {
         if (score == 0) {
             return;
         }

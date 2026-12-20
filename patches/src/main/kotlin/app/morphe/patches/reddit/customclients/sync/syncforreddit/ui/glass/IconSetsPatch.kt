@@ -266,7 +266,7 @@ val iconSetsPatch = bytecodePatch(
     description = "Lets you choose the icons Sync draws from ten sets: Sync's own, Tabler, Lucide, " +
         "Phosphor, Material Symbols, Material Design Icons, Heroicons, Fluent, Bootstrap, and " +
         "Iconoir, with a preview of each. Starts on Sync's own. Votes and saves are drawn filled.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)

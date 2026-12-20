@@ -99,7 +99,7 @@ private fun defineAccountSwitch() {
 val chatPatch = patch(
     name = "Add Reddit chat",
     description = "Adds Reddit chat to the Inbox.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

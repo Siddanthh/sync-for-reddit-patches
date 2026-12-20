@@ -27,7 +27,7 @@ private const val BEST_POST_SORT = "Lapp/mix/extension/syncforreddit/sort/BestPo
 val bestPostSortPatch = patch(
     name = "Add Best post sort",
     description = "Adds Best to the default post sort and subreddit sort menus.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

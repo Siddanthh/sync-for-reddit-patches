@@ -18,6 +18,9 @@ internal val linkRouterPatch = bytecodePatch {
     execute {
         linkHelperOpenLinkFingerprint.method.apply {
             addInstructions(0, """
+                invoke-static/range {p3 .. p3}, $ROUTER->normalized(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object t0
+                move-object/16 p3, t0
                 invoke-static/range {p3 .. p3}, $ROUTER->consumed(Ljava/lang/String;)Z
                 move-result t0
                 if-eqz t0, :rewrite_link

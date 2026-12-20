@@ -37,7 +37,7 @@ val handoffPatch = bytecodePatch(
     description = "On Android 17 and later, offers the post, subreddit, or picture open in Sync to " +
         "the reader's other devices with Handoff, opening it there in Sync, or in a browser where " +
         "Sync is not installed.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

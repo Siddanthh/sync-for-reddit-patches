@@ -38,7 +38,7 @@ private val customFontsManifestPatch = patch {
 val customFontsPatch = patch(
     name = "Custom fonts",
     description = "Adds fonts picked from files, variable fonts included, to Sync's typeface choices.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_fonts.xml"))
     dependsOn(app.unified.credits.attributionPatch)

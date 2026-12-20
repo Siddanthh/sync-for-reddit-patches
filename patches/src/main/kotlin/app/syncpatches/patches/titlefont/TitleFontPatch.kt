@@ -197,7 +197,7 @@ fun applyTitleTypefaceFields(
 val fixHardcodedTitleFontsPatch = bytecodePatch(
     name = "Fix hardcoded title fonts",
     description = "Replaces hardcoded fonts.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(

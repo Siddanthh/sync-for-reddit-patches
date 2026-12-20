@@ -98,7 +98,7 @@ val resizablePanesPatch = bytecodePatch(
     name = "Resizable panes",
     description = "Adds handles in tablet mode that drag to resize the two panes and to widen " +
         "the side bar, which then shows each button's name.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

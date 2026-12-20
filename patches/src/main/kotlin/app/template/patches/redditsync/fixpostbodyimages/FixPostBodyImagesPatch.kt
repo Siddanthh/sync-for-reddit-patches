@@ -2,6 +2,7 @@ package app.template.patches.redditsync.fixpostbodyimages
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.template.patches.redditsync.fixpostbodyimages.fingerprints.postCommentHolderBindFingerprint
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -16,8 +17,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
  * distorted image, just empty space.
  *
  * Confirmed by hand via apktool: post bodies and comment bodies both render through the
- * exact same HTML→Spanned pipeline, SyncHtmlToSpannedConverter (Lnc/d;->e(...), already
- * patched by fixCommentImageSizingPatch (formerly two separate patches, since merged)), driven by an Lnc/a;
+ * exact same HTML→Spanned pipeline, SyncHtmlToSpannedConverter (Lnc/d;->e(...)), driven by an Lnc/a;
  * ("Options.java") object that carries an available-width field (Lnc/a;->e:I, set via the
  * builder method Lnc/a;->d(I)Lnc/a;) that Lnc/d;->e(...) gates all image rendering on
  * (`if-lez` on that field rejects any image when it's `<= 0`).
@@ -43,9 +43,9 @@ val fixPostBodyImagesPatch = bytecodePatch(
     description = "Fixes images embedded directly in a post's own body (not a comment) " +
         "showing as blank boxes in Sync for Reddit, by giving that render path the " +
         "available-width value it was never being given.",
-    default = false,
+    default = true,
 ) {
-    dependsOn(app.unified.credits.attributionPatch)
+    dependsOn(app.unified.credits.attributionPatch, sharedExtensionPatch)
     compatibleWith(app.morphe.patches.reddit.customclients.sync.SyncForRedditFreeCompatible)
 
     execute {
@@ -66,28 +66,7 @@ val fixPostBodyImagesPatch = bytecodePatch(
             move-object/from16 t1, v${call.registerD}
             invoke-static {}, Lt7/y0;->b()I
             move-result t2
-            invoke-virtual {t0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-            move-result-object t3
-            instance-of t4, t3, Landroid/view/View;
-            if-eqz t4, :own_padding
-            check-cast t3, Landroid/view/View;
-            invoke-virtual {t3}, Landroid/view/View;->getPaddingLeft()I
-            move-result t4
-            sub-int/2addr t2, t4
-            invoke-virtual {t3}, Landroid/view/View;->getPaddingRight()I
-            move-result t4
-            sub-int/2addr t2, t4
-            :own_padding
-            invoke-virtual {t0}, Landroid/view/View;->getPaddingLeft()I
-            move-result t4
-            sub-int/2addr t2, t4
-            invoke-virtual {t0}, Landroid/view/View;->getPaddingRight()I
-            move-result t4
-            sub-int/2addr t2, t4
-            const/4 t4, 0x1
-            invoke-static {t2, t4}, Ljava/lang/Math;->max(II)I
-            move-result t2
-            invoke-virtual {t1, t2}, Lnc/a;->d(I)Lnc/a;
+            invoke-static {t0, t1, t2}, Lapp/morphe/extension/syncforreddit/ui/comments/InlineCommentMediaPatch;->postBodyWidth(Landroid/view/View;Lnc/a;I)V
         """.trimIndent())
     }
 }

@@ -29,7 +29,7 @@ private const val COLORS = "Lapp/mix/extension/syncforreddit/subreddit/Subreddit
 val fixSubredditInfoPatch = patch(
     name = "Fix subreddit About and Wiki",
     description = "Fills empty About and Wiki pages from the subreddit's sidebar widgets and wiki pages.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

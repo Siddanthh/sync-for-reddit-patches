@@ -28,11 +28,13 @@ import app.morphe.extension.shared.Utils;
 @SuppressWarnings("unused")
 public final class DiagnosticsSettingsUi {
     private static final String TRACE = "morphe_diagnostics_trace";
+    private static final String EXPORT = "morphe_diagnostics_export";
     private static final String CAPTURE = "morphe_diagnostics_capture";
     private static final String SHARE = "morphe_diagnostics_share";
     private static final String CLEAR = "morphe_diagnostics_clear";
     private static final String KEY_PREFIX = "morphe_";
 
+    private static SharedPreferences startup;
     private static WeakReference<Object> owner = new WeakReference<>(null);
 
     private DiagnosticsSettingsUi() {
@@ -46,12 +48,24 @@ public final class DiagnosticsSettingsUi {
 
     /** Called first thing as Sync starts, when the Diagnostics patch is included. */
     public static void install(Context app) {
-        Diagnostics.install(app, (context, file) -> reportUri(context, context.getPackageName() + ".provider", file));
+        startup = app.getSharedPreferences("sync_diagnostics_startup", Context.MODE_PRIVATE);
+        Diagnostics.install(app, (context, file) -> reportUri(context, context.getPackageName() + ".provider", file),
+                () -> startup.getBoolean(EXPORT, true));
     }
 
     /** Called once Sync has set itself up. */
     public static void ready() {
-        Diagnostics.ready(tracingEnabled(), DiagnosticsSettingsUi::settings);
+        updateStartupExport();
+        Diagnostics.ready(tracingEnabled(), DiagnosticsSettingsUi::settings,
+                DiagnosticsSettingsUi::exportEnabled);
+    }
+
+    private static boolean exportEnabled() {
+        return MorpheSettings.withDefaults(SyncPreferences.active()).getBoolean(EXPORT, true);
+    }
+
+    private static void updateStartupExport() {
+        if (startup != null) startup.edit().putBoolean(EXPORT, exportEnabled()).apply();
     }
 
     private static boolean tracingEnabled() {
@@ -77,6 +91,10 @@ public final class DiagnosticsSettingsUi {
     }
 
     public static boolean clickKey(String key) {
+        if (EXPORT.equals(key)) {
+            updateStartupExport();
+            return false;
+        }
         if (TRACE.equals(key)) {
             // The checkbox has already saved its new state.
             Diagnostics.setTracing(tracingEnabled());
@@ -108,6 +126,7 @@ public final class DiagnosticsSettingsUi {
 
     public static void remember(Object fragment) {
         owner = new WeakReference<>(fragment);
+        updateStartupExport();
     }
 
     private static void refresh() {

@@ -10,10 +10,6 @@ package app.mix.patches.reddit.sync.upstream.humzakh.fix.ultra
 import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.AccessFlags
 
-internal object CommentHolderBindFingerprint : Fingerprint(
-    strings = listOf("+", "[Filtered]")
-)
-
 internal object CommentHolderOnProfileClickedFingerprint : Fingerprint(
     definingClass = "Lcom/laurencedawson/reddit_sync/ui/viewholders/comments/CommentHolder;",
     name = "onProfileClicked",

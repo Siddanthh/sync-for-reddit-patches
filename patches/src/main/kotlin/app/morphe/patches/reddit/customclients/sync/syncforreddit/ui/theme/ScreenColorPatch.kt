@@ -80,7 +80,7 @@ val screenColorPatch = bytecodePatch(
     description = "Adds a button to Sync's color picker for taking a theme color from a " +
         "picture, such as a screenshot, on Android 17 and later an eyedropper for anything on " +
         "the screen, and a row of preset colors.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")

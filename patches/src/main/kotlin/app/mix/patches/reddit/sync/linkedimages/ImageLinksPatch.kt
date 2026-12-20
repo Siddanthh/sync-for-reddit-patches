@@ -17,7 +17,7 @@ private const val MEDIA_LINKS = "Lapp/mix/extension/syncforreddit/media/MediaLin
 val imageLinksPatch = patch(
     name = "Fix image link detection",
     description = "Opens WebP images and image links with a query string in the image viewer instead of the browser.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

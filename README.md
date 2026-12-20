@@ -1,6 +1,6 @@
-# Sync Unified 1.8.2
+# Sync Unified 1.9.0
 
-Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 131 catalog entries. APK patch execution has been verified for the default selection; on-device behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
+Independent patch collection compatible with Morphe for Sync for Reddit Free v23.06.30-13:39 (com.laurencedawson.reddit_sync). See PATCHES.md for 137 catalog entries (132 enabled, 5 opt-in). The expanded default selection is based on an earlier multi-bundle configuration; on-device behavior remains unverified. Individual modules may still declare Pro or Dev. The combined feature set targets Free.
 
 ## Downloads
 
@@ -15,6 +15,14 @@ This app uses code from Morphe. To learn more, visit http://morphe.software
 This app uses code from Patcheddit. To learn more, visit https://reddit.com/r/patcheddit
 
 See [original authors and projects](CREDITS.md), [GPL version 3](LICENSE), [copyrights](COPYRIGHT) and [additional notices](NOTICE). Sync Unified is an independent project compatible with Morphe. It has no affiliation with Reddit, Sync developer Laurence Dawson or the upstream teams.
+
+## Version 1.9.0
+
+- Restored eight missing features: image post Markdown rendering, award-data handling, RedGifs link ID normalization, retired media host fallback, retired messaging handoff, Amazon-link report suppression, notification permission prompt and image peek repairs.
+- Enabled 46 additional patches that were selected in the earlier configuration, including the consolidated telemetry removal and web session. Features that have in-app toggles keep those toggles unchanged.
+- Fixed deleted-comment recovery's fingerprint collision with Filter comments by resolving the model from the native restore request constructor.
+- The earlier 123-patch recovery selection applied successfully to Sync Free v23.06.30-13:39 in a local verification overlay (Morphe Desktop 2.7.0). The subsequent compatibility, diagnostics, and runtime settings changes have not yet been built or applied to the APK. On-device behavior remains unverified.
+- Consolidated Diagnostics and Log crashes, exposed appearance and commenter activity as off-by-default in-app settings, and enabled relative Markdown link repair. See [runtime settings](docs/runtime-settings-follow-up.md) and [compatibility improvements](docs/compatibility-follow-up.md).
 
 ## Version 1.8.2
 

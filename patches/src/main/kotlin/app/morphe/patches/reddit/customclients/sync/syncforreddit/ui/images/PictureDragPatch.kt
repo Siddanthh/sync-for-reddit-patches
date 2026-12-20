@@ -37,7 +37,7 @@ val pictureDragPatch = bytecodePatch(
     name = "Drag pictures into other apps",
     description = "Long-press a picture in the viewer and move your finger to drag it into " +
             "another app, such as one open beside Sync in split screen.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")

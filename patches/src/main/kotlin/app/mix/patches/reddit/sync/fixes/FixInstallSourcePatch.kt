@@ -28,7 +28,7 @@ private const val API_30 = 30
 val fixInstallSourcePatch = patch(
     name = "Fix install source lookup",
     description = "Avoids the startup and Sync Ultra settings crash on Android 10 and older, where the install-source check needs Android 11.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

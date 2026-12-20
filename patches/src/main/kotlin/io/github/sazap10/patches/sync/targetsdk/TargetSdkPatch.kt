@@ -35,7 +35,7 @@ val targetSdkPatch = patch(
     description = "Raises targetSdkVersion to $TARGET_SDK. Adds export flags to runtime broadcast receivers, " +
         "declares foreground service types and their permissions, preserves explicit back settings, and fixes the " +
         "toolbar-anchored bottom sheets under enforced edge-to-edge.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(*SyncCompatibility.SyncForReddit)

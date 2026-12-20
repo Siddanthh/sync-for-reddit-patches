@@ -14,7 +14,7 @@ import app.morphe.patcher.patch.patch
 val subredditHighlightsPatch = patch(
     name = "Show subreddit highlights",
     description = "Pins the subreddit's community highlights atop its hot feed, as on the website.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

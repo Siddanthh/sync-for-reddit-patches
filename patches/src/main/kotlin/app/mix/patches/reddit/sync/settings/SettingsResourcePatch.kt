@@ -22,7 +22,8 @@ internal enum class ExtrasPage(val id: String, val title: String, val summary: S
     WEB("-104", "WebView", "Manage website sessions and automatic sign-in", "outline_perm_identity_24"),
     FEEDS("-105", "Custom feed", "Feeds served from other sites", "outline_view_agenda_24"),
     DIAGNOSTICS("-106", "Diagnostics", "Reports and detailed tracing", "outline_robot", "Help"),
-    FONTS("-108", "Fonts", "Add fonts to the typeface choices", "brush_variant", "Cosmetics");
+    FONTS("-108", "Fonts", "Add fonts to the typeface choices", "brush_variant", "Cosmetics"),
+    APPEARANCE("-109", "Appearance and activity", "Customize posts, comments and commenter activity", "outline_settings_24", "Cosmetics");
 
     fun register() {
         document("res/xml/morphe_settings.xml").use { doc ->
@@ -33,12 +34,19 @@ internal enum class ExtrasPage(val id: String, val title: String, val summary: S
             val parent = if (group == null) {
                 doc.getElementsByTagName("PreferenceCategory").item(0)
             } else {
-                val category = doc.createElement("PreferenceCategory")
-                val header = doc.createElement(CATEGORY_HEADER)
-                header.setAttribute("app:categoryTitle", group)
-                category.appendChild(header)
-                doc.documentElement.appendChild(category)
-                category
+                val categories = doc.getElementsByTagName("PreferenceCategory")
+                (0 until categories.length).map { categories.item(it) as org.w3c.dom.Element }
+                    .firstOrNull { category ->
+                        val headers = category.getElementsByTagName(CATEGORY_HEADER)
+                        (0 until headers.length).any {
+                            (headers.item(it) as org.w3c.dom.Element).getAttribute("app:categoryTitle") == group
+                        }
+                    } ?: doc.createElement("PreferenceCategory").apply {
+                    val header = doc.createElement(CATEGORY_HEADER)
+                    header.setAttribute("app:categoryTitle", group)
+                    appendChild(header)
+                    doc.documentElement.appendChild(this)
+                }
             }
             val row = doc.createElement(ROOT_ROW)
             row.setAttribute("android:title", title)

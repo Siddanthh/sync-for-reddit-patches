@@ -16,7 +16,7 @@ private const val INTERCEPTOR = "Lapp/mix/extension/syncforreddit/api/ThreadPath
 val fixThreadPathPatch = patch(
     name = "Fix redirected threads",
     description = "Opens threads in subreddits whose thread links the API redirects to a subreddit search.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)

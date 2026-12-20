@@ -93,7 +93,7 @@ val viewsPerFeedPatch = bytecodePatch(
         "feed has one of its own, and Customize view opens on that view, with the default view, " +
         "this feed's view, and every feed's own view at the top. Its View type chips show any " +
         "view's settings without making it the default.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     dependsOn(app.mix.patches.reddit.sync.shared.settingsRowsHook)

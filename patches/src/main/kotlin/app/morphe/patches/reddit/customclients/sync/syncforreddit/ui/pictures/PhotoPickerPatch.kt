@@ -40,7 +40,7 @@ val photoPickerPatch = bytecodePatch(
     name = "Choose pictures with the photo picker",
     description = "Opens Android's photo picker instead of the file browser when choosing a " +
             "picture to upload.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")

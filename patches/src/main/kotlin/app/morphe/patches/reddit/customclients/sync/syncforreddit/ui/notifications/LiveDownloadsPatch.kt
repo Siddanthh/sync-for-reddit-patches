@@ -56,7 +56,7 @@ val liveDownloadsPatch = bytecodePatch(
     name = "Show downloads as a Live Update",
     description = "Shows a download's progress at the top of the notifications, on the lock " +
             "screen, and in the status bar, on Android 16 and later.",
-    default = false,
+    default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")

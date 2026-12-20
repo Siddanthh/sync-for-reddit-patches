@@ -7,6 +7,8 @@ import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.getReference
 import app.syncit.patches.sync.Constants.SYNC_FOR_REDDIT
 import app.syncit.patches.sync.extension.sharedExtensionPatch
+import app.syncit.patches.sync.extension.runtimeSettingsPatch
+import app.syncit.patches.sync.extension.appearanceSwitch
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR =
@@ -24,7 +26,7 @@ internal val postDescriptionFingerprint = Fingerprint(
 @Suppress("unused")
 val cardScoreToBottomPatch = patch(
     name = "Move the card score to the bottom",
-    default = false,
+    default = true,
     description = "Splits the score line out of the post description in the list, compact and " +
             "smaller card layouts, then stretches the text over the full row height: the title sits " +
             "at the top, the points and comments at the bottom, and the author line fills the space " +
@@ -34,9 +36,10 @@ val cardScoreToBottomPatch = patch(
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(SYNC_FOR_REDDIT)
 
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedExtensionPatch, runtimeSettingsPatch)
 
     execute {
+        appearanceSwitch("morphe_appearance_reorder_score", "Move the card score to the bottom", "Move score and flair below the author. Reopen the feed to refresh visible cards.")
         listOf(
             "res/layout/holder_list.xml",
             "res/layout/holder_compact.xml",
@@ -47,15 +50,10 @@ val cardScoreToBottomPatch = patch(
                     layout.elementByAttribute("android:id", "@id/holder_list_text_wrapper")
                 val description =
                     layout.elementByAttribute("android:id", "@id/holder_list_description")
-                val flair =
-                    layout.elementByAttribute("android:id", "@id/holder_list_generic_extra_wrapper")
-
-                // Equal gaps between the lines that the title and the score sit between.
-                description.setAttribute("android:layout_marginTop", "4.0dip")
-
                 // The score line is moved here at runtime, left of the flair.
                 val bottom = wrapper.insertChild(description.index + 1, "LinearLayout") {
                     setAttribute("android:tag", "syncit_card_bottom")
+                    setAttribute("android:visibility", "gone")
                     setAttribute("android:orientation", "horizontal")
                     setAttribute("android:layout_width", "fill_parent")
                     setAttribute("android:layout_height", "wrap_content")
@@ -73,16 +71,7 @@ val cardScoreToBottomPatch = patch(
                     setAttribute("android:includeFontPadding", "false")
                 }
 
-                // The chip group is copied into the bottom row and the original is removed, so
-                // its id stays unique while still being found by the holder.
-                val inlineFlair = bottom.appendCopy(flair)
-                inlineFlair.setAttribute("android:layout_width", "wrap_content")
-                inlineFlair.setAttribute("android:layout_height", "wrap_content")
-                inlineFlair.setAttribute("android:layout_gravity", "center_vertical")
-                inlineFlair.setAttribute("android:layout_marginStart", "8.0dip")
-                inlineFlair.setAttribute("android:layout_marginEnd", "8.0dip")
-                inlineFlair.removeAttribute("android:layout_marginTop")
-                flair.remove()
+                // Leave the native flair and margins untouched until the user enables the feature.
             }
         }
 

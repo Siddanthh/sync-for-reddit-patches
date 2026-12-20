@@ -113,6 +113,30 @@ public final class GlassLook {
      * its view. Sync fits a picture inside a view a little taller than it, so rounding the view
      * rounded the band above and below the picture and left the picture's own corners square.
      */
+    /** What each rounded picture's outline was last worked out from. */
+    private static final Map<View, Integer> outlined =
+            new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+
+    /** Everything a rounded picture's outline is worked out from, as one number. */
+    private static int outlineFrom(View view) {
+        int hash = 31 * view.getWidth() + view.getHeight();
+        hash = 31 * hash + view.getPaddingLeft();
+        hash = 31 * hash + view.getPaddingTop();
+        if (view instanceof android.widget.ImageView) {
+            android.widget.ImageView image = (android.widget.ImageView) view;
+            Drawable picture = image.getDrawable();
+            hash = 31 * hash + System.identityHashCode(picture);
+            if (picture != null) {
+                hash = 31 * hash + picture.getIntrinsicWidth();
+                hash = 31 * hash + picture.getIntrinsicHeight();
+            }
+            float[] values = new float[9];
+            image.getImageMatrix().getValues(values);
+            hash = 31 * hash + java.util.Arrays.hashCode(values);
+        }
+        return hash;
+    }
+
     private static final ViewOutlineProvider ROUNDED_OUTLINE = new ViewOutlineProvider() {
         @Override
         public void getOutline(View view, Outline outline) {
@@ -1291,8 +1315,12 @@ public final class GlassLook {
                 inside.setClipToOutline(true);
             }
             // The picture arrives after the row is laid out, and a recycled row is given
-            // another, so where it is drawn is asked again each frame.
-            inside.invalidateOutline();
+            // another, so where it is drawn is asked again each frame. Only asked where it has
+            // changed: asking redraws the view, and asking every frame kept a thread, whose post
+            // shows its picture in a view of this name, redrawing for as long as it was open.
+            int drawn = outlineFrom(inside);
+            Integer was = outlined.put(inside, drawn);
+            if (was == null || was != drawn) inside.invalidateOutline();
         }
         for (String name : ROUNDED_BOXES) {
             View inside = row.findViewById(id(name));
