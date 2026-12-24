@@ -183,6 +183,38 @@ val inlineCommentMediaPatch = bytecodePatch(
             """.trimIndent(), ExternalLabel("original", failed.getInstruction(0)))
         }
 
+        // Wallaby's in-place poster refresh uses the same native EmoteImageSpan.
+        // Do not enable loading tiles if a different Sync variant has unfamiliar methods.
+        val videoPosters = "Lapp/morphe/extension/syncforreddit/ui/comments/VideoPosters;"
+        val spanBinding = span.methods.singleOrNull {
+            it.name == "p" && it.parameterTypes == listOf("Landroid/widget/TextView;") &&
+                it.returnType == "V"
+        }
+        val spanDrawing = span.methods.singleOrNull {
+            it.name == "draw" && it.returnType == "V" && it.parameterTypes == listOf(
+                "Landroid/graphics/Canvas;", "Ljava/lang/CharSequence;", "I", "I", "F",
+                "I", "I", "I", "Landroid/graphics/Paint;",
+            )
+        }
+        if (span.sourceFile == "EmoteImageSpan.java" && spanBinding != null && spanDrawing != null &&
+            span.fields.map { it.name + ":" + it.type }.containsAll(listOf("s:I", "t:I")) &&
+            spanBinding.instructions.any {
+                it.getReference<FieldReference>()?.toString() == "$PICTURE_SPAN->c:Ljava/lang/ref/WeakReference;"
+            }) {
+            requireExtensionMethods(
+                "$videoPosters->bind(${PICTURE_SPAN}Landroid/widget/TextView;)V",
+                "$EXTENSION_CLASS_DESCRIPTOR->drawPendingPoster(${PICTURE_SPAN}Landroid/graphics/Canvas;FI)Z",
+            )
+            spanBinding.addInstructions(0, "invoke-static {p0, p1}, $videoPosters->bind(${PICTURE_SPAN}Landroid/widget/TextView;)V")
+            spanDrawing.addInstructionsWithLabels(0, """
+                invoke-static {p0, p1, p5, p8}, $EXTENSION_CLASS_DESCRIPTOR->drawPendingPoster(${PICTURE_SPAN}Landroid/graphics/Canvas;FI)Z
+                move-result t0
+                if-eqz t0, :native_draw
+                return-void
+            """.trimIndent(), ExternalLabel("native_draw", spanDrawing.getInstruction(0)))
+            Fingerprint(definingClass = videoPosters, name = "livePosterIncluded").method.returnEarly(true)
+        }
+
         requireExtensionMethods(
             "$EXTENSION_CLASS_DESCRIPTOR->$SPANS_WITH_WORDS_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$SPANS_FOR_METHOD",
@@ -199,6 +231,17 @@ val inlineCommentMediaPatch = bytecodePatch(
             definingClass = SIZES_CLASS_DESCRIPTOR,
             name = "isPatchIncluded",
         ).method.returnEarly(true)
+
+        // Mix's embedded video recognition: reuse the shared parser fingerprint and the current
+        // link renderer, not Mix's competing inline span converter. The JSON parameter is p2
+        // in the original static PostParserHelper.a(Context, I, JSONObject, ...).
+        val embedded = "Lapp/morphe/extension/syncforreddit/ui/comments/EmbeddedPostVideos;"
+        requireExtensionMethods("$embedded->expand(Lorg/json/JSONObject;)V")
+        val postParser = app.mix.patches.reddit.sync.shared.PostParserFingerprint.methodOrNull
+        if (postParser != null && postParser.parameterTypes.getOrNull(2) == "Lorg/json/JSONObject;" &&
+            com.android.tools.smali.dexlib2.AccessFlags.STATIC.isSet(postParser.accessFlags)) {
+            postParser.addInstructions(0, "invoke-static/range {p2 .. p2}, $embedded->expand(Lorg/json/JSONObject;)V")
+        }
 
         // How wide the text may be drawn. Sync takes the paddings off the width of the screen,
         // which at a reply to a reply comes back larger than the room actually there, so a

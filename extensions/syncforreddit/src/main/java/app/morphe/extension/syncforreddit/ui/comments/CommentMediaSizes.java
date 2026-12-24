@@ -91,17 +91,6 @@ public class CommentMediaSizes extends PatchedditInterceptor {
         }
     }
 
-    private static boolean trustedPoster(String text) {
-        try {
-            java.net.URI uri = new java.net.URI(text.replace("&amp;", "&"));
-            String host = uri.getHost();
-            return "https".equalsIgnoreCase(uri.getScheme()) && host != null
-                    && uri.getRawUserInfo() == null && (uri.getPort() == -1 || uri.getPort() == 443)
-                    && (host.equalsIgnoreCase("i.redd.it") || host.equalsIgnoreCase("preview.redd.it")
-                        || host.equalsIgnoreCase("external-preview.redd.it") || host.equalsIgnoreCase("i.redditmedia.com"));
-        } catch (Exception ignored) { return false; }
-    }
-
     /** @return Whether this is something comments come back in. */
     private static boolean worthReading(HttpUrl url) {
         if (!url.host().equals("reddit.com") && !url.host().endsWith(".reddit.com")) {
@@ -157,30 +146,8 @@ public class CommentMediaSizes extends PatchedditInterceptor {
                 continue;
             }
 
-            // Mix's metadata poster extraction, adapted to the shared nested asset identity.
-            // Never substitute a thumbnail belonging to a different asset or post.
-            if ("RedditVideo".equals(about.optString("e")) && InlineCommentMediaPatch.inlineEverything()) {
-                String video = about.optString("hlsUrl");
-                String identity = app.mix.extension.syncforreddit.media.video.RedditVideoLinkExtension.videoPath(video);
-                if (identity != null && identity.startsWith("link/") && identity.endsWith("/asset/" + name)) {
-                    JSONObject still = about.optJSONObject(FULL_SIZE);
-                    String poster = about.optString("thumbnailUrl");
-                    int width = about.optInt("x"), height = about.optInt("y");
-                    // Only use full-size metadata with dimensions for that exact image.
-                    if (poster.isEmpty() && still != null) {
-                        poster = still.optString("u");
-                        width = still.optInt("x");
-                        height = still.optInt("y");
-                    }
-                    if (width > 0 && height > 0 && trustedPoster(poster)) {
-                        poster = poster.replace("&amp;", "&");
-                        InlineCommentMediaPatch.remember(poster, width, height);
-                        VideoPosters.note(video, poster);
-                    } else {
-                        VideoPosters.prefetch(video);
-                    }
-                }
-            }
+            if ("RedditVideo".equals(about.optString("e")) && InlineCommentMediaPatch.inlineEverything())
+                VideoPosters.metadataVideo(name, about, null);
             JSONObject full = about.optJSONObject(FULL_SIZE);
             if (full != null) {
                 int wide = full.optInt("x");

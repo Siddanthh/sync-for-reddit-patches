@@ -99,8 +99,8 @@ public final class InlineCommentMediaPatch {
 
     /** The spans drawn from a video's still, which are marked as playable. */
     private static final java.util.Set<nb.c> playable =
-            java.util.Collections.newSetFromMap(
-                    new java.util.WeakHashMap<nb.c, Boolean>());
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(
+                    new java.util.WeakHashMap<nb.c, Boolean>()));
 
     /**
      * @return The address with anything after it taken off, which is all that says what it
@@ -364,7 +364,7 @@ public final class InlineCommentMediaPatch {
         if (drawn == null) {
             return false;
         }
-        int[] shape = shapeOf(drawn);
+        int[] shape = shapeForDrawn(link, drawn);
         return shape != null && sizeFor(shape, lastWidth) != null;
     }
 
@@ -373,7 +373,37 @@ public final class InlineCommentMediaPatch {
      *         taken of its opening frame, or null where there is not one yet.
      */
     private static String drawnFrom(String link) {
-        return isVideo(link) ? VideoPosters.stillFor(link) : link;
+        if (!isVideo(link)) return link;
+        String still = VideoPosters.stillFor(link);
+        return still == null ? VideoPosters.placeholderFor(link) : still;
+    }
+
+    private static int[] shapeForDrawn(String link, String drawn) {
+        return VideoPosters.isPlaceholder(drawn) ? VideoPosters.placeholderShape(link) : shapeOf(drawn);
+    }
+
+    /**
+     * Only our pending spans take this path. Coordinates match nb.c.draw: x at p5,
+     * baseline at p8, and the top is baseline minus the reserved span height.
+     */
+    public static boolean drawPendingPoster(nb.c span, android.graphics.Canvas canvas, float x, int baseline) {
+        if (!VideoPosters.tracked(span)) return false;
+        int height = heightOf(span);
+        Integer under = gaps.get(span);
+        int pictureHeight = height - (under == null ? 0 : under);
+        if (canvas == null || pictureHeight <= 0) return false;
+        canvas.save();
+        try {
+            canvas.translate(x, baseline - height);
+            if (!VideoPosters.drawTile(span, canvas, centerOffset(span, span.e()), span.e(), pictureHeight))
+                return false;
+            overlay(canvas, span);
+            return true;
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;
+        } finally {
+            canvas.restore();
+        }
     }
 
     public static String cardOrPicture(nc.b cards, nc.b.a card, String link) {
@@ -890,7 +920,7 @@ public final class InlineCommentMediaPatch {
                         + "leaving it as Sync drew it");
                 return spans;
             }
-            int[] shape = shapeOf(drawn);
+            int[] shape = shapeForDrawn(link, drawn);
             if (shape == null) {
                 // A picture of the wrong shape is worse than the card Sync would have drawn.
                 Logger.printDebug(() -> "inline comments: the shape of " + link
@@ -914,6 +944,7 @@ public final class InlineCommentMediaPatch {
             nb.c picture = pictureOf(drawn, drawWide, drawTall, caption);
             if (isVideo(link)) {
                 playable.add(picture);
+                if (VideoPosters.isPlaceholder(drawn)) VideoPosters.track(picture, link);
             }
             return new Object[]{ picture, new mb.d(link) };
         } catch (Throwable ex) {
