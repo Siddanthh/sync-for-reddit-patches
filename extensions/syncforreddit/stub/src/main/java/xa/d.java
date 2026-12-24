@@ -120,4 +120,13 @@ public abstract class d {
     public String V0() {
         throw new UnsupportedOperationException("Stub");
     }
+    /** Whether the native settings hide this preview. */
+    public boolean Y() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
+    /** Whether this post is marked as a spoiler. */
+    public boolean T0() {
+        throw new UnsupportedOperationException("Stub");
+    }
 }

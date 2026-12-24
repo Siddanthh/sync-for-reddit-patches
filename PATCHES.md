@@ -36,6 +36,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Fix /s/ links | Sync Up + Unified | true | Opens Reddit's shortened /s/ share links in the app. |
 | Fix a superscript holding brackets | Sync Up | true | Draws a superscript holding brackets, such as a Wikipedia citation marker, as the marker rather than as broken characters. |
 | Fix blank images in post bodies | AfterSync + Unified | true | Provides the renderer with the available width for post images. |
+| Fix comment submission status | Mix + Sync Up + Unified | true | Reads current Reddit comment replies, shows confirmed comments promptly and suppresses misleading retries after uncertain submissions. |
 | Fix deleting a download | Sync Up | true | Makes the Delete button on a finished download delete the saved file, and say so only when it did. |
 | Fix GIF decoding | Mix | true | Opens GIFs with a stray byte between frames, which the image viewer fails to load. |
 | Fix Glide decode fallback | Mix | true | Lets Glide report a missing decoder and try another image source. |
@@ -72,18 +73,22 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Hand off retired messaging to Reddit Chat | TheLastWallaby + Unified | true | Offers Reddit Chat when a private message or reply fails because Reddit retired its messaging endpoint. |
 | Handle unavailable award data | TheLastWallaby + Unified | true | Handles missing or changed award metadata without breaking listings or the awards sheet. |
 | Haptic feedback (Experimental) | Sync Up | true | Adds shaped haptics, as Android's own apps have, when you vote, save, refresh, swipe, scroll, send, or open things, each of which can be turned off. They are off until turned on in Settings > General. |
+| Hidden previews | Sync Up | true | Optional blurred NSFW previews and hidden spoiler previews; original solid cover and spoiler behavior remain default. |
 | Hide the card dropdown button | SyncIt | true | Hides the expand button in compact layouts to give post text more room. |
 | Icon sets | Sync Up | true | Lets you choose the icons Sync draws from ten sets: Sync's own, Tabler, Lucide, Phosphor, Material Symbols, Material Design Icons, Heroicons, Fluent, Bootstrap, and Iconoir, with a preview of each. Starts on Sync's own. Votes and saves are drawn filled. |
+| Keep the feed's header when the screen changes | Sync Up | true | Restores the feed app bar after rotation and folding. |
 | Keep the links in the text of a post | Sync Up | true | Keeps the formatting and links in the body shown under a post, which Sync otherwise discards. |
 | Keep transparency in a picture | Sync Up | true | Draws the transparent parts of a picture opened in the viewer as the background behind it rather than as white. |
 | Keep your place in a feed | Sync Up | true | Returns a feed to the post you were on rather than to the top, where posts have been cleared out of the cache while you were reading. |
 | Keyword filter matching | Mix | true | Adds whole-word, regex, case-sensitive and loose matching to keyword filters, with per-filter toggles and bulk editing. |
 | Let Android say what was copied | Sync Up | true | Drops Sync's own message after copying something on Android 13 and later, which show their own. |
 | Lists of painted and tagged users | Sync Up | true | Adds pages to the Comments settings listing the users you have painted and tagged, where each can be searched for, changed, or removed. |
+| Load full-size ImgBB pictures | Sync Up | true | Requests the full-size ImgBB image instead of its blurry thumbnail. |
 | Load threads whose text contains a dollar sign | Sync Up | true | Stops a thread failing to load when the text in it contains a dollar sign. |
 | Lock an account with a PIN | Sync Up | true | Protects individual accounts with a PIN and optionally locks Sync at startup. |
 | Make an address in a post tappable | Sync Up | true | Draws a bare address in a post's body as a link. |
 | Make room for a superscript | Sync Up | true | Stops a comment written as superscript being drawn with its top cut off by the author's name above it. |
+| Media badges | Sync Up | true | Optionally draws media badges in a corner as words or icons; stock badges remain default. |
 | Modify login WebView | Sync Up | true | Modify the WebView used for logging into reddit to prevent login issues |
 | More actions on the floating button | Sync Up | true | Puts up to four of Sync's own actions beside the feed's floating button. |
 | More theme colors | Sync Up | true | Adds link, background, card, chip, icon, bar, selected tab, rail, pane divider, and navigation pill colors to Theme management, set separately for dark and light mode, and lets its preview show two panes and the navigation pill. |

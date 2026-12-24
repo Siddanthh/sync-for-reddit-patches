@@ -398,6 +398,15 @@
     "local": "app/template/patches/redditsync/fixpostbodyimages/FixPostBodyImagesPatch.kt",
     "sharedTargets": []
   },
+  "Fix comment submission status": {
+    "candidates": [
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixCommentSubmissionPatch.kt",
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/comments/PostedCommentPatch.kt"
+    ],
+    "implementation": "Mix + Sync Up + Unified",
+    "local": "app/mix/patches/reddit/sync/fixes/FixCommentSubmissionPatch.kt",
+    "sharedTargets": []
+  },
   "Fix deleting a download": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/notifications/DeleteDownloadPatch.kt"
@@ -642,6 +651,14 @@
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/haptics/HapticsPatch.kt",
     "sharedTargets": []
   },
+  "Hidden previews": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/HiddenPreviewsPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/HiddenPreviewsPatch.kt",
+    "sharedTargets": []
+  },
   "Hide the card dropdown button": {
     "candidates": [
       "SyncIt/extensions/syncit/src/main/java/app/syncit/extension/HideExpandButtonPatch.java",
@@ -660,6 +677,14 @@
     "sharedTargets": [
       "Lpa/d;->t3(I)V"
     ]
+  },
+  "Keep the feed's header when the screen changes": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/feed/KeepHeaderStatePatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/feed/KeepHeaderStatePatch.kt",
+    "sharedTargets": []
   },
   "Keep the links in the text of a post": {
     "candidates": [
@@ -713,6 +738,14 @@
       "Lpa/d;->t3(I)V"
     ]
   },
+  "Load full-size ImgBB pictures": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/imgbb/ImgbbFullSizePatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/imgbb/ImgbbFullSizePatch.kt",
+    "sharedTargets": []
+  },
   "Load threads whose text contains a dollar sign": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/markdown/QuoteReplacementsPatch.kt"
@@ -747,6 +780,14 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/SuperscriptRoomPatch.kt",
+    "sharedTargets": []
+  },
+  "Media badges": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/MediaBadgesPatch.kt"
+    ],
+    "implementation": "Sync Up",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/MediaBadgesPatch.kt",
     "sharedTargets": []
   },
   "Modify login WebView": {

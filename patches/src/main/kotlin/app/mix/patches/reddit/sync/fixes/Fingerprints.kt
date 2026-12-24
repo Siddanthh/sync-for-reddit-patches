@@ -44,3 +44,15 @@ internal object SavedPostSortFingerprint : Fingerprint(
     returnType = "Landroid/util/Pair;",
     strings = listOf("sort_2", "sort=Rising"),
 )
+
+internal object CommentResponseFingerprint : Fingerprint(
+    name = "parseNetworkResponse",
+    strings = listOf("\"errors\": []", "No error returned", "Error parsing comment"),
+    custom = { _, clazz -> clazz.sourceFile == "OAuthCommentRequest.java" },
+)
+
+internal object CommentErrorNotificationFingerprint : Fingerprint(
+    parameters = listOf("Ljava/lang/String;", "Z"),
+    strings = listOf("Error submitting", " comment", "Retry"),
+    custom = { _, clazz -> clazz.sourceFile == "OAuthCommentRequest.java" },
+)

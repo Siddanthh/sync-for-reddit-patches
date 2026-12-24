@@ -29,6 +29,10 @@ Thanks to the maintainers named below and all contributors to each repository. P
 
 The seven compatibility repairs in app/unified/compat and their Java helpers originate from [TheLastWallaby/revanced-redditsync](https://github.com/TheLastWallaby/revanced-redditsync). The image post selftext repair comes from [IMXEren/mix-patches](https://gitlab.com/IMXEren/mix-patches) and humzakh (HK-Morphe-Patches). Upstream notices and author headers are retained.
 
+## December 2026 follow-up
+
+The merged comment-submission fix derives from [Mix](https://gitlab.com/IMXEren/mix-patches/-/commit/390c64d848d42be0ef24fff24e72967c35876a56) and [Sync Up](https://github.com/RashKash103/sync-up/commit/486a283). The full-size ImgBB, feed header, optional preview and badge features, and shaped haptic dispatch originate from Sync Up's v1.21.0-dev.2 source. Original headers and attribution are preserved.
+
 ## Additional acknowledgements
 
 - [MorpheApp developers](https://github.com/MorpheApp) provided the patching foundation.
