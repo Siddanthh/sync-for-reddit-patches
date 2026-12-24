@@ -141,6 +141,19 @@ public class PlayCommentVideoPatch extends PatchedditInterceptor {
         }
     }
 
+    /** Called on the bounded poster worker. Reuse the same rendition selector and nested identity. */
+    public static String posterSource(String link) {
+        String path = RedditVideoLinkExtension.videoPath(link);
+        if (path == null) path = RedditVideoLinkExtension.playerPath(link);
+        if (path == null) return null;
+        String source = cached(path);
+        if (source == null) source = lookup(path);
+        // The fallback is a streaming playlist, not a bounded seekable video file.
+        if (source != null && source.split("[?#]", 2)[0].endsWith(".mp4")) return source;
+        if (link.startsWith("https://v.redd.it/") && link.split("[?#]", 2)[0].endsWith(".mp4")) return link;
+        return null;
+    }
+
     private static String lookup(String path) {
         String fallback = RedditVideoLinkExtension.hlsUrl(path);
         String manifest = RedditVideoLinkExtension.dashUrl(path);

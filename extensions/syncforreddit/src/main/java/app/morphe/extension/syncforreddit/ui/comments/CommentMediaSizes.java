@@ -47,6 +47,7 @@ public class CommentMediaSizes extends PatchedditInterceptor {
 
     /** How long the comments wait altogether for the sizes Reddit did not send. */
     private static final long ASKING_TIME = 2500;
+    private static final long MAX_LISTING_BYTES = 4 * 1024 * 1024;
 
     @Override
     public boolean isPatchIncluded() {
@@ -65,10 +66,15 @@ public class CommentMediaSizes extends PatchedditInterceptor {
 
         try {
             ResponseBody body = response.body();
-            if (body == null) {
+            if (!response.isSuccessful() || body == null || body.contentLength() > MAX_LISTING_BYTES) {
                 return response;
             }
-            String text = body.string();
+            // Inspect without consuming the original response, even on a malformed listing.
+            String text;
+            try (ResponseBody peek = response.peekBody(MAX_LISTING_BYTES + 1)) {
+                if (peek.contentLength() > MAX_LISTING_BYTES) return response;
+                text = peek.string();
+            }
             if (text.contains(THE_SIZES)) {
                 if (read(text) > 0) {
                     // The ones Reddit gave no size for are being measured. Waited for here,
@@ -78,19 +84,27 @@ public class CommentMediaSizes extends PatchedditInterceptor {
                     InlineCommentMediaPatch.awaitMeasures(ASKING_TIME);
                 }
             }
-            // Read once: the body is a stream, so what was taken has to be put back.
-            return response.newBuilder()
-                    .body(ResponseBody.create(text, body.contentType()))
-                    .build();
+            return response;
         } catch (Exception ex) {
             Logger.printInfo(() -> "inline comments: could not read the sizes Reddit sent: " + ex);
             return response;
         }
     }
 
+    private static boolean trustedPoster(String text) {
+        try {
+            java.net.URI uri = new java.net.URI(text.replace("&amp;", "&"));
+            String host = uri.getHost();
+            return "https".equalsIgnoreCase(uri.getScheme()) && host != null
+                    && uri.getRawUserInfo() == null && (uri.getPort() == -1 || uri.getPort() == 443)
+                    && (host.equalsIgnoreCase("i.redd.it") || host.equalsIgnoreCase("preview.redd.it")
+                        || host.equalsIgnoreCase("external-preview.redd.it") || host.equalsIgnoreCase("i.redditmedia.com"));
+        } catch (Exception ignored) { return false; }
+    }
+
     /** @return Whether this is something comments come back in. */
     private static boolean worthReading(HttpUrl url) {
-        if (!url.host().endsWith("reddit.com")) {
+        if (!url.host().equals("reddit.com") && !url.host().endsWith(".reddit.com")) {
             return false;
         }
         String path = url.encodedPath();
@@ -143,6 +157,30 @@ public class CommentMediaSizes extends PatchedditInterceptor {
                 continue;
             }
 
+            // Mix's metadata poster extraction, adapted to the shared nested asset identity.
+            // Never substitute a thumbnail belonging to a different asset or post.
+            if ("RedditVideo".equals(about.optString("e")) && InlineCommentMediaPatch.inlineEverything()) {
+                String video = about.optString("hlsUrl");
+                String identity = app.mix.extension.syncforreddit.media.video.RedditVideoLinkExtension.videoPath(video);
+                if (identity != null && identity.startsWith("link/") && identity.endsWith("/asset/" + name)) {
+                    JSONObject still = about.optJSONObject(FULL_SIZE);
+                    String poster = about.optString("thumbnailUrl");
+                    int width = about.optInt("x"), height = about.optInt("y");
+                    // Only use full-size metadata with dimensions for that exact image.
+                    if (poster.isEmpty() && still != null) {
+                        poster = still.optString("u");
+                        width = still.optInt("x");
+                        height = still.optInt("y");
+                    }
+                    if (width > 0 && height > 0 && trustedPoster(poster)) {
+                        poster = poster.replace("&amp;", "&");
+                        InlineCommentMediaPatch.remember(poster, width, height);
+                        VideoPosters.note(video, poster);
+                    } else {
+                        VideoPosters.prefetch(video);
+                    }
+                }
+            }
             JSONObject full = about.optJSONObject(FULL_SIZE);
             if (full != null) {
                 int wide = full.optInt("x");

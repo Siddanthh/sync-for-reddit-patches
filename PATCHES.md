@@ -124,7 +124,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Show commenter's top subreddits | SyncIt | true | Shows 1 to 5 communities based on recent public Arctic Shift activity. Defaults to 3. |
 | Show crossposted galleries | Sync Up | true | Draws a crosspost of a gallery with its pictures, as the original is drawn, rather than as a link with none. |
 | Show downloads as a Live Update | Sync Up | true | Shows a download's progress at the top of the notifications, on the lock screen, and in the status bar, on Android 16 and later. |
-| Show media in a comment where it sits | Sync Up + AfterSync + Unified | true | Draws inline media, recovers preview dimensions, preserves signed links, fits images and animates Giphy fallbacks. |
+| Show media in a comment where it sits | Sync Up + AfterSync + Mix + Wallaby | true | Draws inline media, recovers preview dimensions, preserves signed links, fits images and creates bounded Reddit/Imgur video posters. |
 | Show polls | Sync Up | true | Shows poll choices, results and closing time with a link to vote. |
 | Show posts hidden from a profile | Sync Up | true | Adds a chip to a profile that fills in the posts and comments its author has taken off it, from Project Arctic Shift. |
 | Show subreddit highlights | Mix | true | Pins the subreddit's community highlights atop its hot feed, as on the website. |

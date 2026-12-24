@@ -95,7 +95,7 @@ public final class InlineCommentMediaPatch {
      * <p>Adding the card as well is what drew each picture twice.
      */
     /** What an address ends with when it is a video rather than a picture. */
-    private static final String[] VIDEO_ENDINGS = { ".mp4", ".webm", ".mov", ".m4v" };
+    private static final String[] VIDEO_ENDINGS = { ".mp4", ".webm", ".mov", ".m4v", ".gifv" };
 
     /** The spans drawn from a video's still, which are marked as playable. */
     private static final java.util.Set<nb.c> playable =
@@ -134,7 +134,8 @@ public final class InlineCommentMediaPatch {
                 return true;
             }
         }
-        return plain.contains("v.redd.it/");
+        return plain.contains("v.redd.it/") ||
+                app.mix.extension.syncforreddit.media.video.RedditVideoLinkExtension.playerPath(link) != null;
     }
 
     /**
@@ -1124,6 +1125,7 @@ public final class InlineCommentMediaPatch {
 
     /** @return Whether the address points at something that can be drawn. */
     private static boolean isMedia(String link) {
+        if (app.mix.extension.syncforreddit.media.video.RedditVideoLinkExtension.playerPath(link) != null) return true;
         String lower = link.toLowerCase(Locale.ROOT);
 
         // Anything after the address itself is no help in telling what it points at, and the

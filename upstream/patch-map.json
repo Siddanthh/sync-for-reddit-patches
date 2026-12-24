@@ -1129,10 +1129,12 @@
       "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagedimensions/FixCommentImageDimensionsPatch.kt",
       "AfterSync/patches/src/main/kotlin/app/template/patches/redditsync/fixcommentimagesizing/FixCommentImageSizingPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/linkedimages/InlineLinkedImagesPatch.kt",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/media/video/RedditInlineVideo.java (metadata posters)",
+      "revanced-redditsync/src/extension/app/revanced/extension/synccompat/CommentVideo.java (bounded poster loader)",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/comments/InlineCommentMediaPatch.java",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/InlineCommentMediaPatch.kt"
     ],
-    "implementation": "Sync Up + AfterSync + Unified",
+    "implementation": "Sync Up + AfterSync + Mix + Wallaby + Unified",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/InlineCommentMediaPatch.kt",
     "sharedTargets": [
       "Lpa/d;->t3(I)V"

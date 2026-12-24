@@ -30,6 +30,13 @@ Based on the integration-1.9.0 RC2 source. Stable main remains untouched.
 - Activate the shared BackWindows helper with per-window opt-in settings, preserve full-screen/PIN and non-cancelable dialog guards, avoid altering popup touch listeners, and attach Expressive menu callbacks only if registration succeeds.
 - Integrate the pinned Google Sans Flex asset (Git blob 1d8d8ae5a7c6d0e48312d2a0a478bad92caee73a) and SIL OFL into Mix's existing Custom fonts patch. The built-in choice and Expressive's font lock reuse Mix's native lookup; explicit imported fonts keep their existing IDs. This does not import Sync Up's separate global font picker.
 
+## Fourth stage: video posters
+
+- Adapted Wallaby's bounded download and cache design into the existing Sync Up VideoPosters, rather than installing the separate CommentVideo span renderer. Uses the existing shared nested Reddit asset identity and DASH rendition selector, bounded worker queue, 2 MiB MP4 prefix, 256 KiB Imgur still, limited retry and cache eviction. Imgur IDs retain their case. Existing mirror-provided posters and native video tap routing remain intact.
+- Adapted Mix's metadata poster discovery into the existing CommentMediaSizes interceptor with exact nested asset identity checks and a fixed HTTPS image-host allowlist. No second metadata interceptor or span hook. Metadata inspection now peeks at bounded responses without consuming the original body.
+- Automatic video decoding is limited to Reddit and Imgur; unsupported external videos keep their native cards/links unless a poster is already supplied. A failed or pending poster also retains its card. Old unbounded hash-based cache is not reused. No autoplay is introduced.
+- Remaining differences: Wallaby placeholder and live span refresh are not yet integrated; uncached videos may require reopening the thread. Mix's in-text playback overlay, native player lifecycle and embedded selftext handling remain pending, rather than duplicating the current span hooks. Defaults unchanged.
+
 ## Pending
 - Check the style and navigation bytecode hooks against the base APK and reconcile their shared targets; source merge alone cannot establish runtime compatibility.
 - Review upstream file changes not covered by these isolated features, including prior 20 December outstanding work. The previous source-changing baselines have not been advanced.
