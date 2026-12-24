@@ -26,18 +26,38 @@ public class i {
         throw new UnsupportedOperationException("Stub");
     }
 
-    /** The bottom bar's color, in whichever mode the app is in. */
+    /** The floating button's fill, as MonetFab paints it. */
+    public static int b() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
+    /** The floating button's icon, as MonetFab paints it. */
+    public static int v() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
     /** The bottom bar's icons and labels, in every state. */
     public static int D() {
         throw new UnsupportedOperationException("Stub");
     }
 
+    /** The bottom bar's color, in whichever mode the app is in. */
     public static int F() {
         throw new UnsupportedOperationException("Stub");
     }
 
     /** The primary text color, for dark mode or for light. */
     public static int E(boolean dark) {
+        throw new UnsupportedOperationException("Stub");
+    }
+
+    /** The secondary text color, for dark mode or for light. */
+    public static int L(boolean dark) {
+        throw new UnsupportedOperationException("Stub");
+    }
+
+    /** The card color, for dark mode or for light. */
+    public static int g(boolean dark) {
         throw new UnsupportedOperationException("Stub");
     }
 

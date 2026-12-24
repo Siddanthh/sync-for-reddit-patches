@@ -996,18 +996,9 @@ public final class GlassLook {
         }
     }
 
-    /**
-     * The fill Sync paints behind a comment as it draws it, in its card color. On glass the
-     * comment is drawn on a pane, so the fill is clear and the pane shows through.
-     */
-    public static int commentFill() {
-        int sync = gb.i.f();
-        return on() && GlassConfig.comments ? sync & 0x00FFFFFF : sync;
-    }
-
-    /** The same for the bands Sync shades a reply's indent with. */
-    public static int commentBand(int sync) {
-        return on() && GlassConfig.comments ? sync & 0x00FFFFFF : sync;
+    /** Whether glass has made a comment's own fill clear, to draw a pane behind it. */
+    public static boolean clearsComments() {
+        return on() && GlassConfig.comments;
     }
 
     private static final android.graphics.Paint ETCH = new android.graphics.Paint();
@@ -1021,6 +1012,28 @@ public final class GlassLook {
      */
     public static void indentLine(android.graphics.Canvas canvas, float left, float top,
                                   float right, float bottom, android.graphics.Paint paint) {
+        // Expressive steps a reply's row in instead, so the line is not drawn at all.
+        try {
+            if (app.morphe.extension.syncforreddit.ui.expressive.Threads.stepped()) return;
+        } catch (Throwable ex) {
+            // Expressive is not in the build.
+        }
+        // Expressive keeps the line inside its comment's rounded segment.
+        boolean clipped = false;
+        try {
+            clipped = app.morphe.extension.syncforreddit.ui.expressive.Threads.clipLine(canvas);
+        } catch (Throwable ex) {
+            // Expressive is not in the build.
+        }
+        try {
+            drawIndentLine(canvas, left, top, right, bottom, paint);
+        } finally {
+            if (clipped) canvas.restore();
+        }
+    }
+
+    private static void drawIndentLine(android.graphics.Canvas canvas, float left, float top,
+                                       float right, float bottom, android.graphics.Paint paint) {
         if (!on() || !GlassConfig.comments) {
             canvas.drawRect(left, top, right, bottom, paint);
             return;
@@ -1582,6 +1595,7 @@ public final class GlassLook {
         view.setBackground(drawing);
         return true;
     }
+
 
     /** Builds a drawing. Not {@code Supplier}, which is not there before Android 7. */
     interface Making {

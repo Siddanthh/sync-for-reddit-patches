@@ -36,6 +36,8 @@ public final class GlassConfig {
     static boolean settings;
     static boolean media;
     static boolean sheets;
+    /** Whether a sheet from the foot of the screen runs along it, rather than floating. */
+    static boolean sheetsAlongTheBottom;
     static boolean composers;
     static boolean dialogs;
 
@@ -120,6 +122,7 @@ public final class GlassConfig {
         settings = SyncUpSettings.flag(PREFIX + "_settings", true);
         media = SyncUpSettings.flag(PREFIX + "_media", true);
         sheets = SyncUpSettings.flag(PREFIX + "_sheets", true);
+        sheetsAlongTheBottom = "bottom".equals(SyncUpSettings.word(PREFIX + "_sheet_position", "float"));
         composers = SyncUpSettings.flag(PREFIX + "_writing", true);
         dialogs = SyncUpSettings.flag(PREFIX + "_dialogs", true);
 

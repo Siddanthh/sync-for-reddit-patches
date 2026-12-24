@@ -13,11 +13,12 @@ import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.settings.GatheredSettings
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.settings.answerTheScreenLookupWith
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.theme.themeColoursSettingsPatch
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.settings.settingsSearchPatch
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.swipe.applicationStartsFingerprint
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.theme.themeColoursPatch
-import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.Styles
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.callBeforeEachReturn
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.stylePagePatch
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.styleHooksPatch
 import app.morphe.patches.util.requireExtensionMethods
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -49,22 +50,6 @@ private val chipIsColoredFingerprint = Fingerprint(
     name = "l0",
     parameters = listOf("Z"),
     returnType = "V",
-)
-
-/**
- * Where Sync colors its floating button: `MonetFab`'s one method that hands Material a
- * background tint, along with the icon's color and the ripple's.
- */
-internal val fabIsColoredFingerprint = Fingerprint(
-    definingClass = "Lcom/laurencedawson/reddit_sync/ui/views/monet/MonetFab;",
-    parameters = listOf(),
-    returnType = "V",
-    custom = { method, _ ->
-        method.implementation?.instructions?.any {
-            (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
-                ?.reference?.toString()?.contains("->setBackgroundTintList(") == true
-        } == true
-    },
 )
 
 /**
@@ -133,12 +118,6 @@ private const val COLOUR_ROW =
 /** The page's id, which no screen of Sync's own uses, and which the extension answers to. */
 private const val SCREEN_ID = "8600"
 
-/** The Style page, which leads to each style's own settings. */
-private const val STYLE_KEY = "sync_up_style"
-private const val STYLE_SCREEN_ID = "8601"
-private const val STYLE_REFERENCE = "SYNC_UP_STYLE"
-private const val STYLE_XML = "cat_sync_up_style"
-private const val STYLE_TITLE = "Style"
 
 /** Glass's own colors, on a page of their own beneath Sync's preview. */
 private const val COLORS_SCREEN_ID = "8602"
@@ -237,8 +216,10 @@ private val PAGE = listOf(
         Choice("${KEY}_media_panes", "Viewer panes", listOf(
             "solid" to "Solid", "glass" to "Glass", "clear" to "Nearly clear",
             "none" to "Buttons only"), "none"),
-        Switch("${KEY}_sheets", "Menus and sheets",
-            "Sync's sheets as glass panes floating a little in from the edges", true),
+        Switch("${KEY}_sheets", "Menus and sheets", "Sync's sheets as panes of glass", true),
+        Choice("${KEY}_sheet_position", "Sheet position", listOf(
+            "float" to "Floating a little in from the edges",
+            "bottom" to "Along the bottom, edge to edge"), "float"),
         Switch("${KEY}_dialogs", "Dialogs and pop-ups",
             "Sync's dialogs, and the ones these patches add, as panes of glass", true),
         Switch("${KEY}_writing", "Writing",
@@ -279,31 +260,18 @@ private val PAGE = listOf(
 )
 
 /** The page, the main switch on General, and the row there leading to the page. */
-private val glassLookSettingsPatch = resourcePatch(
+internal val glassLookSettingsPatch = resourcePatch(
     description = "Adds the glass look's switch to General, and its page of choices.",
 ) {
-    // After the theme's rows, so that the Style page can take over Theme management's place
-    // on the Sync Up screen rather than sit beside it.
-    dependsOn(settingsSearchPatch, themeColoursSettingsPatch)
+    dependsOn(stylePagePatch)
 
     execute {
-        GatheredSettings.withoutPage("Theme management")
-        GatheredSettings.page(
-            STYLE_TITLE,
-            "Sync's own look or glass, and each one's settings",
-            ICON,
-            reference = STYLE_REFERENCE,
-            // Theme management's file is named so that its rows are led to through Stock, never
-            // copied onto the Sync Up screen.
-            files = listOf(
-                "res/xml/$STYLE_XML.xml",
-                "res/xml/$SCREEN_XML.xml",
-                "res/xml/cat_monet_advanced.xml",
-                "res/xml/$COLORS_XML.xml",
-            ),
-        )
-        GatheredSettings.notGathered(MAIN_KEY, STYLE_KEY)
-        GatheredSettings.searchOn(STYLE_XML, STYLE_TITLE, ICON, reference = STYLE_REFERENCE)
+        // Glass's pages are led to from the Style page, never copied onto the Sync Up screen.
+        Styles.add(Styles.Style(
+            "glass", "Glass", "Which parts are glass, its colors, corners, the wash, and motion",
+            SCREEN_REFERENCE, listOf("res/xml/$SCREEN_XML.xml", "res/xml/$COLORS_XML.xml"), 1,
+        ))
+        GatheredSettings.notGathered(MAIN_KEY)
         GatheredSettings.searchOn(SCREEN_XML, "Glass", ICON, reference = SCREEN_REFERENCE)
         GatheredSettings.searchOn(COLORS_XML, COLORS_TITLE, ICON, reference = COLORS_REFERENCE)
 
@@ -317,10 +285,6 @@ private val glassLookSettingsPatch = resourcePatch(
             colors.setAttribute("name", COLORS_REFERENCE)
             colors.appendChild(document.createTextNode(COLORS_SCREEN_ID))
             resources.appendChild(colors)
-            val style = document.createElement("integer")
-            style.setAttribute("name", STYLE_REFERENCE)
-            style.appendChild(document.createTextNode(STYLE_SCREEN_ID))
-            resources.appendChild(style)
         }
 
         document("res/values/arrays.xml").use { document ->
@@ -335,8 +299,6 @@ private val glassLookSettingsPatch = resourcePatch(
                 }
                 resources.appendChild(array)
             }
-            array("${STYLE_KEY}_entries", listOf("Stock", "Glass"))
-            array("${STYLE_KEY}_values", listOf("stock", "glass"))
             (PAGE.flatMap { it.second }.filterIsInstance<Choice>() + OPACITY.values).forEach {
                 array("${it.key}_entries", it.choices.map { choice -> choice.second })
                 array("${it.key}_values", it.choices.map { choice -> choice.first })
@@ -440,19 +402,6 @@ private val glassLookSettingsPatch = resourcePatch(
             screen.appendChild(bar)
         }
 
-        // Sync's Theme management row on the root becomes the Style row, in the same place
-        // and with the same icon: Theme management is Stock's settings now, reached from it.
-        val stockIcon = document("res/xml/cat_root.xml").use { document ->
-            val rows = document.getElementsByTagName(ROOT_ROW)
-            val theme = (0 until rows.length).map { rows.item(it) as Element }
-                .firstOrNull { it.getAttribute("app:preference_ref") == "@integer/MONET_ADVANCED" }
-                ?: throw PatchException("The root has no Theme management row to make the Style row")
-            theme.setAttribute("android:title", STYLE_TITLE)
-            theme.setAttribute("android:summary", "Sync's own look or glass, and each one's colors")
-            val icon = theme.getAttribute("app:custom_icon")
-            theme.setAttribute("app:preference_ref", "@integer/$STYLE_REFERENCE")
-            icon
-        }
         // Glass's colors: Sync's own preview, which the extension draws as glass in Glass's
         // colors, then a color row per part for each mode.
         get("res/xml/$COLORS_XML.xml").writeText(
@@ -523,61 +472,26 @@ private val glassLookSettingsPatch = resourcePatch(
             }
         }
 
-        // The Style page: the style chosen, and a row leading to each style's own settings.
-        // Stock's are Sync's own Theme management, which keeps every key it had, so a backup
-        // restores into it exactly as before.
-        get("res/xml/$STYLE_XML.xml").writeText(
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<PreferenceScreen xmlns:android=\"http://schemas.android.com/apk/res/android\"\n" +
-                "    xmlns:app=\"http://schemas.android.com/apk/res-auto\">\n" +
-                "    <$HEADER app:title=\"$STYLE_TITLE\" />\n" +
-                "    <PreferenceCategory>\n" +
-                "        <$CATEGORY_HEADER app:categoryTitle=\"Style\" />\n" +
-                "        <$LIST android:key=\"$STYLE_KEY\" android:title=\"Style\"\n" +
-                "            android:summary=\"%s\"\n" +
-                "            android:entries=\"@array/${STYLE_KEY}_entries\"\n" +
-                "            android:entryValues=\"@array/${STYLE_KEY}_values\" />\n" +
-                "    </PreferenceCategory>\n" +
-                "    <PreferenceCategory>\n" +
-                "        <$CATEGORY_HEADER app:categoryTitle=\"Customize\" />\n" +
-                "        <$ROOT_ROW android:title=\"Stock\" app:custom_icon=\"$stockIcon\"\n" +
-                "            android:summary=\"Sync's own theme: its colors, Monet, and dark mode\"\n" +
-                "            app:preference_ref=\"@integer/MONET_ADVANCED\" />\n" +
-                "        <$ROOT_ROW android:title=\"Glass\" app:custom_icon=\"@drawable/$ICON\"\n" +
-                "            android:summary=\"Which parts are glass, its colors, corners, the wash, and motion\"\n" +
-                "            app:preference_ref=\"@integer/$SCREEN_REFERENCE\" />\n" +
-                "    </PreferenceCategory>\n" +
-                "</PreferenceScreen>\n",
-        )
 
     }
 }
 
-/** Adds a call to the extension before every return of a method that returns nothing. */
-internal fun MutableMethod.callBeforeEachReturn(call: String) {
-    val returns = instructions
-        .withIndex()
-        .filter { it.value.opcode == Opcode.RETURN_VOID }
-        .map { it.index }
-        .reversed()
-    returns.forEach { addInstruction(it, call) }
-}
 
 @Suppress("unused")
 val glassLookPatch = bytecodePatch(
     name = "Glass look",
-    description = "Adds a setting under Settings > General that redraws Sync in glass: posts, " +
+    description = "Adds a Glass style under Settings > Style that redraws Sync in glass: posts, " +
             "comments, and settings as panes over a soft wash of the theme's color, glass " +
             "buttons and chips, dark glass controls in the viewer and the album, and gentle " +
-            "motion, each of which can be shaped or turned off. Off until turned on.",
+            "motion, each of which can be shaped or turned off. Off until chosen.",
     default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
-    category("5. Interface")
+    category("6. Styles")
 
     // The wash's color row is one of Sync's own, which only knows a key of ours where the
     // theme's colors have taught it.
-    dependsOn(sharedExtensionPatch, glassLookSettingsPatch, themeColoursPatch)
+    dependsOn(sharedExtensionPatch, glassLookSettingsPatch, themeColoursPatch, styleHooksPatch)
 
     compatibleWith(*SyncForRedditCompatible)
 
@@ -589,19 +503,11 @@ val glassLookPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->$WATCH_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$CHIP_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$CHOSEN_CHIP_METHOD",
-            "$EXTENSION_CLASS_DESCRIPTOR->fab(Landroid/view/View;)V",
             "$EXTENSION_CLASS_DESCRIPTOR->flairColor(Landroid/view/View;Ljava/lang/String;)V",
             "$EXTENSION_CLASS_DESCRIPTOR->flair(Landroid/view/View;)V",
-            "$EXTENSION_CLASS_DESCRIPTOR->commentFill()I",
-            "$EXTENSION_CLASS_DESCRIPTOR->commentBand(I)I",
             "$EXTENSION_CLASS_DESCRIPTOR->indentLine(Landroid/graphics/Canvas;FFFFLandroid/graphics/Paint;)V",
             "$EXTENSION_CLASS_DESCRIPTOR->$STATUS_METHOD",
-            "$SHEETS->sheet(Ljava/lang/Object;Landroid/view/View;)V",
-            "$SHEETS->dialog(Ljava/lang/Object;Landroid/view/View;)V",
-            "$SHEETS->composer(Ljava/lang/Object;Landroid/view/View;)V",
-            "$DIALOGS->dress(Landroid/app/Dialog;)V",
             "$VOTES->tapped(Landroid/view/View;)V",
-            "$VOTES->colored(Landroid/view/View;Z)V",
         )
 
         // Built by the settings by name, so it has to be public with a public constructor.
@@ -637,19 +543,9 @@ val glassLookPatch = bytecodePatch(
             "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$CHOSEN_CHIP_METHOD",
         )
 
-        // A comment's own fill and indent bands, which Sync paints opaque as it draws the
-        // comment, so they would cover the glass. The fill's call is swapped for one of the same
-        // shape, and each band's color is answered where it lands.
+        // A comment's own fill and indent bands are made clear by the hooks every style shares,
+        // so a pane can be drawn behind it.
         commentIsDrawnFingerprint.method.apply {
-            val fills = implementation!!.instructions.withIndex().filter { (_, it) ->
-                it.opcode == Opcode.INVOKE_STATIC &&
-                    (it as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
-                        .reference.toString() == "Lgb/i;->f()I"
-            }.map { it.index }
-            if (fills.isEmpty()) throw PatchException("A comment is not drawn in the card color")
-            fills.forEach {
-                replaceInstruction(it, "invoke-static { }, $EXTENSION_CLASS_DESCRIPTOR->commentFill()I")
-            }
             // The indent's lines are drawn in a loop that reads whether comments are colorful,
             // and the same color helper is asked there for each line's color. Only the band
             // before that loop is made clear; the lines are etched instead, below.
@@ -671,19 +567,6 @@ val glassLookPatch = bytecodePatch(
             val first = range.startRegister
             replaceInstruction(line, "invoke-static/range { v$first .. v${first + range.registerCount - 1} }, " +
                 "$EXTENSION_CLASS_DESCRIPTOR->indentLine(Landroid/graphics/Canvas;FFFFLandroid/graphics/Paint;)V")
-            val bands = implementation!!.instructions.withIndex().filter { (at, it) ->
-                at < colorful && it.opcode == Opcode.INVOKE_DIRECT &&
-                    (it as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
-                        .reference.toString().endsWith(";->a(I)I")
-            }.map { it.index }.reversed()
-            bands.forEach { at ->
-                val result = implementation!!.instructions[at + 1] as? OneRegisterInstruction
-                    ?: throw PatchException("A comment's band color is not kept")
-                addInstructions(at + 2, """
-                    invoke-static { v${result.registerA} }, $EXTENSION_CLASS_DESCRIPTOR->commentBand(I)I
-                    move-result v${result.registerA}
-                """)
-            }
         }
 
         // A post's flair, as glass in its own color. The color arrives in a register Sync reuses,
@@ -724,10 +607,6 @@ val glassLookPatch = bytecodePatch(
             """)
         }
 
-        fabIsColoredFingerprint.method.callBeforeEachReturn(
-            "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->fab(Landroid/view/View;)V",
-        )
-
         // The band Sync's coordinator draws under the status bar, as it is colored and as it is
         // faded in with the header scrolling away. Both set the paints' opacity afresh.
         listOf(statusBandIsColoredFingerprint, statusBandIsFadedFingerprint).forEach {
@@ -736,48 +615,6 @@ val glassLookPatch = bytecodePatch(
             )
         }
 
-        // Every one of Sync's sheets, as it is given its view. A sheet is a window of its own,
-        // which the watching of screens does not reach.
-        Fingerprint(
-            definingClass = "Ls9/f;",
-            name = "o2",
-            parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
-            returnType = "V",
-        ).method.addInstruction(
-            0,
-            "invoke-static { p0, p1 }, $SHEETS->sheet(Ljava/lang/Object;Landroid/view/View;)V",
-        )
-
-        // The account switcher, a dialog of its own rather than one of Sync's sheets, as it
-        // builds its view: before each return, handing over the fragment and the view returned.
-        Fingerprint(
-            definingClass = "Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/AccountPickerFragment;",
-            name = "T1",
-            returnType = "Landroid/view/View;",
-        ).method.apply {
-            instructions.withIndex()
-                .filter { it.value.opcode == Opcode.RETURN_OBJECT }
-                .map { it.index to (it.value as OneRegisterInstruction).registerA }
-                .reversed()
-                .forEach { (index, register) ->
-                    addInstruction(
-                        index,
-                        "invoke-static { p0, v$register }, " +
-                            "$SHEETS->dialog(Ljava/lang/Object;Landroid/view/View;)V",
-                    )
-                }
-        }
-
-        // Sync's writing screens, a window of their own, as their view is made.
-        Fingerprint(
-            definingClass = "Lcom/laurencedawson/reddit_sync/ui/fragment_dialogs/EditFragment;",
-            name = "o2",
-            parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
-            returnType = "V",
-        ).method.addInstruction(
-            0,
-            "invoke-static { p0, p1 }, $SHEETS->composer(Ljava/lang/Object;Landroid/view/View;)V",
-        )
 
         // A vote on a card, the moment it is tapped: Sync plays its flash first and votes
         // after, and the vote is shown at once instead.
@@ -797,43 +634,7 @@ val glassLookPatch = bytecodePatch(
             returnType = "V",
         ).method.addInstruction(0, "invoke-static { p1 }, $VOTES->tapped(Landroid/view/View;)V")
 
-        // What Sync last colored each vote arrow for, so a tap knows which way it goes.
-        listOf("UpvoteButton", "DownvoteButton").forEach { button ->
-            Fingerprint(
-                definingClass = "Lcom/laurencedawson/reddit_sync/ui/views/buttons/$button;",
-                name = "f",
-                parameters = listOf("Z"),
-                returnType = "V",
-            ).method.addInstruction(
-                0,
-                "invoke-static { p0, p1 }, $VOTES->colored(Landroid/view/View;Z)V",
-            )
-        }
 
-        // Every dialog of Sync's, as its builder makes it, after Material has given it its own
-        // background: Material's builder, and the plain one Sync uses a few times.
-        listOf(
-            "Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;",
-            "Landroidx/appcompat/app/b\$a;",
-        ).forEach { builder ->
-            Fingerprint(
-                definingClass = builder,
-                name = "a",
-                parameters = listOf(),
-                returnType = "Landroidx/appcompat/app/b;",
-            ).method.apply {
-                instructions.withIndex()
-                    .filter { it.value.opcode == Opcode.RETURN_OBJECT }
-                    .map { it.index to (it.value as OneRegisterInstruction).registerA }
-                    .reversed()
-                    .forEach { (index, register) ->
-                        addInstruction(
-                            index,
-                            "invoke-static { v$register }, $DIALOGS->dress(Landroid/app/Dialog;)V",
-                        )
-                    }
-            }
-        }
 
         // Material's spinner is colored through its two setters, named by the minifier: they
         // must be there, or a spinner would throw when it is given glass.

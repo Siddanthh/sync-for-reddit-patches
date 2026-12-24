@@ -37,6 +37,19 @@ public final class SyncUpActions {
     /** Reporting a problem with Sync, or with the patches. */
     public static final int REPORT_A_PROBLEM = FIRST;
 
+    /** Sorting the feed in front, as its toolbar's sort button does (issue #84). */
+    public static final int SORT_POSTS = FIRST + 1;
+
+    /**
+     * Sync's sheet of every action, which its floating button opens when More actions is what
+     * the button does. Sync has no number for it among its actions, so it could only ever be the
+     * button itself; as one of ours it can stand anywhere an action can.
+     */
+    public static final int MORE_ACTIONS = FIRST + 2;
+
+    /** Hiding the posts already read, as Sync's floating button does with Hide read. */
+    public static final int HIDE_READ = FIRST + 3;
+
     private SyncUpActions() {}
 
     /** @return Whether this number is one of ours rather than one of Sync's. */
@@ -52,6 +65,15 @@ public final class SyncUpActions {
     public static String nameOf(int action) {
         if (action == REPORT_A_PROBLEM) {
             return "Report a\nproblem";
+        }
+        if (action == SORT_POSTS) {
+            return "Sort\nposts";
+        }
+        if (action == MORE_ACTIONS) {
+            return "More\nactions";
+        }
+        if (action == HIDE_READ) {
+            return "Hide\nread";
         }
         return null;
     }
@@ -71,8 +93,13 @@ public final class SyncUpActions {
             if (context == null) {
                 return 0;
             }
+            // Sort is the toolbar's own icon, which the icon sets draw as theirs.
+            String name = action == SORT_POSTS ? "outline_sort_24"
+                    : action == MORE_ACTIONS ? "outline_more_horiz_24"
+                    : action == HIDE_READ ? "outline_eye_hide"
+                    : "outline_report_24";
             return context.getResources().getIdentifier(
-                    "outline_report_24", "drawable", context.getPackageName());
+                    name, "drawable", context.getPackageName());
         } catch (Throwable ex) {
             Logger.printInfo(() -> "actions: no icon for " + action + ": " + ex);
             return 0;
@@ -94,6 +121,19 @@ public final class SyncUpActions {
                         where,
                         app.morphe.extension.syncforreddit.ui.feedback.Problems.Area.APP,
                         null);
+            } else if (action == SORT_POSTS) {
+                app.morphe.extension.syncforreddit.ui.sort.Sorts.posts(where);
+            } else if (action == MORE_ACTIONS && where != null) {
+                // The call Sync's floating button makes, found by name: the patch checks it is
+                // there and public before anything is patched.
+                Class.forName("com.laurencedawson.reddit_sync.ui.fragment_dialogs.bottom"
+                        + ".ActionsBottomSheetFragment")
+                        .getMethod("z4", android.content.Context.class).invoke(null, where);
+            } else if (action == HIDE_READ) {
+                // Sync's own event for it, posted on Sync's own bus, as its button posts it.
+                Object bus = Class.forName("j9.a").getMethod("a").invoke(null);
+                Object event = Class.forName("n7.a").getConstructor().newInstance();
+                bus.getClass().getMethod("i", Object.class).invoke(bus, event);
             }
         } catch (Throwable ex) {
             Logger.printInfo(() -> "actions: could not carry out " + action + ": " + ex);

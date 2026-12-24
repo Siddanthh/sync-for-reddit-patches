@@ -33,7 +33,6 @@ public class GlassScreen extends pa.d {
     /** The name at the top of the screen, where the id is ours. */
     public static String titleFor(int id) {
         if (id == ID) return "Glass";
-        if (id == StyleScreen.ID) return "Style";
         if (id == GlassColorsScreen.ID) return "Glass colors";
         return null;
     }
@@ -45,11 +44,6 @@ public class GlassScreen extends pa.d {
                 GlassColorsScreen colors = new GlassColorsScreen();
                 colors.a3(new Bundle());
                 return colors;
-            }
-            if (id == StyleScreen.ID) {
-                StyleScreen style = new StyleScreen();
-                style.a3(new Bundle());
-                return style;
             }
             if (id != ID) {
                 return null;

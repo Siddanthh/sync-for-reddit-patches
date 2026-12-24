@@ -75,6 +75,12 @@ public final class NavigationPill {
     static final String FROST = "sync_up_pill_frost";
     /** How opaque the pill is while in use, as a percentage. Faded is a share of this. */
     static final String OPACITY = "sync_up_pill_opacity";
+    /**
+     * Whose colors the pill wears: {@code auto} follows the style (the floating button's in
+     * Expressive, a pane in Glass, Sync's callout in Stock), {@code button} the floating
+     * button's in every style, and {@code theme} Sync's own whatever the style.
+     */
+    static final String COLORS = "sync_up_pill_colors";
     /** Where it was left, in thousandths of the room: Sync's restore drops a float. */
     static final String ACROSS = "sync_up_pill_across";
     static final String DOWN = "sync_up_pill_down";
@@ -100,6 +106,37 @@ public final class NavigationPill {
     static final String END = "end";
     static final String COMMENTS = "comments";
     static final String BACK = "back";
+
+    /** Every button, in the order the pill carries them until the reader moves one. */
+    static final String[] BUTTONS = {REFRESH, TOP, PREVIOUS, POSITION, OPEN, NEXT, END,
+            COMMENTS, BACK};
+
+    /**
+     * The order the buttons stand in, every button once. Written by the buttons' editor, and
+     * absent until it is first used, which is the order above. A button the order does not
+     * hold, such as one added by a later build, takes its place from that order: after the last
+     * of the buttons that come before it there.
+     */
+    static final String ORDER = SHOW + "order";
+
+    static List<String> order() {
+        List<String> order = new ArrayList<>();
+        List<String> known = java.util.Arrays.asList(BUTTONS);
+        for (String word : SyncUpSettings.word(ORDER, "").split(",")) {
+            String button = word.trim();
+            if (known.contains(button) && !order.contains(button)) order.add(button);
+        }
+        for (int at = 0; at < BUTTONS.length; at++) {
+            if (order.contains(BUTTONS[at])) continue;
+            int place = 0;
+            for (int before = 0; before < at; before++) {
+                int found = order.indexOf(BUTTONS[before]);
+                if (found >= 0) place = found + 1;
+            }
+            order.add(place, BUTTONS[at]);
+        }
+        return order;
+    }
 
     static boolean shows(String button) {
         boolean fallback = !(REFRESH.equals(button) || TOP.equals(button) || END.equals(button));
@@ -542,8 +579,7 @@ public final class NavigationPill {
             spec.canRefresh = true;
             spec.leaves = true;
             StringBuilder shown = new StringBuilder("|");
-            for (String button : new String[] {REFRESH, TOP, PREVIOUS, POSITION, OPEN, NEXT, END,
-                    COMMENTS, BACK}) {
+            for (String button : order()) {
                 if (shows(button)) {
                     shown.append(button).append('|');
                 }
@@ -634,18 +670,18 @@ public final class NavigationPill {
      * pill closes, because it gives up the reader's place.
      */
     private static List<Entry> entries(Spec spec, @Nullable Controls controls, Parts parts) {
-        List<Entry> list = new ArrayList<>();
+        java.util.Map<String, Entry> byName = new java.util.HashMap<>();
         Action comments = () -> controls != null && controls.comments();
         Action back = () -> controls != null && controls.leave();
         if (spec.kind == PillTarget.Kind.VIEWER) {
             // A single picture or video: nothing to move through, only the ways out.
             if (spec.comments && spec.on(COMMENTS)) {
-                list.add(add -> add.icon(PillIcon.Shape.COMMENTS, "Comments", comments, null));
+                byName.put(COMMENTS, add -> add.icon(PillIcon.Shape.COMMENTS, "Comments", comments, null));
             }
             if (spec.leaves && spec.on(BACK)) {
-                list.add(add -> add.icon(PillIcon.Shape.BACK, "Back", back, null));
+                byName.put(BACK, add -> add.icon(PillIcon.Shape.BACK, "Back", back, null));
             }
-            return list;
+            return inOrder(spec, byName);
         }
 
         boolean album = spec.kind == PillTarget.Kind.ALBUM;
@@ -660,43 +696,53 @@ public final class NavigationPill {
         String openWords = thread ? "Open the post's media" : "Open the post";
 
         if (spec.canRefresh && spec.on(REFRESH)) {
-            list.add(add -> add.icon(PillIcon.Shape.REFRESH, "Refresh",
+            byName.put(REFRESH, add -> add.icon(PillIcon.Shape.REFRESH, "Refresh",
                     step(controls, target -> {
                         target.start();
                         return target.refresh();
                     }), null));
         }
         if (spec.on(TOP)) {
-            list.add(add -> add.icon(spec.sideways ? PillIcon.Shape.FIRST : PillIcon.Shape.TOP,
+            byName.put(TOP, add -> add.icon(spec.sideways ? PillIcon.Shape.FIRST : PillIcon.Shape.TOP,
                     album ? "First picture" : "Top", step(controls, PillTarget::start), null));
         }
         // A long press on either arrow goes to that end, which is the way there with Top and
         // End turned off.
         if (spec.on(PREVIOUS)) {
-            list.add(add -> parts.back = add.icon(backShape, backWords,
+            byName.put(PREVIOUS, add -> parts.back = add.icon(backShape, backWords,
                     step(controls, PillTarget::back), step(controls, PillTarget::start)));
         }
         if (album && spec.on(POSITION)) {
-            list.add(add -> parts.position = add.words(spec.vertical));
+            byName.put(POSITION, add -> parts.position = add.words(spec.vertical));
         }
         if (spec.canOpen && spec.on(OPEN)) {
-            list.add(add -> parts.opens = add.icon(PillIcon.Shape.ENTER, openWords,
+            byName.put(OPEN, add -> parts.opens = add.icon(PillIcon.Shape.ENTER, openWords,
                     step(controls, PillTarget::open), null));
         }
         if (spec.on(NEXT)) {
-            list.add(add -> parts.forward = add.icon(forwardShape, forwardWords,
+            byName.put(NEXT, add -> parts.forward = add.icon(forwardShape, forwardWords,
                     step(controls, PillTarget::forward),
                     spec.hasEnd ? step(controls, PillTarget::end) : null));
         }
         if (spec.hasEnd && spec.on(END)) {
-            list.add(add -> add.icon(spec.sideways ? PillIcon.Shape.LAST : PillIcon.Shape.END,
+            byName.put(END, add -> add.icon(spec.sideways ? PillIcon.Shape.LAST : PillIcon.Shape.END,
                     album ? "Last picture" : "End", step(controls, PillTarget::end), null));
         }
         if (spec.comments && spec.on(COMMENTS)) {
-            list.add(add -> add.icon(PillIcon.Shape.COMMENTS, "Comments", comments, null));
+            byName.put(COMMENTS, add -> add.icon(PillIcon.Shape.COMMENTS, "Comments", comments, null));
         }
         if (spec.leaves && spec.on(BACK)) {
-            list.add(add -> add.icon(PillIcon.Shape.BACK, "Back", back, null));
+            byName.put(BACK, add -> add.icon(PillIcon.Shape.BACK, "Back", back, null));
+        }
+        return inOrder(spec, byName);
+    }
+
+    /** The buttons made for this screen, in the order the reader put them in. */
+    private static List<Entry> inOrder(Spec spec, java.util.Map<String, Entry> byName) {
+        List<Entry> list = new ArrayList<>();
+        for (String button : spec.shown.split("\\|")) {
+            Entry entry = byName.get(button);
+            if (entry != null) list.add(entry);
         }
         return list;
     }
@@ -1425,13 +1471,31 @@ public final class NavigationPill {
      * which follow its theme and Monet; plain ones otherwise.
      */
     static int color(boolean background) {
+        String whose = app.morphe.extension.syncforreddit.settings.SyncUpSettings.word(COLORS, "auto");
+        // Drawn as the floating button is, so on opening a post the button reads as having
+        // turned into the pill's buttons.
+        if ("button".equals(whose)) {
+            int button = buttonColor(background);
+            if (button != 0) return button;
+        }
+        if ("auto".equals(whose)) {
+            // Expressive draws it as its floating button, as Material's toolbars do, unless a
+            // pill color has been picked in Theme management.
+            int expressive = background
+                    ? app.morphe.extension.syncforreddit.ui.expressive.Bars.fabFill()
+                    : app.morphe.extension.syncforreddit.ui.expressive.Bars.fabInk();
+            if (expressive != 0) {
+                int picked = app.morphe.extension.syncforreddit.ui.theme.ThemeColours.pillPicked(background);
+                return picked != 0 ? picked : expressive;
+            }
+        }
         int chosen = app.morphe.extension.syncforreddit.ui.theme.ThemeColours.pill(background);
         if (chosen != 0) {
             return chosen;
         }
         // In the Glass style the pill is a pane of glass like the panes around it, with its
         // icons in the text color, unless a pill color has been chosen.
-        if (glass()) {
+        if ("auto".equals(whose) && glass()) {
             try {
                 boolean dark = t7.s.e();
                 return background
@@ -1445,6 +1509,26 @@ public final class NavigationPill {
             return background ? gb.i.m() : gb.i.z();
         } catch (Throwable ex) {
             return background ? 0xFF2B2B2B : Color.WHITE;
+        }
+    }
+
+    /**
+     * The floating button's fill or icon color as it is drawn: Expressive's own, the bar's where
+     * Glass or the floating bar repaints the button in it, or Sync's.
+     */
+    static int buttonColor(boolean background) {
+        int expressive = background
+                ? app.morphe.extension.syncforreddit.ui.expressive.Bars.fabFill()
+                : app.morphe.extension.syncforreddit.ui.expressive.Bars.fabInk();
+        if (expressive != 0) return expressive;
+        try {
+            // Glass, and the floating bar, repaint the button in the bar's colors.
+            if (glass() || app.morphe.extension.syncforreddit.ui.nav.FloatingBar.floating()) {
+                return background ? gb.i.F() : gb.i.D();
+            }
+            return background ? gb.i.b() : gb.i.v();
+        } catch (Throwable ex) {
+            return 0;
         }
     }
 

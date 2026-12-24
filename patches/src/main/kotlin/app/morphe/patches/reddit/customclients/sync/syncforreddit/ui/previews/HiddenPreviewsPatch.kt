@@ -119,9 +119,10 @@ val hiddenPreviewsPatch = bytecodePatch(
             "solid color, and spoiler previews be hidden too, under Settings > Filters.",
     default = true,
 ) {
+    dependsOn(app.unified.credits.attributionPatch)
     category("8. Privacy")
 
-    dependsOn(app.unified.credits.attributionPatch, sharedExtensionPatch, hiddenPreviewsSettingsPatch)
+    dependsOn(sharedExtensionPatch, hiddenPreviewsSettingsPatch)
 
     compatibleWith(*SyncForRedditCompatible)
 

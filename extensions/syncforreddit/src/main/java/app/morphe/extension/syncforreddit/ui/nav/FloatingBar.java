@@ -299,6 +299,18 @@ public final class FloatingBar {
         }
     }
 
+    /**
+     * Whether a floating button's actions would be laid out along the bar, read from the
+     * settings alone, for a settings screen that has no button to ask.
+     */
+    public static boolean actionsInARow() {
+        try {
+            return floating() && SyncUpSettings.flag(BESIDE, true) && (joined() || above());
+        } catch (Throwable ex) {
+            return false;
+        }
+    }
+
     private static boolean joined() {
         return JOINED.equals(SyncUpSettings.word(SITS, "beside"));
     }
@@ -430,6 +442,9 @@ public final class FloatingBar {
      * still stands out of the bar it sits in.
      */
     private static int matchedFill(View button) {
+        // The Expressive style's own color for the button, which stands apart from the bar.
+        int expressive = app.morphe.extension.syncforreddit.ui.expressive.Bars.fabFill();
+        if (expressive != 0) return expressive;
         int bar = fillFor(button) | 0xFF000000;
         if (!joined()) return bar;
         int icon = Color.BLACK;
@@ -454,9 +469,9 @@ public final class FloatingBar {
      */
     private static void inkLikeTheBar(View button) {
         if (!(button instanceof android.widget.ImageView)) return;
-        int ink;
+        int ink = app.morphe.extension.syncforreddit.ui.expressive.Bars.fabInk();
         try {
-            ink = gb.i.D();
+            if (ink == 0) ink = gb.i.D();
         } catch (Throwable ex) {
             return;
         }
@@ -486,12 +501,20 @@ public final class FloatingBar {
     private static final Map<View, ColorStateList> tints = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
     private static final Map<View, Integer> surfaceColors = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
-    static boolean floating() {
+    public static boolean floating() {
         return SyncUpSettings.flag(FLOATING, false);
     }
 
     private static String glass() {
         return SyncUpSettings.word(GLASS, OFF);
+    }
+
+    /**
+     * How much of its color the floating button keeps, as this draws it: see-through where the
+     * floating bar is and its glass asks for that, and solid otherwise.
+     */
+    public static int buttonAlpha() {
+        return floating() ? kept() : 0xFF;
     }
 
     /** @return Whether what is chosen blurs, which it only can from Android 17 QPR2. */
@@ -553,8 +576,9 @@ public final class FloatingBar {
             Logger.printInfo(() -> "floating bar: no row of buttons in " + bar);
             return;
         }
-        int color = withKept(its.color);
-        its.fill = its.color;
+        int toolbar = floating() ? app.morphe.extension.syncforreddit.ui.expressive.Bars.toolbarFill() : 0;
+        int color = withKept(toolbar != 0 ? toolbar : its.color);
+        its.fill = toolbar != 0 ? toolbar : its.color;
         // A bar no longer in a window belongs to a screen that has gone, and its color may be
         // from before a change of dark mode. One still being built is not in a window yet either,
         // but it has no parent then, and nothing else has set the color.
@@ -610,12 +634,17 @@ public final class FloatingBar {
             margins(row, 0, 0, 0);
             row.setTranslationX(0);
             ViewGroup.LayoutParams rowParams = row.getLayoutParams();
-            if (rowParams != null && its.rowLayoutHeight != Integer.MIN_VALUE
-                    && rowParams.height != its.rowLayoutHeight) {
-                rowParams.height = its.rowLayoutHeight;
-                row.setLayoutParams(rowParams);
+            if (app.morphe.extension.syncforreddit.ui.expressive.Bars.rowHeight(row) > 0) {
+                // The Expressive style's shorter bar, floating or not.
+                sized(row, its);
+            } else {
+                if (rowParams != null && its.rowLayoutHeight != Integer.MIN_VALUE
+                        && rowParams.height != its.rowLayoutHeight) {
+                    rowParams.height = its.rowLayoutHeight;
+                    row.setLayoutParams(rowParams);
+                }
+                giveBackTheGravity(row, its);
             }
-            giveBackTheGravity(row, its);
             if (its.making != null) {
                 its.making.cancel();
                 its.making = null;
@@ -685,7 +714,12 @@ public final class FloatingBar {
             // the room.
             if (bar.getParent() instanceof ViewGroup) {
                 View actions = ((ViewGroup) bar.getParent()).findViewWithTag(MORE_ACTIONS);
-                if (actions != null && actions.getWidth() > across) {
+                // A column over the button needs no more room than the button: the Expressive
+                // style's menu, opened, is as wide as its longest name, and made the bar shrink.
+                boolean alongTheBar = actions instanceof android.widget.LinearLayout
+                        && ((android.widget.LinearLayout) actions).getOrientation()
+                                == android.widget.LinearLayout.HORIZONTAL;
+                if (alongTheBar && actions.getWidth() > across) {
                     across = actions.getWidth();
                 }
             }
@@ -772,6 +806,23 @@ public final class FloatingBar {
         if (params.height == its.rowLayoutHeight && row.getHeight() > 0) {
             its.naturalRow = row.getHeight();
             its.labelled = labelled(row);
+        }
+        // The Expressive style's bar is 64dp, labels and all: it centers each item's pill and
+        // label in that itself, so a label never lands on its icon.
+        int expressive = app.morphe.extension.syncforreddit.ui.expressive.Bars.rowHeight(row);
+        if (expressive > 0) {
+            if (params instanceof FrameLayout.LayoutParams) {
+                FrameLayout.LayoutParams framed = (FrameLayout.LayoutParams) params;
+                if (its.rowGravity == Integer.MIN_VALUE) its.rowGravity = framed.gravity;
+                int across = its.rowGravity == -1 ? Gravity.CENTER_HORIZONTAL
+                        : its.rowGravity & Gravity.HORIZONTAL_GRAVITY_MASK;
+                framed.gravity = across | Gravity.BOTTOM;
+            }
+            if (params.height != expressive) {
+                params.height = expressive;
+                row.setLayoutParams(params);
+            }
+            return expressive;
         }
         if (share >= 1f || its.naturalRow <= 0) {
             if (params.height != its.rowLayoutHeight) {
@@ -1046,6 +1097,14 @@ public final class FloatingBar {
         if (!(button.getParent() instanceof ViewGroup)) return;
         View actions = ((ViewGroup) button.getParent()).findViewWithTag(MORE_ACTIONS);
         if (actions == null) return;
+        // The Expressive style's menu is a column of pills of its own, on nothing: rounding or
+        // clipping the column cut the pills.
+        if (actions.getBackground() == null
+                && app.morphe.extension.syncforreddit.ui.expressive.FabMenu.on()) {
+            if (actions.getClipToOutline()) actions.setClipToOutline(false);
+            if (actions.getOutlineProvider() != null) actions.setOutlineProvider(null);
+            return;
+        }
         Drawable behind = actions.getBackground();
         int want = kept();
         if (behind != null && matched(button) && fillFor(button) != 0) {
@@ -1493,13 +1552,14 @@ public final class FloatingBar {
         int right = ((View) button.getParent()).getWidth() - its.side - its.pad;
         float across = right - button.getRight();
         if (button.getTranslationY() != down) {
-            float before = button.getTranslationY();
             button.setTranslationY(down);
             // The surface of actions is placed from the button by a listener of its own, which
-            // can run before this one in a frame and so place it where the button was. Moved by
-            // as much here as well, it stays level with the bar while the bar slides in.
+            // can run before this one in a frame and so place it where the button was; it is
+            // placed again now, by its own rule. Shifting it by how far the button moved was
+            // wrong on a refresh: Sync lays its button out lower on every other frame, this
+            // only takes that back, and the shift dropped the actions by a whole button.
             if (actions != null) {
-                actions.setY(actions.getY() + (down - before));
+                app.morphe.extension.syncforreddit.ui.fab.ExtraFabActions.placeNow(button);
             }
         }
         if (button.getTranslationX() != across) {
@@ -1667,6 +1727,27 @@ public final class FloatingBar {
      * Whether this is a bottom bar drawn floating, which is drawn short of the full width of
      * its own view and so is not a band across the bottom of the screen to be kept clear of.
      */
+    /**
+     * Lines the button up with the floating bar beside it now, for the button's own listener to
+     * ask before it reads where the button is. On a refresh Sync lays its button out at its
+     * bar-away place on every other frame, and the bar's own every-frame listener was not run on
+     * those frames, so the surface of actions followed the button down and back.
+     */
+    public static void lineUpNow(View button) {
+        if (!(button.getParent() instanceof ViewGroup)) {
+            return;
+        }
+        ViewGroup around = (ViewGroup) button.getParent();
+        for (int at = 0; at < around.getChildCount(); at++) {
+            View child = around.getChildAt(at);
+            Its its = child instanceof FrameLayout ? bars.get(child) : null;
+            if (its != null && its.shell != null && child.getVisibility() == View.VISIBLE) {
+                lineUpTheButton((FrameLayout) child, its);
+                return;
+            }
+        }
+    }
+
     public static boolean floats(View view) {
         Its its = bars.get(view);
         return its != null && its.shell != null;
@@ -1694,6 +1775,7 @@ public final class FloatingBar {
                 railWatched.put(view, Boolean.TRUE);
                 view.getViewTreeObserver().addOnPreDrawListener(() -> {
                     settleRail((FrameLayout) view);
+                    railUnderTheHandle((FrameLayout) view);
                     return fitRail((FrameLayout) view);
                 });
             }
@@ -1701,6 +1783,67 @@ public final class FloatingBar {
             Logger.printInfo(() -> "floating bar: could not dress the rail: " + ex);
         }
     }
+
+    /** The rails whose screen has been laid out under the gesture handle. */
+    private static final Map<View, Boolean> railUnder = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+
+    /**
+     * Lets both panes run on down behind the gesture handle while the side bar floats, as the
+     * feed does beside a floating bottom bar, rather than stopping flat at a band above it.
+     */
+    private static void railUnderTheHandle(FrameLayout rail) {
+        // The floating rail in every style, and the docked one in Expressive, whose panes are
+        // to run to the foot of the screen like the rest of it.
+        boolean seen = rail.isShown() && ((floating() && railHad.containsKey(rail))
+                || app.morphe.extension.syncforreddit.ui.expressive.ExpressiveConfig.barOn());
+        boolean was = railUnder.containsKey(rail);
+        if (seen) {
+            railUnder.put(rail, Boolean.TRUE);
+            underTheHandle(rail, true);
+        } else if (was) {
+            railUnder.remove(rail);
+            underTheHandle(rail, false);
+        }
+        int handle = 0;
+        if (seen && rail.getRootWindowInsets() != null) {
+            handle = rail.getRootWindowInsets().getStableInsetBottom();
+        }
+        // The rail and the open post's tabs kept clear of the handle the screen now runs under.
+        int[] had = railHad.get(rail);
+        if (had != null && rail.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams around = (ViewGroup.MarginLayoutParams) rail.getLayoutParams();
+            int wanted = had[2] + Math.round(RAIL_INSET_DP * density(rail)) + handle;
+            if (around.bottomMargin != wanted) {
+                around.bottomMargin = wanted;
+                rail.setLayoutParams(around);
+            }
+        }
+        View root = rail.getRootView();
+        int paneId = rail.getResources().getIdentifier("second_pane", "id", rail.getContext().getPackageName());
+        int chipsId = rail.getResources().getIdentifier("chips", "id", rail.getContext().getPackageName());
+        View pane = paneId == 0 ? null : root.findViewById(paneId);
+        View tabs = pane == null || chipsId == 0 ? null : pane.findViewById(chipsId);
+        if (tabs != null) {
+            Integer before = tabsHad.get(tabs);
+            if (handle > 0) {
+                if (before == null) {
+                    before = tabs.getPaddingBottom();
+                    tabsHad.put(tabs, before);
+                }
+                if (tabs.getPaddingBottom() != before + handle) {
+                    tabs.setPadding(tabs.getPaddingLeft(), tabs.getPaddingTop(),
+                            tabs.getPaddingRight(), before + handle);
+                }
+            } else if (before != null) {
+                tabsHad.remove(tabs);
+                tabs.setPadding(tabs.getPaddingLeft(), tabs.getPaddingTop(),
+                        tabs.getPaddingRight(), before);
+            }
+        }
+    }
+
+    /** The bottom padding Sync gave the open post's tabs, kept while they clear the handle. */
+    private static final Map<View, Integer> tabsHad = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
     /** Which rails are watched, and what each was last settled for, so it is settled once. */
     private static final Map<View, Boolean> railWatched = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
@@ -1834,7 +1977,27 @@ public final class FloatingBar {
                 rail.setLayoutParams(around);
                 changed = true;
             }
-            if (changed) return false;
+            // The avatar as far from the pill's top as from its sides, the way a circle sits in
+            // the end of a pill; it sat much nearer the top than the sides.
+            if (header != null && header.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                View avatar = avatarIn(header);
+                int avatarTop = header.getTop() + (avatar == header ? 0 : avatar.getTop());
+                // Never into the rail's own top padding, which clips what is drawn in it.
+                // Measured against the narrow side bar's width, Material's 80dp, so widening it
+                // to show the buttons' names makes it wider and nothing else: measured against
+                // its own width, every step of a drag moved the avatar, refitted the pill, and
+                // dropped a frame, and a wide side bar grew taller by the width it gained.
+                int narrow = Math.min(rail.getWidth(), Math.round(80 * density(rail)));
+                int wantedTop = Math.max(rail.getPaddingTop(), (narrow - avatar.getWidth()) / 2);
+                if (avatar.getWidth() > 0 && rail.getWidth() > 0 && avatarTop != wantedTop) {
+                    ViewGroup.MarginLayoutParams margins =
+                            (ViewGroup.MarginLayoutParams) header.getLayoutParams();
+                    if (!headerHad.containsKey(header)) headerHad.put(header, margins.topMargin);
+                    margins.topMargin += wantedTop - avatarTop;
+                    header.setLayoutParams(margins);
+                    return false;
+                }
+            }
 
             int count = 0;
             int each = 0;
@@ -1845,11 +2008,26 @@ public final class FloatingBar {
                 if (item.getHeight() > each) each = item.getHeight();
             }
             if (count == 0 || each == 0) return true;
+            // The rail keeps room at its foot for the navigation bar as padding, and a view
+            // clips what it holds to its padding, so a pill fitted to its buttons cut the last
+            // one's icon in half. The pill's own foot is the room below its buttons here.
+            if (rail.getClipToPadding()) {
+                clipHad.add(rail);
+                rail.setClipToPadding(false);
+            }
             // As much room below the last button as above the first thing at the top, not
             // counting the room the rail leaves for the status bar, which a pill below it does
             // not need at its foot.
-            int above = header != null ? header.getTop() : menu.getTop();
-            int below = Math.max(Math.round(12 * density(rail)), above - rail.getPaddingTop());
+            // As much room below the last button's pill as there is between the things above
+            // it, so the pill holds its contents evenly.
+            // The last button's center as far from the pill's foot as the avatar's is from its top.
+            int below = Math.max(0, Math.round(RAIL_GAP_DP * density(rail)) - pillPadIn(menu, true));
+            if (header != null) {
+                View avatar = avatarIn(header);
+                int center = header.getTop() + (avatar == header ? header.getHeight() / 2
+                        : avatar.getTop() + avatar.getHeight() / 2);
+                if (avatar.getHeight() > 0) below = Math.max(0, center - each / 2);
+            }
             int wanted = menu.getTop() + count * each + below;
             View frame = (View) rail.getParent();
             int room = frame == null ? wanted
@@ -1865,11 +2043,63 @@ public final class FloatingBar {
         }
     }
 
+    /** Side bars whose clipping to their padding was turned off while they float. */
+    private static final java.util.Set<View> clipHad = java.util.Collections.newSetFromMap(
+            new app.morphe.extension.syncforreddit.ui.ScreenMap<View, Boolean>());
+
+    /** The top margin each side bar's avatar had before it was spaced in the floating pill. */
+    private static final Map<View, Integer> headerHad = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+
+    /** The room between things in the floating side bar: its button's column's own inset. */
+    static final int RAIL_GAP_DP = 12;
+
+    /** @return The avatar's own picture in the side bar's header, or the header itself. */
+    static View avatarIn(View header) {
+        if (header instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) header;
+            for (int at = 0; at < group.getChildCount(); at++) {
+                View child = group.getChildAt(at);
+                if (child.getVisibility() == View.VISIBLE && child.getWidth() > 0) return child;
+            }
+        }
+        return header;
+    }
+
+    /**
+     * @return How far inside a side bar's button its pill starts, above the first button or
+     *         below the last, so spacing can be measured to the pill rather than the button.
+     */
+    static int pillPadIn(ViewGroup menu, boolean last) {
+        View item = null;
+        for (int at = 0; at < menu.getChildCount(); at++) {
+            View child = menu.getChildAt(at);
+            if (child.getVisibility() != View.VISIBLE) continue;
+            if (item == null || last) item = child;
+        }
+        if (!(item instanceof ViewGroup)) return 0;
+        int id = item.getResources().getIdentifier("navigation_bar_item_icon_container", "id",
+                item.getContext().getPackageName());
+        View box = id == 0 ? null : item.findViewById(id);
+        if (box == null || box.getHeight() <= 0) return 0;
+        return last ? item.getHeight() - box.getBottom() : box.getTop();
+    }
+
     /** Where each rail and its buttons sat before the rail was floated, to be given back. */
     private static final Map<View, int[]> placeHad = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
     /** Gives a rail back where Sync put it and its buttons. */
     private static void giveBackThePlace(FrameLayout rail) {
+        if (clipHad.remove(rail)) rail.setClipToPadding(true);
+        for (int at = 0; at < rail.getChildCount(); at++) {
+            View child = rail.getChildAt(at);
+            Integer margin = headerHad.remove(child);
+            if (margin != null && child.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams margins =
+                        (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+                margins.topMargin = margin;
+                child.setLayoutParams(margins);
+            }
+        }
         int[] had = placeHad.remove(rail);
         if (had == null) return;
         for (int at = 0; at < rail.getChildCount(); at++) {

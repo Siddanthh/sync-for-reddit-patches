@@ -179,6 +179,14 @@
     "local": "app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt",
     "sharedTargets": []
   },
+  "Customize the comment navigation bar": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/CommentBarPatch.kt"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/CommentBarPatch.kt",
+    "sharedTargets": []
+  },
   "Diagnostics and crash logging": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/diagnostics/DiagnosticsPatch.kt",
@@ -254,6 +262,14 @@
     ],
     "implementation": "SyncPatch",
     "local": "app/syncpatches/patches/exit/ExitPatch.kt",
+    "sharedTargets": []
+  },
+  "Expressive look": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/expressive/ExpressiveLookPatch.kt"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/expressive/ExpressiveLookPatch.kt",
     "sharedTargets": []
   },
   "Filter comments": {
@@ -554,6 +570,14 @@
     ],
     "implementation": "Mix",
     "local": "app/mix/patches/reddit/sync/subreddit/FixSubredditInfoPatch.kt",
+    "sharedTargets": []
+  },
+  "Fix the flair list": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/FlairListPatch.kt"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/FlairListPatch.kt",
     "sharedTargets": []
   },
   "Fix the video position bar falling behind": {

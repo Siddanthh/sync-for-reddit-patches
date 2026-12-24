@@ -32,6 +32,20 @@ public class SettingsSingleton {
     public static class Settings {
         /** {@code Show FAB}. */
         public boolean mainFab;
+        /** {@code Navigation bar} under Comments: whether the bar is shown at all. */
+        public boolean commentNavBar;
+        /** The feed the main screen opens on. */
+        public String defaultSub;
+        /** Back returns to the home feed before leaving the app. */
+        public boolean postsHome;
+        /** Back opens the drawer before leaving the app. */
+        public boolean drawerBack;
+        /** The drawer is used rather than the bottom bar. */
+        public boolean useDrawer;
+        /** Back asks to be pressed again before leaving the app. */
+        public boolean exitConfirmation;
+        /** {@code Navigation bar position} under Comments: 0 left, 1 center, 2 right. */
+        public int commentNavigationPosition;
 
         /** {@code Autohide FAB}, which is the one that hides it as a feed scrolls. */
         public boolean mainFabAutohide;

@@ -120,13 +120,24 @@ public abstract class d {
     public String V0() {
         throw new UnsupportedOperationException("Stub");
     }
-    /** Whether the native settings hide this preview. */
-    public boolean Y() {
-        throw new UnsupportedOperationException("Stub");
+
+    /** Whether the reader has upvoted it. */
+    public boolean Z() {
+        throw new UnsupportedOperationException("stub");
     }
 
-    /** Whether this post is marked as a spoiler. */
+    /** Whether the reader has downvoted it. */
+    public boolean W() {
+        throw new UnsupportedOperationException("stub");
+    }
+
+    /** Whether its preview is to be hidden: NSFW, where the settings hide NSFW previews. */
+    public boolean Y() {
+        throw new UnsupportedOperationException("stub");
+    }
+
+    /** Whether it is marked a spoiler. */
     public boolean T0() {
-        throw new UnsupportedOperationException("Stub");
+        throw new UnsupportedOperationException("stub");
     }
 }

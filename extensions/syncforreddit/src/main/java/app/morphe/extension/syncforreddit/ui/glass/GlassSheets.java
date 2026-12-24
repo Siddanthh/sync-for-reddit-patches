@@ -55,6 +55,7 @@ public final class GlassSheets {
                 }
                 try {
                     rowsOf(sheet, density, 6);
+                    app.morphe.extension.syncforreddit.ui.sheet.ActionNames.oneLine(sheet);
                     fitWords(sheet, 8);
                     // The sheet slides as it is dragged or scrolled open, which moves where the
                     // screen cuts it off.
@@ -407,6 +408,31 @@ public final class GlassSheets {
         }
     }
 
+    /** Whether the glass look is drawing, for a menu of another style's deciding how to look. */
+    public static boolean glassy() {
+        return GlassConfig.styled();
+    }
+
+    /**
+     * A dropdown menu's pane in glass: the sheets' own glass, rounded as a card, and frosted
+     * where the phone can, so a menu dropped from a button reads as the sheet it stands in for.
+     */
+    public static void menuPane(View pane, boolean dark, float density) {
+        boolean was = GlassSheets.dark;
+        GlassSheets.dark = dark;
+        GradientDrawable glass = pane(density);
+        GlassSheets.dark = was;
+        glass.setCornerRadius((GlassConfig.cornerDp + 4) * density);
+        pane.setBackground(glass);
+        pane.setElevation(0f);
+        if (GlassConfig.frosted) app.morphe.extension.syncforreddit.ui.navigation.Frost.behind(pane, true);
+    }
+
+    /** The color a chosen row is filled with in glass: the accent, faint, as a tip is. */
+    public static int menuChosen(boolean dark) {
+        return (accent() & 0x00FFFFFF) | (dark ? 0x40000000 : 0x2E000000);
+    }
+
     /** The glass a sheet or a dialog is drawn on. */
     private static GradientDrawable pane(float density) {
         int background;
@@ -468,10 +494,24 @@ public final class GlassSheets {
         // inside the pane. A sheet narrower than the screen already floats, and is not inset
         // at the sides. Given once.
         boolean fullWidth = sheet.getWidth() == 0 || sheet.getWidth() >= root.getWidth() - 2 * side;
-        int across = fullWidth ? side : 0;
-        int below = 0;
         boolean alongTheBottom = sheet.getTop() > root.getHeight() / 3;
-        if (alongTheBottom) {
+        // Along the bottom where chosen (issue #84): edge to edge and down under the gesture
+        // handle, as Material's own sheet and Expressive's run, rounded at the top alone. A
+        // sheet that drops from the top, or one narrower than the screen, still floats.
+        boolean docked = GlassConfig.sheetsAlongTheBottom && fullWidth && alongTheBottom;
+        if (docked) {
+            float top = (GlassConfig.cornerDp + 8) * density;
+            pane.setCornerRadii(new float[] {top, top, top, top, 0, 0, 0, 0});
+        }
+        int across = fullWidth && !docked ? side : 0;
+        int below = 0;
+        // Along the bottom, the pane runs on under the gesture handle and the sheet's rows are
+        // padded clear of it by the navigation bar's height.
+        int handle = 0;
+        if (docked && sheet.getRootWindowInsets() != null) {
+            handle = sheet.getRootWindowInsets().getStableInsetBottom();
+        }
+        if (alongTheBottom && !docked) {
             int covered = 0;
             android.view.WindowInsets insets = sheet.getRootWindowInsets();
             if (insets != null) {
@@ -485,12 +525,13 @@ public final class GlassSheets {
         }
         Drawable behind = new android.graphics.drawable.InsetDrawable(pane, across, 0, across, below);
         int[] padded = paddedBy.get(sheet);
-        int[] wanted = {across, below};
-        if (padded == null || padded[0] != across || padded[1] != below) {
+        int foot = below + handle;
+        int[] wanted = {across, foot};
+        if (padded == null || padded[0] != across || padded[1] != foot) {
             int[] had = padded == null ? new int[] {0, 0} : padded;
             sheet.setPadding(sheet.getPaddingLeft() - had[0] + across, sheet.getPaddingTop(),
                     sheet.getPaddingRight() - had[0] + across,
-                    sheet.getPaddingBottom() - had[1] + below);
+                    sheet.getPaddingBottom() - had[1] + foot);
             paddedBy.put(sheet, wanted);
         }
         sheet.setBackground(behind);
@@ -503,6 +544,12 @@ public final class GlassSheets {
         sheet.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
+                if (docked) {
+                    // Rounded at the top alone: the rounding at the foot is drawn below it.
+                    outline.setRoundRect(0, 0, view.getWidth(),
+                            Math.round(view.getHeight() + radius), radius);
+                    return;
+                }
                 int foot = view.getHeight() - paddedFoot(view);
                 int[] where = new int[2];
                 view.getLocationOnScreen(where);
@@ -608,6 +655,45 @@ public final class GlassSheets {
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             window.setNavigationBarContrastEnforced(false);
         }
+        if (GlassConfig.sheetsAlongTheBottom) underTheHandle(window);
+    }
+
+    /**
+     * A sheet along the bottom runs on under the gesture handle. Clearing the strip's color was
+     * not enough: the window still stopped above the navigation bar, so the dimmed screen showed
+     * as a band beneath the sheet. The window is laid out over the whole screen instead, and its
+     * container held below the status bar, as Expressive's sheets are.
+     */
+    private static void underTheHandle(android.view.Window window) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return;
+        window.setDecorFitsSystemWindows(false);
+        android.view.WindowManager.LayoutParams params = window.getAttributes();
+        params.setFitInsetsTypes(0);
+        window.setAttributes(params);
+        View decor = window.getDecorView();
+        decor.setOnApplyWindowInsetsListener((view, insets) -> {
+            View container = view.findViewById(GlassLook.id("container"));
+            // Material's container pads itself for the navigation bar, which held the sheet a
+            // bar's height above the bottom edge: it stops fitting the bars, and the sheet pads
+            // its own rows clear of the gesture handle instead (see dress).
+            if (container != null && container.getFitsSystemWindows()) {
+                container.setFitsSystemWindows(false);
+                container.setPadding(container.getPaddingLeft(), container.getPaddingTop(),
+                        container.getPaddingRight(), 0);
+            }
+            if (container != null
+                    && container.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                int top = insets.getInsets(android.view.WindowInsets.Type.statusBars()).top;
+                ViewGroup.MarginLayoutParams at =
+                        (ViewGroup.MarginLayoutParams) container.getLayoutParams();
+                if (at.topMargin != top) {
+                    at.topMargin = top;
+                    container.setLayoutParams(at);
+                }
+            }
+            return view.onApplyWindowInsets(insets);
+        });
+        decor.requestApplyInsets();
     }
 
     @androidx.annotation.Nullable

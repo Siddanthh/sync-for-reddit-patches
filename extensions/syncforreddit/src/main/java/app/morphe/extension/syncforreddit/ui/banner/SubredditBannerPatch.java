@@ -331,6 +331,7 @@ public class SubredditBannerPatch extends PatchedditInterceptor {
                     strip.setVisibility(View.VISIBLE);
                     Logger.printDebug(() -> "banner: the feed is back; strip shown again");
                 }
+                shape(strip);
                 View list = listIn((ViewGroup) feed);
                 if (list != null) {
                     keepRoom((ViewGroup) feed, list);
@@ -345,6 +346,43 @@ public class SubredditBannerPatch extends PatchedditInterceptor {
             return true;
         });
         Logger.printDebug(() -> "banner: the strip will now move with the posts");
+    }
+
+    /** Whether the strip is drawn rounded and set in, as it was last shaped. */
+    private static final int ROUNDED = 0x7E000009;
+
+    /**
+     * The strip rounded at its ends and set in from the edges, where the Expressive style asks
+     * (issue #88), and run edge to edge again where it does not. Only changed when that does, so
+     * nothing is laid out again on an ordinary frame.
+     */
+    private static void shape(ImageView strip) {
+        boolean round = app.morphe.extension.syncforreddit.ui.expressive.ExpressiveLook
+                .roundsBanner();
+        if (Boolean.valueOf(round).equals(strip.getTag(ROUNDED))) {
+            return;
+        }
+        float density = strip.getResources().getDisplayMetrics().density;
+        if (strip.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) strip.getLayoutParams();
+            int side = round ? Math.round(12 * density) : 0;
+            at.leftMargin = side;
+            at.rightMargin = side;
+            strip.setLayoutParams(at);
+        }
+        if (round) {
+            float corner = 16 * density;
+            strip.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), corner);
+                }
+            });
+        } else {
+            strip.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+        }
+        strip.setClipToOutline(round);
+        strip.setTag(ROUNDED, round);
     }
 
     /** What the strip is marked with once it is following the list. */

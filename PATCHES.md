@@ -24,6 +24,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Continue on another device | Sync Up | true | On Android 17 and later, offers the post, subreddit, or picture open in Sync to the reader's other devices with Handoff, opening it there in Sync, or in a browser where Sync is not installed. |
 | Copy the text of any post | Sync Up | true | Adds Copy selftext to the Copy menu of a picture or link post that has text, as Sync offers on a text post. |
 | Custom fonts | Mix | true | Adds fonts picked from files, variable fonts included, to Sync's typeface choices. |
+| Customize the comment navigation bar | Sync Up + Unified | true | Optionally customizes comment navigation buttons, ordering, layout, colors and animation; native behavior is retained until enabled. |
 | Diagnostics and crash logging | Mix + sazap10 | true | Captures crashes, optionally exports reports to Downloads, and supports on-demand reports and detailed tracing. |
 | Disable ads | Sync Up | true | Removes the ads shown between posts. |
 | Disable Sync for Lemmy bottom sheet | Sync Up | true | Disables the bottom sheet at the startup that asks you to signup to "Sync for Lemmy". |
@@ -32,6 +33,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Enable Android debugging | Sync Up | false | Enables Android developer debugging capabilities. Including this patch can slow down the app. |
 | Enlarge inline emotes | AfterSync | true | Optionally displays subreddit emotes at 160 dp instead of 42 dp. |
 | Exit on single back press | SyncPatch | true | Makes the app exit on the first back press. |
+| Expressive look | Sync Up + Unified | true | Adds Material 3 Expressive as an optional style with individually adjustable controls; stock remains default. |
 | Filter comments | Sync Up | true | Filters comments by words, by who wrote them, or by score, on Sync's own Filters screen, and lets post keyword filters take a regular expression or apply to one subreddit. |
 | Fix /s/ links | Sync Up + Unified | true | Opens Reddit's shortened /s/ share links in the app. |
 | Fix a superscript holding brackets | Sync Up | true | Draws a superscript holding brackets, such as a Wikipedia citation marker, as the marker rather than as broken characters. |
@@ -62,6 +64,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Fix saved post sort | Mix | true | Corrects how Sync reads saved default and per-feed post sorts. |
 | Fix searching for a picture | Sync Up | true | Uses Google Lens for reverse image searches. |
 | Fix subreddit About and Wiki | Mix | true | Fills empty About and Wiki pages from the subreddit's sidebar widgets and wiki pages. |
+| Fix the flair list | Sync Up + Unified | true | Loads available post flairs through modern and fallback endpoints and renders Reddit flair emojis as pictures. |
 | Fix the video position bar falling behind | Sync Up | true | Moves the position bar under a video straight to where the video has reached, instead of animating it there. |
 | Fix video downloads | Sync Up | true | Fixes a bug in Sync's MPD parser resulting in only the audio-track being saved. |
 | Fix webpage previews | Mix | true | Recovers broken webpage preview images from their own Open Graph metadata. |

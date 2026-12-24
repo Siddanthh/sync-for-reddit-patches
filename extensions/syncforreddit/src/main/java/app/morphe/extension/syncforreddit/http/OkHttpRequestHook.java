@@ -160,6 +160,7 @@ public final class OkHttpRequestHook {
         interceptors.add(new FixPostLookupPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.http.posts.CrosspostGalleriesPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.ui.haptics.HapticsInterceptor());
+        interceptors.add(new app.morphe.extension.syncforreddit.http.posts.FlairListPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.http.comments.PostedCommentPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.http.imgbb.ImgbbFullSizePatch());
         interceptors.add(new FixMoreCommentsPatch());

@@ -147,6 +147,11 @@ public final class IconSets {
             if (row == null) return;
             row.D0(called(chosen()));
             row.A0(tapped -> {
+                // A style holding the set draws the row faded and turned off, and this answer is
+                // asked all the same, so it asks the lock itself, as the font's row does.
+                if (app.morphe.extension.syncforreddit.settings.StyleLocks.locked(KEY) != null) {
+                    return true;
+                }
                 Activity activity = activityOf(tapped.k());
                 if (activity != null) {
                     choose(activity, tapped);

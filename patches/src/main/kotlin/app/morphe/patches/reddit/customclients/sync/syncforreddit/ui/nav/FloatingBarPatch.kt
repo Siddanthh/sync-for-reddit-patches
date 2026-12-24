@@ -8,8 +8,8 @@ import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.settings.GatheredSettings
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.glass.callBeforeEachReturn
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.glass.fabIsColoredFingerprint
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.callBeforeEachReturn
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.fabIsColoredFingerprint
 import app.morphe.patches.util.requireExtensionMethods
 import org.w3c.dom.Element
 
@@ -164,6 +164,16 @@ private val floatingBarSettingsPatch = resourcePatch(
                 row.setAttribute("android:dependency", "${KEY}_beside")
                 category.appendChild(row)
             }
+            document.createElement(LIST).let { row ->
+                row.setAttribute("android:key", "${KEY}_button_rail_order")
+                row.setAttribute("android:title", "Order in the side bar")
+                row.setAttribute("android:summary", "%s")
+                row.setAttribute("android:entries", "@array/${KEY}_button_rail_order_entries")
+                row.setAttribute("android:entryValues", "@array/${KEY}_button_rail_order_values")
+                row.setAttribute("android:defaultValue", "same")
+                row.setAttribute("android:dependency", "${KEY}_button_rail")
+                category.appendChild(row)
+            }
             above.parentNode.insertBefore(category, above.nextSibling)
         }
 
@@ -188,6 +198,9 @@ private val floatingBarSettingsPatch = resourcePatch(
             array("${KEY}_button_entries",
                 listOf("Beside the bar", "Joined to the bar", "Above the bar"))
             array("${KEY}_button_values", listOf("beside", "joined", "above"))
+            array("${KEY}_button_rail_order_entries",
+                listOf("Same as the floating button", "Reversed"))
+            array("${KEY}_button_rail_order_values", listOf("same", "reversed"))
             array("${KEY}_shape_values", listOf("pill", "rounded"))
             array("${KEY}_glass_entries", GLASSES.map { it.second })
             array("${KEY}_glass_values", GLASSES.map { it.first })

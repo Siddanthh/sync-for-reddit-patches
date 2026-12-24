@@ -915,6 +915,19 @@ public final class GlassMedia {
             int[] had = evened.get(sheet);
             int left = (had == null ? 0 : had[0]) + leftOff;
             int right = (had == null ? 0 : had[1]) + rightOff;
+            // With one button showing, as while the sheet peeks with only its chevron, it is both
+            // the first and the last, and only the side it sits on can be made up: correcting the
+            // other added the same error every frame, without end, until the row was ten million
+            // pixels wide and everything on it was pushed off the pane.
+            if (first == last) {
+                boolean onTheRight = firstMiddleX > sheet.getWidth() / 2;
+                if (onTheRight) left = had == null ? 0 : had[0];
+                else right = had == null ? 0 : had[1];
+            }
+            // And never more than half the sheet on either side, whatever the reading.
+            int limit = sheet.getWidth() / 2;
+            left = Math.max(-limit, Math.min(limit, left));
+            right = Math.max(-limit, Math.min(limit, right));
             even(sheet, left, right);
             int radius = Math.max(firstRadius, lastRadius) + gap;
             Integer was = cornered.get(pane.inner);

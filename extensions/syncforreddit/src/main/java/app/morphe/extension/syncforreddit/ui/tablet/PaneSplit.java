@@ -82,9 +82,13 @@ public final class PaneSplit {
         return SyncUpSettings.flag(SHOWN, true);
     }
 
-    /** The gap between the panes: none where the handles are hidden. */
+    /**
+     * The gap between the panes: none where the handles are hidden, Material's 24dp in the
+     * Expressive style, and 12dp otherwise.
+     */
     private static int gutterDp() {
-        return shown() ? GUTTER_DP : 0;
+        if (!shown()) return 0;
+        return app.morphe.extension.syncforreddit.ui.expressive.Bars.paneHandle() ? 24 : GUTTER_DP;
     }
 
     /** The gap beside the side bar: none where the handles are hidden. */
@@ -149,6 +153,8 @@ public final class PaneSplit {
     private static final Map<View, int[]> railHad = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
     private static final Map<View, Handle> handles = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
     private static final Map<View, Handle> railHandles = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+    /** The feed's margin as each side bar's handle was taken hold of, kept while it is held. */
+    private static final Map<View, Integer> railDragFrom = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
     /** Every tablet screen watched, so a change of setting can lay each out again. */
     private static final Map<View, Boolean> roots = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
@@ -350,7 +356,10 @@ public final class PaneSplit {
         }
         View line = lineIn(first, density);
         if (line != null) {
-            int shown = dual && shown() ? View.INVISIBLE : View.VISIBLE;
+            // With no second pane the line divides nothing, and stood down the edge of the
+            // screen: faint in Sync's own shadow, a plain gray line in Expressive.
+            boolean alone = second.getVisibility() != View.VISIBLE;
+            int shown = alone || (dual && shown()) ? View.INVISIBLE : View.VISIBLE;
             if (line.getVisibility() != shown) line.setVisibility(shown);
         }
 
@@ -460,13 +469,31 @@ public final class PaneSplit {
             changed = true;
         }
         int margin = was[1] + added + room;
-        if (beside.leftMargin != margin) {
-            beside.leftMargin = margin;
+        // While the handle is held the feed slides over rather than being laid out again at
+        // every step: a new width reflows every post on the screen, which made the drag drop
+        // to a few frames a second. It takes its new width once the handle is let go.
+        boolean held = handle != null && handle.following();
+        int laid = margin;
+        if (held) {
+            Integer from = railDragFrom.get(root);
+            if (from == null) {
+                from = beside.leftMargin;
+                railDragFrom.put(root, from);
+            }
+            laid = from;
+            float slide = margin - from;
+            if (feed.getTranslationX() != slide) feed.setTranslationX(slide);
+        } else {
+            railDragFrom.remove(root);
+            if (feed.getTranslationX() != 0f) feed.setTranslationX(0f);
+        }
+        if (beside.leftMargin != laid) {
+            beside.leftMargin = laid;
             feed.setLayoutParams(beside);
             changed = true;
         }
-        was[3] = margin;
-        was[4] = added + room;
+        was[3] = laid;
+        was[4] = laid - was[1];
 
         name(rail, narrow, width >= RAIL_NAMED_FROM_DP * density, density);
 
@@ -571,7 +598,8 @@ public final class PaneSplit {
             if (label.getMinHeight() != icon.getHeight()) label.setMinHeight(icon.getHeight());
             // Expanded, the chosen button's pill runs under its icon and its name together, as
             // Material draws an expanded rail's, in the pill Material drew round the icon.
-            boolean chosen = item.isSelected();
+            boolean chosen = item.isSelected()
+                    && !app.morphe.extension.syncforreddit.ui.nav.BottomNavigationItems.markedWrongly(item);
             if (indicator != null) {
                 if (indicator.getVisibility() == View.VISIBLE) indicator.setVisibility(View.INVISIBLE);
                 Drawable pill = label.getBackground();
@@ -801,12 +829,25 @@ public final class PaneSplit {
                 try {
                     paint.setColor(gutterColor());
                     // Only the gap: the handle is wider than it, to be easy to take hold of.
-                    float half = GUTTER_DP * density / 2f;
+                    float half = gutterDp() * density / 2f;
                     canvas.drawRect(getWidth() / 2f - half, 0, getWidth() / 2f + half,
                             getHeight(), paint);
                 } catch (Throwable ex) {
                     // Left clear.
                 }
+            }
+            if (app.morphe.extension.syncforreddit.ui.expressive.Bars.paneHandle()) {
+                // Material's handle: a bar 4 by 48dp in the outline color, growing to 12 by 52dp
+                // in the text's color while it is held. Hidden, it is drawn only while held.
+                if (!atRest && glow <= 0f) return;
+                float wide = (4 + 8 * glow) * density;
+                float tall = (48 + 4 * glow) * density;
+                paint.setColor(app.morphe.extension.syncforreddit.ui.expressive.Bars
+                        .handleColor(glow));
+                float round = Math.min(wide / 2f, 12 * density);
+                canvas.drawRoundRect(cx - wide / 2f, cy - tall / 2f, cx + wide / 2f,
+                        cy + tall / 2f, round, round, paint);
+                return;
             }
             int ink = ink();
             // Hidden, the dots are drawn only as the handle is held, and fade out once let go.

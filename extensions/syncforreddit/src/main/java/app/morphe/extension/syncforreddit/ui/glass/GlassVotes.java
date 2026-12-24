@@ -29,6 +29,11 @@ public final class GlassVotes {
     /** What each vote button was last colored for, as Sync last colored it. */
     private static final Map<View, Boolean> voted = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
+    /** @return Whether a vote arrow was last colored for a vote. */
+    public static boolean isVoted(View button) {
+        return Boolean.TRUE.equals(voted.get(button)) || button.isActivated();
+    }
+
     /** Called as Sync colors a vote arrow for a vote, or for none. */
     public static void colored(View button, boolean on) {
         if (button != null) voted.put(button, on);
@@ -37,12 +42,14 @@ public final class GlassVotes {
     /** Called the moment a button on a card is tapped, before Sync plays its flash. */
     public static void tapped(View button) {
         try {
-            if (!GlassLook.isWatching() || !GlassConfig.on || !GlassConfig.feed
-                    || !(button instanceof ImageButton)) {
-                return;
-            }
+            if (!(button instanceof ImageButton)) return;
+            boolean glass = GlassLook.isWatching() && GlassConfig.on && GlassConfig.feed;
             boolean up = button instanceof UpvoteButton;
             boolean down = button instanceof DownvoteButton;
+            // Expressive's vote halves show the vote on the tap as well: Sync says it only once
+            // its own animation of the arrow is over, a moment the half sat unfilled.
+            boolean expressive = (up || down) && expressiveVotes();
+            if (!glass && !expressive) return;
             if (!up && !down) {
                 listTapped(button);
                 return;
@@ -54,6 +61,7 @@ public final class GlassVotes {
                 View other = partner(button, up);
                 if (other != null) color(other, false);
             }
+            if (!glass) return;
             Haptics.ahead(button, on ? (up ? Haptics.RISE : Haptics.FALL) : Haptics.TOGGLE_OFF);
             GlassLook.rippleFrom(button);
         } catch (Throwable ex) {
@@ -80,6 +88,14 @@ public final class GlassVotes {
         boolean on = !GlassLook.isColorful(button);
         Haptics.ahead(button, on ? (up ? Haptics.RISE : Haptics.FALL) : Haptics.TOGGLE_OFF);
         GlassLook.rippleFrom(button, on ? (up ? 0xFFFF7500 : 0xFF8A94FF) : 0);
+    }
+
+    private static boolean expressiveVotes() {
+        try {
+            return app.morphe.extension.syncforreddit.ui.expressive.ExpressiveConfig.votesOn();
+        } catch (Throwable ex) {
+            return false;
+        }
     }
 
     private static void color(View button, boolean on) {

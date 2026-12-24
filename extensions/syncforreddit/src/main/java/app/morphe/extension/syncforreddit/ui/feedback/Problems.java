@@ -103,6 +103,7 @@ public final class Problems {
                 "A removed comment was not restored",
                 "The translation is wrong or failed",
                 "Comments are sorted wrongly",
+                "The navigation bar's buttons are missing or wrong",
         }),
         FEED("Feed", new String[]{
                 "The feed lost my place",

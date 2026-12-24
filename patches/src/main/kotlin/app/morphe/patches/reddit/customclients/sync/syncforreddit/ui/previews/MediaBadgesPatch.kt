@@ -83,9 +83,10 @@ val mediaBadgesPatch = bytecodePatch(
             "a small label in a corner, in words or as an icon, under Settings > Images.",
     default = true,
 ) {
+    dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")
 
-    dependsOn(app.unified.credits.attributionPatch, sharedExtensionPatch, mediaBadgesSettingsPatch)
+    dependsOn(sharedExtensionPatch, mediaBadgesSettingsPatch)
 
     compatibleWith(*SyncForRedditCompatible)
 

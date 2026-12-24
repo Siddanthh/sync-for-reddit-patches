@@ -114,7 +114,30 @@ public final class ThemeColours {
         if (held == null) {
             held = load();
         }
-        return role >= TEXT ? 0 : held[dark ? 0 : 1][role];
+        if (role >= TEXT) return 0;
+        int picked = held[dark ? 0 : 1][role];
+        // The Expressive style is Stock's colors with Material's tonal surfaces on Auto: what
+        // the reader picked in Theme management still wins.
+        if (picked == 0 && previewing == 0 && expressiveColors()) return Tones.role(role, dark);
+        return picked;
+    }
+
+    /** @return Whether Expressive's tonal colors stand in for what is left on Auto. */
+    static boolean expressiveColors() {
+        try {
+            return app.morphe.extension.syncforreddit.ui.expressive.ExpressiveConfig.colorsOn();
+        } catch (Throwable ex) {
+            return false;
+        }
+    }
+
+    /** @return Whether the app is drawn in the Expressive style. */
+    public static boolean expressiveStyle() {
+        try {
+            return app.morphe.extension.syncforreddit.ui.expressive.ExpressiveConfig.styled();
+        } catch (Throwable ex) {
+            return false;
+        }
     }
 
     /** While a preview draws, which style's colors it shows, or 0 for the app's own. */
@@ -276,6 +299,12 @@ public final class ThemeColours {
         if (held == null) {
             held = load();
         }
+        if (expressiveColors()) {
+            int[] tones = new int[ROLES.length];
+            for (int role = 0; role < TEXT; role++) tones[role] = Tones.role(role, t7.s.e());
+            return 31 * (31 * sync + java.util.Arrays.deepHashCode(held))
+                    + java.util.Arrays.hashCode(tones) + 0x6d337865;
+        }
         for (int[] mode : held) {
             for (int colour : mode) {
                 if (colour != 0) {
@@ -331,6 +360,22 @@ public final class ThemeColours {
             return Palette.ask("G", dark);
         } catch (Throwable ex) {
             return dark ? 0xFF1E1F26 : 0xFFE3E1EC;
+        }
+    }
+
+    /**
+     * @return The pill's colour, or its icons', only where the reader picked one in Theme
+     *         management, without the style's own fallback; 0 otherwise.
+     */
+    public static int pillPicked(boolean background) {
+        try {
+            int[][] held = chosen;
+            if (held == null) {
+                held = load();
+            }
+            return held[t7.s.e() ? 0 : 1][background ? PILL : PILL_ICONS];
+        } catch (Throwable ex) {
+            return 0;
         }
     }
 
@@ -403,6 +448,7 @@ public final class ThemeColours {
 
     /** Throws away what was read, so the next colour asked for is read afresh. */
     public static void forget() {
+        Tones.forget();
         chosen = null;
         glassChosen = null;
     }

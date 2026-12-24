@@ -27,6 +27,8 @@ public final class SyncUpSettings {
         if (settings == null) {
             return fallback;
         }
+        Object held = StyleLocks.locked(settings, key);
+        if (held instanceof Boolean) return (Boolean) held;
         try {
             return settings.getBoolean(key, fallback);
         } catch (ClassCastException ex) {
@@ -45,6 +47,8 @@ public final class SyncUpSettings {
         if (settings == null) {
             return fallback;
         }
+        Object locked = StyleLocks.locked(settings, key);
+        if (locked instanceof Integer) return (Integer) locked;
         try {
             String held = settings.getString(key, null);
             return held == null || held.isEmpty() ? fallback : Integer.parseInt(held.trim());
@@ -59,6 +63,8 @@ public final class SyncUpSettings {
      */
     public static int count(String key, int fallback) {
         SharedPreferences settings = store();
+        Object locked = StyleLocks.locked(settings, key);
+        if (locked instanceof Integer) return (Integer) locked;
         if (settings == null || !settings.contains(key)) {
             return fallback;
         }
@@ -80,6 +86,8 @@ public final class SyncUpSettings {
         if (settings == null) {
             return fallback;
         }
+        Object locked = StyleLocks.locked(settings, key);
+        if (locked instanceof String) return (String) locked;
         try {
             String held = settings.getString(key, null);
             return held == null || held.isEmpty() ? fallback : held.trim();
