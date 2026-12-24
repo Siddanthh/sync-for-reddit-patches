@@ -45,6 +45,8 @@ import okhttp3.ResponseBody;
 public class ArchivedProfilePatch extends PatchedditInterceptor {
     /** A page, matching what Reddit serves for a profile. */
     private static final int PAGE = 25;
+    // At most this many archive pages per native page, including overview's two streams.
+    private static final int MAX_MERGE_PAGES = 4;
 
     /**
      * Where each page served leaves off. Reddit pages by naming the last entry of a page and
@@ -58,6 +60,14 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             new LinkedHashMap<String, Long>(CURSORS_HELD, 0.75f, true) {
                 @Override
                 protected boolean removeEldestEntry(Map.Entry<String, Long> eldest) {
+                    return size() > CURSORS_HELD;
+                }
+            };
+
+    /** Native cursors are separate from archive-only paging. */
+    private static final Map<String, Long> liveCursors =
+            new LinkedHashMap<String, Long>(CURSORS_HELD, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<String, Long> eldest) {
                     return size() > CURSORS_HELD;
                 }
             };
@@ -110,7 +120,15 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
                 return merged(response, request, contentType, original, tab);
             }
 
-            long before = startOf(tab, request.url().queryParameter("after"));
+            String requestedAfter = request.url().queryParameter("after");
+            boolean subsequent = requestedAfter != null && !requestedAfter.isEmpty();
+            // An empty later native page means end of the live list, not a hidden profile.
+            // Never quietly change Top/Hot into a chronological archive page mid-scroll.
+            if (subsequent && (!isNewest(request.url().queryParameter("sort"))
+                    || knownLiveCursor(tab, requestedAfter) != null)) {
+                return rebuilt(response, request, contentType, original);
+            }
+            long before = startOf(tab, requestedAfter);
             JSONArray archived = fetch(tab, before);
             if (!tab.current()) return rebuilt(response, request, contentType, original);
             if (archived.length() == 0) {
@@ -130,7 +148,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             // read newest first. Said here rather than above, where it would also mark an
             // account that simply does not exist: a profile with nothing behind it has no
             // ordering to refuse.
-            HiddenPosts.onlyInTheArchive(tab.author, request.url().queryParameter("sort"));
+            if (!subsequent) HiddenPosts.onlyInTheArchive(tab.author, request.url().queryParameter("sort"));
 
             // A short page is the end of what the archive holds, so say so rather than offering
             // a cursor that would come back empty.
@@ -165,10 +183,10 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
      * ordinary case, and fetching for every one of those would be a request for nothing.
      *
      * <p><b>Reddit's page defines the window.</b> Each page covers the time between its newest
-     * and oldest entries, and only archive entries falling inside that window are inserted, so
-     * the windows across pages are disjoint. Nothing is held back for a later page and nothing
-     * arrives twice, and the cursor Reddit gave is passed on untouched, so paging stays
-     * Reddit's own. The first page is open at the top and the last is open at the bottom, which
+     * and oldest entries, extended to the previous live cursor so archive records between pages
+     * are not skipped. Only archive entries falling inside the window are inserted, and
+     * the cursor Reddit gave is passed on untouched, so paging stays Reddit's own.
+     * The bounded scan can still omit entries on exceptionally dense windows. The first page is open at the top and the last is open at the bottom, which
      * is where anything hidden would otherwise fall outside every window.
      *
      * <p>Only a listing ordered by time can be merged into. Reddit's Top is ranked over the
@@ -178,8 +196,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
      */
     private Response merged(Response response, Request request, MediaType contentType,
                             String original, Tab tab) {
-        if (!HiddenPosts.askedAbout(tab.author)
-                || !isNewest(request.url().queryParameter("sort"))) {
+        if (!isNewest(request.url().queryParameter("sort"))) {
             return rebuilt(response, request, contentType, original);
         }
 
@@ -204,10 +221,13 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
                     listed.add(name);
                 }
                 long written = entry.optLong("created_utc", 0);
-                newest = Math.max(newest, written);
-                oldest = Math.min(oldest, written);
+                if (written > 0) {
+                    newest = Math.max(newest, written);
+                    oldest = Math.min(oldest, written);
+                    if (name.equals(data.optString("after", ""))) rememberLiveCursor(tab, name, written);
+                }
             }
-            if (listed.isEmpty()) {
+            if (listed.isEmpty() || oldest == Long.MAX_VALUE || !HiddenPosts.askedAbout(tab.author)) {
                 return rebuilt(response, request, contentType, original);
             }
 
@@ -215,27 +235,55 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             boolean firstPage = after == null || after.isEmpty();
             boolean lastPage = data.isNull("after");
 
-            JSONArray archived = fetch(tab, firstPage ? 0 : newest);
-            if (!tab.current()) return rebuilt(response, request, contentType, original);
+            // The previous live cursor is the upper edge, not the newest entry on this
+            // page: otherwise anything hidden BETWEEN two live pages is lost.
+            long upper = 0;
+            if (!firstPage) {
+                Long remembered = knownLiveCursor(tab, after);
+                upper = remembered == null ? startOf(tab, after) : remembered;
+                if (upper <= 0 || upper < newest) {
+                    Logger.printInfo(() -> "hidden: native cursor could not be placed safely");
+                    return rebuilt(response, request, contentType, original);
+                }
+            }
 
             JSONArray put = new JSONArray();
-            for (int each = 0; each < archived.length(); each++) {
-                JSONObject entry = archived.optJSONObject(each);
-                if (entry == null) {
-                    continue;
+            Set<String> seen = new LinkedHashSet<>(listed);
+            long before = upper;
+            boolean complete = false;
+            for (int page = 0; page < MAX_MERGE_PAGES; page++) {
+                JSONArray archived;
+                try {
+                    archived = fetch(tab, before);
+                } catch (IOException | JSONException failure) {
+                    if (page == 0) throw failure;
+                    Logger.printInfo(() -> "hidden: later archive page failed: " + failure);
+                    break;
                 }
-                String name = entry.optString("name", "");
-                if (name.isEmpty() || listed.contains(name)) {
-                    continue;
+                if (!tab.current()) return rebuilt(response, request, contentType, original);
+                long bottom = Long.MAX_VALUE;
+                for (int each = 0; each < archived.length(); each++) {
+                    JSONObject entry = archived.optJSONObject(each);
+                    if (entry == null) continue;
+                    long written = entry.optLong("created_utc", 0);
+                    if (written <= 0 || (before > 0 && written >= before)) continue;
+                    bottom = Math.min(bottom, written);
+                    String name = entry.optString("name", "");
+                    if (name.isEmpty() || !seen.add(name)) continue;
+                    if (!lastPage && written < oldest) continue;
+                    put.put(entry);
                 }
-                long written = entry.optLong("created_utc", 0);
-                if (!lastPage && written < oldest) {
-                    continue;
+                if (archived.length() < PAGE || (!lastPage && bottom <= oldest)) {
+                    complete = true;
+                    break;
                 }
-                if (!firstPage && written > newest) {
-                    continue;
-                }
-                put.put(entry);
+                if (bottom == Long.MAX_VALUE || bottom == before) break;
+                before = bottom;
+            }
+            if (!complete) {
+                Logger.printInfo(() -> "hidden: archive scan limit reached for " + tab.author
+                        + "; some older entries may be missing");
+                if (tab.current()) HiddenPosts.partialHistory(tab.author);
             }
 
             if (put.length() == 0) {
@@ -326,7 +374,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
      */
     private static JSONArray fetch(Tab tab, long before) throws IOException, JSONException {
         if (!tab.kind.equals("overview")) {
-            JSONArray entries = ArcticShift.searchByAuthor(tab.kind, tab.author, PAGE, before);
+            JSONArray entries = withNames(ArcticShift.searchByAuthor(tab.kind, tab.author, PAGE, before), tab.kind);
             if (tab.kind.equals("comments")) {
                 describeParents(entries);
             }
@@ -336,10 +384,23 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
         // An overview is both, in the order they were written. Each side is asked for a whole
         // page from the same moment and the two are merged, since which of them the next entry
         // comes from is not known until both have been seen.
-        JSONArray posts = ArcticShift.searchByAuthor("posts", tab.author, PAGE, before);
-        JSONArray comments = ArcticShift.searchByAuthor("comments", tab.author, PAGE, before);
+        JSONArray posts = withNames(ArcticShift.searchByAuthor("posts", tab.author, PAGE, before), "posts");
+        JSONArray comments = withNames(ArcticShift.searchByAuthor("comments", tab.author, PAGE, before), "comments");
         describeParents(comments);
         return newestFirst(posts, comments);
+    }
+
+    private static JSONArray withNames(JSONArray entries, String kind) throws JSONException {
+        String prefix = "comments".equals(kind) ? "t1_" : "t3_";
+        for (int i = 0; i < entries.length(); i++) {
+            JSONObject entry = entries.optJSONObject(i);
+            if (entry == null) continue;
+            String id = entry.optString("id", "");
+            if (id.matches("[A-Za-z0-9]{1,64}") && entry.optString("name", "").isEmpty()) {
+                entry.put("name", prefix + id);
+            }
+        }
+        return entries;
     }
 
     /**
@@ -367,6 +428,15 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
         return merged;
     }
 
+    private static Long knownLiveCursor(Tab tab, String cursor) {
+        synchronized (liveCursors) { return liveCursors.get(tab.prefix + cursor); }
+    }
+
+    private static void rememberLiveCursor(Tab tab, String cursor, long written) {
+        if (cursor == null || cursor.isEmpty() || written <= 0) return;
+        synchronized (liveCursors) { liveCursors.put(tab.prefix + cursor, written); }
+    }
+
     /**
      * @return The moment the entry a cursor names was written, or zero to start from the newest.
      */
@@ -388,14 +458,15 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
         // which would hand the reader the newest entries again in the middle of their scroll.
         try {
             int underscore = after.indexOf('_');
-            if (underscore <= 0) {
-                return 0;
+            if (underscore <= 0 || !(after.startsWith("t1_") || after.startsWith("t3_"))) {
+                throw new IOException("Invalid archive cursor");
             }
             String kind = after.startsWith("t1_") ? "comments" : "posts";
-            return ArcticShift.writtenAt(kind, after.substring(underscore + 1));
+            long written = ArcticShift.writtenAt(kind, after.substring(underscore + 1));
+            if (written <= 0) throw new IOException("Archive cursor not found");
+            return written;
         } catch (JSONException ex) {
-            Logger.printInfo(() -> "Could not place the cursor " + after + ": " + ex);
-            return 0;
+            throw new IOException("Could not place archive cursor", ex);
         }
     }
 
@@ -526,6 +597,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
                                     String body) {
         return response.newBuilder()
                 .request(request)
+                .removeHeader("Content-Length")
                 .body(ResponseBody.create(body, contentType))
                 .build();
     }

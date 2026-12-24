@@ -58,7 +58,24 @@ public final class RemovalIndicator {
             return size() > MAX_IDS;
         }
     };
-    private static final Map<View, Integer> rowHeights = new WeakHashMap<>();
+    private static final Map<View, CollapsedRow> collapsedRows = new WeakHashMap<>();
+
+    /** Only undo the layout fields we changed; a recycled holder may already have been rebound. */
+    private static final class CollapsedRow {
+        final ViewGroup.LayoutParams params;
+        final int height, visibility;
+        final int top, bottom;
+        CollapsedRow(View row, ViewGroup.LayoutParams params, CollapsedRow previous) {
+            this.params = params;
+            height = params == null ? ViewGroup.LayoutParams.WRAP_CONTENT : params.height;
+            visibility = previous != null && row.getVisibility() == View.GONE
+                    ? previous.visibility : row.getVisibility();
+            ViewGroup.MarginLayoutParams m = params instanceof ViewGroup.MarginLayoutParams
+                    ? (ViewGroup.MarginLayoutParams) params : null;
+            top = m == null ? 0 : m.topMargin;
+            bottom = m == null ? 0 : m.bottomMargin;
+        }
+    }
     private static final Map<TextView, Row> pending = new WeakHashMap<>();
     private static final View.OnAttachStateChangeListener DEFERRED = new View.OnAttachStateChangeListener() {
         @Override
@@ -262,21 +279,47 @@ public final class RemovalIndicator {
                 || !row.getParent().getClass().getName().endsWith("RecyclerView")) return;
 
         ViewGroup.LayoutParams layout = row.getLayoutParams();
-        if (layout != null) {
-            if (!visible && !rowHeights.containsKey(row)) {
-                rowHeights.put(row, layout.height);
-                layout.height = 0;
-                row.setLayoutParams(layout);
-            } else if (visible) {
-                Integer height = rowHeights.remove(row);
-                if (height != null) {
-                    layout.height = height;
-                    row.setLayoutParams(layout);
-                }
+        CollapsedRow held = collapsedRows.get(row);
+        if (!visible) {
+            // Hide the complete holder, not just the text. Its margins would otherwise leave
+            // gaps in RecyclerView even when the card itself is zero-height.
+            if (held == null || held.params != layout || (layout != null && layout.height != 0)) {
+                held = new CollapsedRow(row, layout, held);
+                collapsedRows.put(row, held);
             }
+            boolean changed = false;
+            if (layout != null) {
+                if (layout.height != 0) { layout.height = 0; changed = true; }
+                if (layout instanceof ViewGroup.MarginLayoutParams) {
+                    ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) layout;
+                    if (margins.topMargin != 0 || margins.bottomMargin != 0) {
+                        margins.topMargin = margins.bottomMargin = 0;
+                        changed = true;
+                    }
+                }
+                if (changed) row.setLayoutParams(layout);
+            }
+            if (row.getVisibility() != View.GONE) row.setVisibility(View.GONE);
+            return;
         }
-        int target = visible ? View.VISIBLE : View.GONE;
-        if (row.getVisibility() != target) row.setVisibility(target);
+
+        // Ordinary holders are owned by Sync; do not force a native-hidden view visible.
+        if (held == null) return;
+        collapsedRows.remove(row);
+        if (layout != null && held.params == layout) {
+            boolean changed = false;
+            // A nonzero value means the native bind already measured the next post. Never
+            // replace it with the previous (possibly very tall) card's saved dimensions.
+            if (layout.height == 0) { layout.height = held.height; changed = true; }
+            if (layout instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) layout;
+                if (margins.topMargin == 0 && held.top != 0) { margins.topMargin = held.top; changed = true; }
+                if (margins.bottomMargin == 0 && held.bottom != 0) { margins.bottomMargin = held.bottom; changed = true; }
+            }
+            if (changed) row.setLayoutParams(layout);
+        }
+        if (row.getVisibility() == View.GONE) row.setVisibility(held.visibility);
+        row.requestLayout();
     }
 
     private static String normalize(String id) {

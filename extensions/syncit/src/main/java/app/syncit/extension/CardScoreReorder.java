@@ -42,6 +42,11 @@ public final class CardScoreReorder {
             return;
         }
 
+        // Cancel any pending measurement from a previous holder bind, even when this
+        // post has no score or the setting has been switched off.
+        if (bottom.getTag() instanceof LayoutState) {
+            ((LayoutState) bottom.getTag()).cancelHeight();
+        }
         if (!RuntimeSettings.enabled("morphe_appearance_reorder_score")) {
             restore(bottom, description, wrapper);
             return;
@@ -126,21 +131,13 @@ public final class CardScoreReorder {
         wrapperParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
         wrapper.setLayoutParams(wrapperParams);
 
-        Object state = bottom.getTag();
-        row.post(() -> {
-            if (bottom.getTag() != state || !RuntimeSettings.enabled("morphe_appearance_reorder_score")) {
-                return;
-            }
-            int height = row.getHeight();
-            if (height <= 0) {
-                return;
-            }
-            ViewGroup.LayoutParams params = wrapper.getLayoutParams();
-            if (params.height != height) {
-                params.height = height;
-                wrapper.setLayoutParams(params);
-            }
-        });
+        if (!(bottom.getTag() instanceof LayoutState)) return;
+        LayoutState state = (LayoutState) bottom.getTag();
+        state.cancelHeight();
+        // row.post() can run before the new holder has been measured and pin the old
+        // post's height. Only use a fresh layout, and cancel on recycle/detach.
+        state.measure = new FreshHeight(row, wrapper, bottom, state);
+        state.measure.start();
     }
 
     /** Gives a middle line a share of the leftover height, or none. */
@@ -166,6 +163,14 @@ public final class CardScoreReorder {
         final int descriptionGravity;
         final int wrapperGravity;
         final int wrapperHeight;
+        FreshHeight measure;
+
+        void cancelHeight() {
+            if (measure != null) {
+                measure.cancel();
+                measure = null;
+            }
+        }
 
         LayoutState(View flair, LinearLayout wrapper, TextView description) {
             this.flair = flair;
@@ -176,6 +181,55 @@ public final class CardScoreReorder {
             this.wrapperGravity = wrapper.getGravity();
             this.wrapperHeight = wrapper.getLayoutParams().height;
         }
+    }
+
+    private static final class FreshHeight implements
+            android.view.ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+        final View row;
+        final LinearLayout wrapper, bottom;
+        final LayoutState state;
+        android.view.ViewTreeObserver observer;
+
+        FreshHeight(View row, LinearLayout wrapper, LinearLayout bottom, LayoutState state) {
+            this.row = row;
+            this.wrapper = wrapper;
+            this.bottom = bottom;
+            this.state = state;
+        }
+
+        void start() {
+            observer = row.getViewTreeObserver();
+            if (!observer.isAlive()) { cancel(); return; }
+            observer.addOnPreDrawListener(this);
+            row.addOnAttachStateChangeListener(this);
+        }
+
+        void cancel() {
+            if (observer != null && observer.isAlive()) observer.removeOnPreDrawListener(this);
+            else if (row.getViewTreeObserver().isAlive()) row.getViewTreeObserver().removeOnPreDrawListener(this);
+            row.removeOnAttachStateChangeListener(this);
+            if (state.measure == this) state.measure = null;
+        }
+
+        @Override public boolean onPreDraw() {
+            if (state.measure != this || bottom.getTag() != state
+                    || !RuntimeSettings.enabled("morphe_appearance_reorder_score")) {
+                cancel();
+                return true;
+            }
+            if (row.isLayoutRequested() || wrapper.isLayoutRequested()) return true;
+            int height = row.getHeight();
+            cancel();
+            ViewGroup.LayoutParams params = wrapper.getLayoutParams();
+            if (height > 0 && params != null && params.height != height) {
+                params.height = height;
+                wrapper.setLayoutParams(params);
+            }
+            return true;
+        }
+
+        @Override public void onViewAttachedToWindow(View view) {}
+        @Override public void onViewDetachedFromWindow(View view) { cancel(); }
     }
 
     private static int dp(View view, float value) {

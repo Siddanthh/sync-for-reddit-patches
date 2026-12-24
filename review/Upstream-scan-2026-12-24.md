@@ -37,6 +37,12 @@ Based on the integration-1.9.0 RC2 source. Stable main remains untouched.
 - Automatic video decoding is limited to Reddit and Imgur; unsupported external videos keep their native cards/links unless a poster is already supplied. A failed or pending poster also retains its card. Old unbounded hash-based cache is not reused. No autoplay is introduced.
 - Remaining differences: Wallaby placeholder and live span refresh are not yet integrated; uncached videos may require reopening the thread. Mix's in-text playback overlay, native player lifecycle and embedded selftext handling remain pending, rather than duplicating the current span hooks. Defaults unchanged.
 
+## Profile sorting and recycled-card follow-up (25 December)
+
+- Hidden profile history is chronological only. New is the only supported sort for merging hidden entries into a live profile; Top, Hot and other rankings cannot reliably be reproduced from archival snapshots. The chip now says New only in other sorts and does not claim hidden posts are shown or refresh on a tap.
+- Improve the hidden-history scan from one archive page to at most four per native page, using the previous native cursor timestamp to cover the gap between live pages. Preserve the native cursor, ordinary rows and successfully fetched archive pages; report partial history when the cap or a later archive error prevents completion. Time-only archive cursors may still omit same-second ties. A later empty native page is no longer mistaken for an archive-only profile when its live cursor is known. A missing archive cursor no longer restarts from the newest entry.
+- The reported visual blank spaces after scrolling are a separate issue. Fixed the removal renderer restoring stale heights to a recycled holder after native rebinding; suppress the hidden holder's own vertical margins while it is collapsed. Also changed the optional card-score relocation to measure the current card on pre-draw, cancelling pending measurement on rebind/detach. No blanket item-decoration or spacing changes. These are source-identified causes, not proof of the exact reported runtime symptom.
+
 ## Pending
 - Check the style and navigation bytecode hooks against the base APK and reconcile their shared targets; source merge alone cannot establish runtime compatibility.
 - Review upstream file changes not covered by these isolated features, including prior 20 December outstanding work. The previous source-changing baselines have not been advanced.

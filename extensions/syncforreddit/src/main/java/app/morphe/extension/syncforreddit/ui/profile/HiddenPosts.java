@@ -47,6 +47,8 @@ public final class HiddenPosts {
 
     /** And once the archive is being merged in. */
     private static final String SHOWING = "Hidden posts shown";
+    private static final String NEW_ONLY_OFFER = "Hidden posts (New only)";
+    private static final String PARTIAL = "Some hidden history may be missing (archive scan limit)";
 
     /**
      * Said once, where the reader moves off New having asked. The archive can only be read
@@ -100,6 +102,7 @@ public final class HiddenPosts {
      * with are keyed by names the minifier chose. The window is the thing both ends can see.
      */
     private static final Map<Object, String> aboutWhomInWindow = new WeakHashMap<>();
+    private static final Map<View, String> sorts = new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
 
     /**
      * Profiles Reddit will not list at all, which the interceptor reports as it stands in for
@@ -254,6 +257,13 @@ public final class HiddenPosts {
         return null;
     }
 
+    /** Warn once per account/profile when a bounded merge cannot cover the whole window. */
+    public static void partialHistory(@Nullable String author) {
+        String named = normalise(author);
+        if (named == null) return;
+        if (told.add(named + "/partial")) Utils.runOnMainThread(() -> gb.p.d(PARTIAL));
+    }
+
     /**
      * Called where the archive would not answer, so that nothing goes on claiming otherwise.
      *
@@ -315,8 +325,15 @@ public final class HiddenPosts {
             }
 
             String owner = accountScope();
+            sorts.put(group, sort == null ? NEW : sort);
             chip.setOnClickListener(tapped -> {
-                if (owner.equals(accountScope())) ask(tapped, author);
+                if (!owner.equals(accountScope())) return;
+                if (!isNewest(sorts.get(group))) {
+                    say(chip, author, sorts.get(group));
+                    gb.p.d(ONLY_NEW);
+                    return;
+                }
+                ask(tapped, author);
             });
             say(chip, author, sort);
         } catch (Throwable ex) {
@@ -348,6 +365,7 @@ public final class HiddenPosts {
                 return;
             }
 
+            sorts.put(group, sort == null ? NEW : sort);
             say(chip, author, sort);
 
             // Rather than quietly dropping what the archive gave, the chip goes back to
@@ -364,7 +382,8 @@ public final class HiddenPosts {
     /** What the chip reads, which is the whole of the indication that anything is merged in. */
     private static void say(CheckBox chip, String author, @Nullable String sort) {
         boolean showing = asked.contains(normalise(author)) && isNewest(sort);
-        chip.setText(showing ? SHOWING : OFFER);
+        chip.setText(!isNewest(sort) ? NEW_ONLY_OFFER : showing ? SHOWING : OFFER);
+        chip.setChecked(showing);
     }
 
     private static void ask(View chip, String author) {
@@ -384,6 +403,7 @@ public final class HiddenPosts {
 
             if (chip instanceof CheckBox) {
                 ((CheckBox) chip).setText(SHOWING);
+                ((CheckBox) chip).setChecked(true);
             }
             refresh(chip);
         } catch (Throwable ex) {
