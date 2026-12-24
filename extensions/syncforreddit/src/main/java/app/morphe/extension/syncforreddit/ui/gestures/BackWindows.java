@@ -58,6 +58,24 @@ public final class BackWindows {
         return false;
     }
 
+    public static boolean menusEnabled() {
+        return isPatchIncluded() && Build.VERSION.SDK_INT >= 34 && drawn(POPUP);
+    }
+
+    /** Register after the Expressive pane is actually built; otherwise leave its native back handler alone. */
+    public static boolean giveMenu(@Nullable Dialog dialog) {
+        if (dialog == null || !menusEnabled()) return false;
+        try {
+            ForDialog probe = new ForDialog(dialog);
+            View target = probe.target();
+            if (target == null || probe.kindOf(target) != DROPDOWN || !probe.mayMove()) return false;
+            ForDialog.give(dialog);
+            return true;
+        } catch (Throwable ex) {
+            return false;
+        }
+    }
+
     private static final PathInterpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
     /** The share of its way off that a sheet follows the finger, before letting go. */
     private static final float FOLLOW = 0.4f;
@@ -69,21 +87,12 @@ public final class BackWindows {
 
     /** Called just after a dialog is shown, from every place the app shows one. */
     public static void dialogShown(@Nullable Dialog dialog) {
-        Object from = showing == null ? null : showing.get();
-        showing = null;
-        if (dialog != null && from != null && builders.containsKey(from)) {
-            cancelables.put(dialog, builders.get(from));
-        }
-        if (dialog == null || !isPatchIncluded()
-                || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return;
-        }
+        if (dialog == null || !isPatchIncluded() || Build.VERSION.SDK_INT < 34) return;
+        if (!drawn(SHEET_BOTTOM) && !drawn(DIALOG) && !drawn(DROPDOWN)) return;
         try {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                KeyFirst.give(dialog);
-                return;
-            }
-            ForDialog.give(dialog);
+            ForDialog probe = new ForDialog(dialog);
+            View target = probe.target();
+            if (target != null && probe.mayMove() && drawn(probe.kindOf(target))) ForDialog.give(dialog);
         } catch (Throwable ex) {
             Logger.printInfo(() -> "back: could not give a dialog its gesture: " + ex);
         }
@@ -91,7 +100,7 @@ public final class BackWindows {
 
     /** Called just after a popup window is shown, from every place the app shows one. */
     public static void popupShown(@Nullable PopupWindow popup) {
-        if (popup == null || !isPatchIncluded()
+        if (popup == null || !menusEnabled()
                 || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             return;
         }
@@ -102,12 +111,12 @@ public final class BackWindows {
         }
     }
 
-    /** Which of the reader's choices covers each kind of window, all on until changed. */
+    /** Which of the reader's choices covers each kind of window, all off until selected. */
     private static boolean drawn(int kind) {
         String key = kind == SHEET_BOTTOM || kind == SHEET_TOP ? "sync_up_predictive_back_sheets"
                 : kind == DIALOG ? "sync_up_predictive_back_dialogs"
                 : "sync_up_predictive_back_menus";
-        return !"off".equals(app.morphe.extension.syncforreddit.settings.SyncUpSettings.word(key, "on"));
+        return !"off".equals(app.morphe.extension.syncforreddit.settings.SyncUpSettings.word(key, "off"));
     }
 
     /** What a gesture moves, and how. */
@@ -269,7 +278,8 @@ public final class BackWindows {
             if (handledByItself()) {
                 // Answered and still up, as the comment editor is when it asks about a draft:
                 // drawn back where it was rather than carried off.
-                if (view != null) animate(progress, 0f, 220, EASE, at -> draw(at), this::putBack);
+                if (!stillUp()) putBack();
+                else if (view != null) animate(progress, 0f, 220, EASE, at -> draw(at), this::putBack);
                 return;
             }
             if (view == null) {
@@ -485,7 +495,7 @@ public final class BackWindows {
         @Override
         boolean handledByItself() {
             Dialog shown = dialog.get();
-            return shown != null && keyTaken(shown) && shown.isShowing();
+            return shown != null && (keyTaken(shown) || !shown.isShowing());
         }
 
         @Override
@@ -556,25 +566,6 @@ public final class BackWindows {
             // A back gesture's first touch reaches the app before Android claims the gesture, and
             // a popup closes on any touch outside it: so one landing in the edges the system
             // keeps for back is let pass, and the gesture can draw the popup leaving.
-            popup.setTouchInterceptor((touched, event) -> {
-                int action = event.getActionMasked();
-                if (action != android.view.MotionEvent.ACTION_DOWN
-                        && action != android.view.MotionEvent.ACTION_OUTSIDE) {
-                    return false;
-                }
-                // A popup's own window is not told the gesture's edges, so the screen's are
-                // read, or the width Android's back gesture takes where none is said.
-                float edge = 24 * touched.getResources().getDisplayMetrics().density;
-                android.view.WindowInsets insets = anchorInsets(content);
-                if (insets != null) {
-                    android.graphics.Insets edges = insets.getSystemGestureInsets();
-                    if (edges.left == 0 && edges.right == 0) return false;
-                    edge = Math.max(edges.left, edges.right);
-                }
-                float x = event.getRawX();
-                int width = touched.getResources().getDisplayMetrics().widthPixels;
-                return x <= edge || x >= width - edge;
-            });
             content.post(() -> {
                 try {
                     if (!popup.isShowing()) return;
@@ -707,7 +698,7 @@ public final class BackWindows {
 
     private static final Map<Dialog, Boolean> cancelables = new WeakHashMap<>();
     private static final Map<Object, Boolean> builders = new WeakHashMap<>();
-    @Nullable private static java.lang.ref.WeakReference<Object> showing;
+
 
     /** Called after every setCancelable the app makes on a dialog. */
     public static void noteCancelable(@Nullable Dialog dialog, boolean cancelable) {
@@ -719,9 +710,12 @@ public final class BackWindows {
         if (builder != null) builders.put(builder, cancelable);
     }
 
-    /** Called just before a builder shows its dialog, which then reaches dialogShown. */
-    public static void showingFrom(@Nullable Object builder) {
-        showing = builder == null ? null : new java.lang.ref.WeakReference<>(builder);
+    /** Associate a builder with its own dialog, never a later unrelated show call. */
+    public static void builderDialogShown(@Nullable Object builder, @Nullable Dialog dialog) {
+        if (dialog != null && builder != null && builders.containsKey(builder)) {
+            cancelables.put(dialog, builders.get(builder));
+        }
+        dialogShown(dialog);
     }
 
     /** The id of Material's sheet, looked up once. */

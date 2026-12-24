@@ -105,4 +105,6 @@ licensed under the MIT License:
     SOFTWARE.
 
 
+Google Sans Flex is redistributed under the SIL Open Font License 1.1; its original copyright and full license are included in patches/src/main/resources/sync_up_fonts/googlesansflex-OFL.txt and copied beside the font in the patched application.
+
 Sync Unified is an independent modified collection. See README.md for modifications and notices/ for the attribution and license texts of the supplied projects.

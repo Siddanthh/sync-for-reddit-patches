@@ -173,9 +173,10 @@
   },
   "Custom fonts": {
     "candidates": [
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt",
+      "sync-up (Google Sans Flex font asset and style integration)"
     ],
-    "implementation": "Mix",
+    "implementation": "Mix + Sync Up",
     "local": "app/mix/patches/reddit/sync/cosmetics/CustomFontsPatch.kt",
     "sharedTargets": []
   },
@@ -938,9 +939,10 @@
   "Predictive back gesture": {
     "candidates": [
       "SyncPatch/patches/src/main/kotlin/app/syncpatches/patches/predictiveback/PredictiveBackPatch.kt",
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/navigation/PredictiveBackPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/navigation/PredictiveBackPatch.kt",
+      "sync-up (optional predictive-back screen and window animations)"
     ],
-    "implementation": "SyncPatch",
+    "implementation": "SyncPatch + Sync Up",
     "local": "app/syncpatches/patches/predictiveback/PredictiveBackPatch.kt",
     "sharedTargets": []
   },

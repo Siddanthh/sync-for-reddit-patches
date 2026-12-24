@@ -60,7 +60,7 @@ private val EXCLUDED_ACTIVITIES = setOf(
 @Suppress("unused")
 val predictiveBackExitPatch = bytecodePatch(
     name = "Predictive back gesture",
-    description = "Enables predictive back gestures.",
+    description = "Enables predictive back gestures with optional screen, sheet, menu and dialog animations.",
     default = true,
 ) {
     dependsOn(app.unified.credits.attributionPatch)
@@ -121,7 +121,8 @@ val predictiveBackExitPatch = bytecodePatch(
         }
     )
 
-    dependsOn(app.syncit.patches.sync.extension.sharedExtensionPatch)
+    dependsOn(app.syncit.patches.sync.extension.sharedExtensionPatch,
+        app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.gestures.extendedPredictiveBackPatch)
 
     execute {
         // Patch 1: MainActivity.onCreate - insert PredictiveBackFix.register(this)

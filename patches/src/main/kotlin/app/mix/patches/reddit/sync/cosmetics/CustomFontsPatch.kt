@@ -14,6 +14,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -34,16 +36,28 @@ private val customFontsManifestPatch = patch {
     }
 }
 
+private val googleSansFlexAssetsPatch = resourcePatch(
+    description = "Bundles the Google Sans Flex font and its SIL OFL license.",
+) {
+    execute {
+        for (name in listOf("googlesansflex.ttf", "googlesansflex-OFL.txt")) {
+            val bytes = object {}.javaClass.classLoader.getResourceAsStream("sync_up_fonts/$name")
+                ?.use { it.readBytes() } ?: throw PatchException("Missing bundled font asset $name")
+            get("assets/sync_up_fonts/$name").apply { parentFile.mkdirs() }.writeBytes(bytes)
+        }
+    }
+}
+
 @Suppress("unused")
 val customFontsPatch = patch(
     name = "Custom fonts",
-    description = "Adds fonts picked from files, variable fonts included, to Sync's typeface choices.",
+    description = "Adds Google Sans Flex and fonts picked from files, including variable fonts, to Sync's typeface choices.",
     default = true,
 ) {
     dependsOn(app.mix.patches.reddit.sync.settings.settingsXml("morphe_fonts.xml"))
     dependsOn(app.unified.credits.attributionPatch)
     compatibleWith(COMPATIBILITY_SYNC)
-    dependsOn(settingsPatch, customFontsManifestPatch)
+    dependsOn(settingsPatch, customFontsManifestPatch, googleSansFlexAssetsPatch)
 
     execute {
         addSettings()

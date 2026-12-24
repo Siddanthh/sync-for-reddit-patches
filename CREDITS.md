@@ -31,7 +31,7 @@ The seven compatibility repairs in app/unified/compat and their Java helpers ori
 
 ## December 2026 follow-up
 
-The merged comment-submission fix derives from [Mix](https://gitlab.com/IMXEren/mix-patches/-/commit/390c64d848d42be0ef24fff24e72967c35876a56) and [Sync Up](https://github.com/RashKash103/sync-up/commit/486a283). The full-size ImgBB, feed header, optional preview and badge features, and shaped haptic dispatch originate from Sync Up's v1.21.0-dev.2 source. The shared Style, Expressive, Glass revisions, navigation editors, flair recovery and additional haptics work also derive from Sync Up at that revision. Original headers and attribution are preserved.
+The merged comment-submission fix derives from [Mix](https://gitlab.com/IMXEren/mix-patches/-/commit/390c64d848d42be0ef24fff24e72967c35876a56) and [Sync Up](https://github.com/RashKash103/sync-up/commit/486a283). The full-size ImgBB, feed header, optional preview and badge features, and shaped haptic dispatch originate from Sync Up's v1.21.0-dev.2 source. The shared Style, Expressive, Glass revisions, navigation editors, flair recovery and additional haptics work also derive from Sync Up at that revision. Original headers and attribution are preserved. The optional screen/window predictive-back animation code and Google Sans Flex asset derive from the same Sync Up revision; the existing SyncPatch back coordinator and Mix font loader are retained. Google Sans Flex is distributed under the SIL Open Font License (see patches/src/main/resources/sync_up_fonts/googlesansflex-OFL.txt).
 
 ## Additional acknowledgements
 

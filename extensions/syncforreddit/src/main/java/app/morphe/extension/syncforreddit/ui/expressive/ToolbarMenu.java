@@ -274,7 +274,7 @@ final class ToolbarMenu {
         // it over. The key listener too: the gesture hands the dialog a back key as it completes,
         // to ask whether the dialog answers back itself, and this would answer by closing.
         if (android.os.Build.VERSION.SDK_INT >= 34
-                && app.morphe.extension.syncforreddit.ui.gestures.BackWindows.isPatchIncluded()) {
+                && app.morphe.extension.syncforreddit.ui.gestures.BackWindows.giveMenu(dialog)) {
             return;
         }
         dialog.setOnKeyListener((shown, key, event) -> {

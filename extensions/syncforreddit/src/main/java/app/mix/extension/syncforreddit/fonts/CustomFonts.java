@@ -33,6 +33,10 @@ public final class CustomFonts {
     private static final String TAG = "MixFonts";
     /** Sync numbers its own typefaces 1 to 15, so added fonts start well clear of them. */
     static final int FIRST_ID = 1000;
+    /** Reserved below the imported-font range; never changes stored user font IDs. */
+    private static final int GOOGLE_SANS_FLEX = 999;
+    private static final String FLEX_ASSET = "sync_up_fonts/googlesansflex.ttf";
+    private static final Map<Integer, Typeface> flex = new HashMap<>();
     private static final String STORE = "mix_fonts";
     private static final String KEY = "fonts";
     private static final String DIR = "fonts";
@@ -55,7 +59,44 @@ public final class CustomFonts {
 
     /** The typeface for Sync's typeface number [id], or null for Sync's own numbers and fonts that don't load. */
     public static Typeface typeface(int id) {
+        if (id == GOOGLE_SANS_FLEX) return flex(400, false);
+        // Expressive declares this temporary style lock. Without it, native/custom selections
+        // are unchanged; explicit imported fonts and non-sans native families are preserved.
+        if (id < FIRST_ID && "googlesansflex".equals(
+                app.morphe.extension.syncforreddit.settings.SyncUpSettings.word("sync_up_font", "sync"))) {
+            switch (id) {
+                case 1: return flex(300, false);
+                case 9: case 11: return flex(400, false);
+                case 2: case 12: return flex(500, false);
+                case 3: case 13: return flex(700, false);
+                case 8: case 14: return flex(400, true);
+                default: break;
+            }
+        }
         return id < FIRST_ID ? null : load(id);
+    }
+
+    private static synchronized Typeface flex(int weight, boolean italic) {
+        Context context = Utils.getContext();
+        if (context == null) return null;
+        int key = weight * 2 + (italic ? 1 : 0);
+        if (flex.containsKey(key)) return flex.get(key);
+        try {
+            Typeface face;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                face = new Typeface.Builder(context.getAssets(), FLEX_ASSET)
+                        .setFontVariationSettings("'wght' " + weight)
+                        .setWeight(weight).setItalic(italic).build();
+            } else {
+                face = Typeface.createFromAsset(context.getAssets(), FLEX_ASSET);
+                if (italic || weight >= 700) face = Typeface.create(face, italic
+                        ? (weight >= 700 ? Typeface.BOLD_ITALIC : Typeface.ITALIC) : Typeface.BOLD);
+            }
+            if (face != null) flex.put(key, face);
+            return face;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /**
@@ -63,7 +104,9 @@ public final class CustomFonts {
      * so a choice of a removed font reads as Sync's default everywhere, its typeface list included.
      */
     public static int fallback(int id) {
-        if (id < FIRST_ID || load(id) != null) return id;
+        if (id == GOOGLE_SANS_FLEX) {
+            if (flex(400, false) != null) return id;
+        } else if (id < FIRST_ID || load(id) != null) return id;
         Context context = Utils.getContext();
         int values = context.getResources().getIdentifier("typeface_values", "array", context.getPackageName());
         try {
@@ -77,6 +120,7 @@ public final class CustomFonts {
     /** Sync's typeface names followed by the added fonts that load. */
     public static String[] labels(String[] builtIn) {
         List<String> all = new ArrayList<>(java.util.Arrays.asList(builtIn));
+        if (flex(400, false) != null) all.add("Google Sans Flex");
         for (Font font : usable()) all.add(font.label);
         return all.toArray(new String[0]);
     }
@@ -84,6 +128,7 @@ public final class CustomFonts {
     /** Sync's typeface numbers followed by those of the added fonts that load, in [labels]'s order. */
     public static String[] values(String[] builtIn) {
         List<String> all = new ArrayList<>(java.util.Arrays.asList(builtIn));
+        if (flex(400, false) != null) all.add(Integer.toString(GOOGLE_SANS_FLEX));
         for (Font font : usable()) all.add(Integer.toString(font.id));
         return all.toArray(new String[0]);
     }

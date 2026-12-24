@@ -5,7 +5,7 @@ Based on the integration-1.9.0 RC2 source. Stable main remains untouched.
 | Source | Reviewed revision | Status |
 | --- | --- | --- |
 | Mix | a7cd8e66626c6f4353ab569904144016872ec957 | Comment submission parser and uncertain outcome notification ported from 390c64d848d42be0ef24fff24e72967c35876a56. Mix-specific upload pipeline is not present here; its video-result marker is not injected. Unrelated RailOne/CI changes excluded. |
-| Sync Up | 7affb4e8974950fe35f6f0b9018fb1d78f2f51a0 | Independent fixes plus style/navigation cluster reconciled at source level; font and predictive back work pending. |
+| Sync Up | 7affb4e8974950fe35f6f0b9018fb1d78f2f51a0 | Independent fixes, style/navigation and selected font/predictive-back improvements reconciled at source level. |
 | Other six sources | Same tips as 20 December scan | No newer commits identified; prior open reconciliation still pending. |
 
 ## Included in this stage
@@ -24,10 +24,13 @@ Based on the integration-1.9.0 RC2 source. Stable main remains untouched.
 - Integrated the remaining haptics bar button dispatch changes, keeping the prior asynchronous motor and timestamp correction.
 - Preserved local attribution, fingerprint and extension changes using a three-way merge; existing named patch defaults unchanged. No duplicate comment submission or undelete interceptors.
 
-## Pending
+## Third stage
 
-- Finish broader predictive back/window work with the existing startup-crash repair. BackWindows helper is included for the style's dependency, but is not activated yet.
-- Integrate the pinned Google Sans Flex font into the existing Mix Custom fonts implementation without introducing a second typeface patch. Expressive uses Sync's existing typeface selection for now.
+- Retain SyncPatch's existing MainActivity drawer, panel and native back dispatch; add optional tab/feed animation within that callback. Enable optional screen transitions for safe same-task screens, and sheet/menu/dialog animation on Android 14 or newer. All six new style choices default to off. Image viewers and activities with their own back-key handling are deliberately not animated by the new screen callback. Reopen screens after changing their animation options.
+- Activate the shared BackWindows helper with per-window opt-in settings, preserve full-screen/PIN and non-cancelable dialog guards, avoid altering popup touch listeners, and attach Expressive menu callbacks only if registration succeeds.
+- Integrate the pinned Google Sans Flex asset (Git blob 1d8d8ae5a7c6d0e48312d2a0a478bad92caee73a) and SIL OFL into Mix's existing Custom fonts patch. The built-in choice and Expressive's font lock reuse Mix's native lookup; explicit imported fonts keep their existing IDs. This does not import Sync Up's separate global font picker.
+
+## Pending
 - Check the style and navigation bytecode hooks against the base APK and reconcile their shared targets; source merge alone cannot establish runtime compatibility.
 - Review upstream file changes not covered by these isolated features, including prior 20 December outstanding work. The previous source-changing baselines have not been advanced.
 

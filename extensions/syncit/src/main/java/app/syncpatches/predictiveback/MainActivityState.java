@@ -82,6 +82,25 @@ final class MainActivityState {
         }
     }
 
+    /** Only a known feed/tab swap receives the optional animation. Drawer/panel and uncertain
+     * state retain the native interaction and the existing callback registration. */
+    static boolean swapsInside(Activity activity) {
+        try {
+            Class<?> main = activity.getClass();
+            if (invokeBoolean(main, "a", activity)) return false;
+            if (invokeBoolean(main, "b1", activity)) return true;
+            Object settings = invokeStatic("com.laurencedawson.reddit_sync.singleton.SettingsSingleton",
+                    "x", new Class[0]).invoke(null);
+            if (!boolField(settings, "postsHome")) return false;
+            String defaultSub = (String) field(settings.getClass(), "defaultSub").get(settings);
+            String feed = (String) invokeStatic("t7.j", "b", new Class[]{android.content.Context.class})
+                    .invoke(null, activity);
+            return !nullSafeEquals(defaultSub, feed);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static boolean invokeBoolean(Class<?> owner, String name, Object receiver) throws Exception {
         return (Boolean) method(owner, name, new Class[0]).invoke(receiver);
     }

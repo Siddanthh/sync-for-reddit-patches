@@ -3,6 +3,9 @@ package app.syncpatches.predictiveback;
 import android.app.Activity;
 import android.view.KeyEvent;
 import android.window.OnBackInvokedCallback;
+import android.window.OnBackAnimationCallback;
+import android.window.BackEvent;
+import android.view.View;
 import android.window.OnBackInvokedDispatcher;
 
 /**
@@ -39,20 +42,62 @@ final class BackCallbackHelper {
         }
         unregisterAny();
 
-        OnBackInvokedCallback callback = () -> {
-            try {
-                // Replay the app's own BACK handling. MainActivity.onKeyUp
-                // runs the whole back sequence and, at the root screen,
-                // finishes the activity.
-                activity.onKeyUp(KeyEvent.KEYCODE_BACK,
-                        new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK));
-            } catch (Throwable t) {
-                // Swallowed on purpose: a system back callback must never
-                // crash the app.
+        OnBackInvokedCallback callback = new OnBackAnimationCallback() {
+            private View moving;
+            private float scaleX, scaleY, alpha, pivotX, pivotY;
+
+            @Override
+            public void onBackStarted(BackEvent event) {
+                restore();
+                if (!insideAnimationEnabled() || !MainActivityState.swapsInside(activity)) return;
+                View root = activity.findViewById(android.R.id.content);
+                if (root == null || root.getWidth() == 0 || root.getHeight() == 0) return;
+                moving = root;
+                scaleX = root.getScaleX();
+                scaleY = root.getScaleY();
+                alpha = root.getAlpha();
+                pivotX = root.getPivotX();
+                pivotY = root.getPivotY();
+                root.setPivotX(root.getWidth() / 2f);
+                root.setPivotY(root.getHeight() / 2f);
             }
-            // A back press may have consumed the last in-app state (closed
-            // the drawer); re-check whether the callback can go away.
-            PredictiveBackFix.updateRegistration(activity);
+
+            @Override
+            public void onBackProgressed(BackEvent event) {
+                if (moving == null) return;
+                float progress = Math.max(0f, Math.min(1f, event.getProgress()));
+                moving.setScaleX(scaleX * (1f - 0.08f * progress));
+                moving.setScaleY(scaleY * (1f - 0.08f * progress));
+                moving.setAlpha(alpha * (1f - 0.18f * progress));
+            }
+
+            @Override
+            public void onBackCancelled() {
+                restore();
+            }
+
+            private void restore() {
+                if (moving == null) return;
+                moving.setScaleX(scaleX);
+                moving.setScaleY(scaleY);
+                moving.setAlpha(alpha);
+                moving.setPivotX(pivotX);
+                moving.setPivotY(pivotY);
+                moving = null;
+            }
+
+            @Override
+            public void onBackInvoked() {
+                restore();
+                try {
+                    // Keep the exact native back sequence used by the original coordinator.
+                    activity.onKeyUp(KeyEvent.KEYCODE_BACK,
+                            new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK));
+                } catch (Throwable ignored) {
+                    // A system callback must never crash the app.
+                }
+                PredictiveBackFix.updateRegistration(activity);
+            }
         };
 
         try {
@@ -67,6 +112,17 @@ final class BackCallbackHelper {
         registeredCallback = callback;
     }
 
+    private static boolean insideAnimationEnabled() {
+        try {
+            // The main coordinator is in a separate extension module; no hard class dependency.
+            Class<?> settings = Class.forName("app.morphe.extension.syncforreddit.settings.SyncUpSettings");
+            return "on".equals(settings.getMethod("word", String.class, String.class)
+                    .invoke(null, "sync_up_predictive_back_inside", "off"));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /** Removes any registered callback, whatever activity instance it is on. */
     static void unregisterAny() {
         OnBackInvokedCallback callback = registeredCallback;
@@ -74,6 +130,7 @@ final class BackCallbackHelper {
             return;
         }
         try {
+            if (callback instanceof OnBackAnimationCallback) ((OnBackAnimationCallback) callback).onBackCancelled();
             registeredActivity.getOnBackInvokedDispatcher()
                     .unregisterOnBackInvokedCallback(callback);
         } catch (Throwable t) {

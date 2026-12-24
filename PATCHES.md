@@ -23,7 +23,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Colorful viewer backgrounds everywhere | Sync Up | true | Sync's Use colorful backgrounds applies however a picture is opened, so one opened from the feed is drawn on a color from the picture, as one opened from its post is. |
 | Continue on another device | Sync Up | true | On Android 17 and later, offers the post, subreddit, or picture open in Sync to the reader's other devices with Handoff, opening it there in Sync, or in a browser where Sync is not installed. |
 | Copy the text of any post | Sync Up | true | Adds Copy selftext to the Copy menu of a picture or link post that has text, as Sync offers on a text post. |
-| Custom fonts | Mix | true | Adds fonts picked from files, variable fonts included, to Sync's typeface choices. |
+| Custom fonts | Mix + Sync Up | true | Adds Google Sans Flex and imported variable fonts to Sync's typeface choices. |
 | Customize the comment navigation bar | Sync Up + Unified | true | Optionally customizes comment navigation buttons, ordering, layout, colors and animation; native behavior is retained until enabled. |
 | Diagnostics and crash logging | Mix + sazap10 | true | Captures crashes, optionally exports reports to Downloads, and supports on-demand reports and detailed tracing. |
 | Disable ads | Sync Up | true | Removes the ads shown between posts. |
@@ -105,7 +105,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Picture-in-picture for videos | Sync Up | true | Adds a setting under Settings > Media that keeps a video playing in a small window when you leave the viewer. Off until turned on. |
 | Play a YouTube video where Sync's player cannot | Sync Up | true | Opens YouTube videos in a web view if the built-in player fails. |
 | Play Reddit videos that have no HLS playlist | Sync Up | true | Plays a Reddit video from its DASH manifest rather than its HLS playlist. |
-| Predictive back gesture | SyncPatch | true | Enables predictive back gestures. |
+| Predictive back gesture | SyncPatch + Sync Up | true | Retains native back handling and adds optional screen/window animations. |
 | Read Instagram posts in Sync | Sync Up | true | Opens an Instagram post as a thread, with its caption, its picture, and its comments, read from a Kittygram instance you host yourself. |
 | Read X posts in Sync | Sync Up | true | Displays X posts, media and replies through your own Shitter instance. |
 | Recover post thumbnails from the archive | Sync Up | true | Loads a post's thumbnail from the Wayback Machine when its Reddit preview has been purged. |
