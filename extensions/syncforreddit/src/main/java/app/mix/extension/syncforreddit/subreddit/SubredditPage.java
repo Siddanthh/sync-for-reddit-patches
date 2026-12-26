@@ -59,11 +59,16 @@ final class SubredditPage {
     final int visitors;
     final int contributions;
     final List<String> highlights;
+    final String restrictionTitle;
+    final String restrictionReason;
 
-    private SubredditPage(int visitors, int contributions, List<String> highlights) {
+    private SubredditPage(int visitors, int contributions, List<String> highlights,
+                          String restrictionTitle, String restrictionReason) {
         this.visitors = visitors;
         this.contributions = contributions;
         this.highlights = highlights;
+        this.restrictionTitle = restrictionTitle;
+        this.restrictionReason = restrictionReason;
     }
 
     /** The subreddit an API GET for r/<name>/<resource> is about, or null for any other request. */
@@ -116,9 +121,30 @@ final class SubredditPage {
             Matcher id = CARD_ID.matcher(card.id());
             if (id.matches()) highlights.add(id.group(1));
         }
+        // Mix's restriction marker, read from the same account-scoped page as weekly
+        // stats and highlights. An ordinary failed request is not a restriction.
+        Element unavailable = document.select("[data-testid=unavailable-subreddit-message]").first();
+        String title = null;
+        String reason = null;
+        if (unavailable != null) {
+            reason = bounded(unavailable.text(), 1000);
+            for (Element scope = unavailable.parent(); scope != null && scope != document.body();
+                 scope = scope.parent()) {
+                Element heading = scope.select("[role=heading]").first();
+                if (heading != null) {
+                    title = bounded(heading.text(), 280);
+                    break;
+                }
+            }
+            if (title == null || title.isEmpty()) title = "This subreddit is unavailable";
+        }
         return new SubredditPage(count(header, "weekly-active-users"),
                 count(header, "weekly-contributions"),
-                Collections.unmodifiableList(new ArrayList<>(highlights)));
+                Collections.unmodifiableList(new ArrayList<>(highlights)), title, reason);
+    }
+
+    private static String bounded(String text, int limit) {
+        return text.length() <= limit ? text : text.substring(0, limit) + "…";
     }
 
     private static int count(Element header, String attribute) {

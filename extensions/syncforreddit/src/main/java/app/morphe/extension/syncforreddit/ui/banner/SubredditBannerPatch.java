@@ -247,6 +247,10 @@ public class SubredditBannerPatch extends PatchedditInterceptor {
         // Which feed the strip is standing above, so it can be told to go when that feed is no
         // longer the one on the screen. Written every time, since the posts are given a new view
         // whenever the app rebuilds them.
+        Object previousFeed = strip.getTag(FEED);
+        if (previousFeed instanceof ViewGroup && previousFeed != feed) {
+            lowerTheSpinner((ViewGroup) previousFeed, 0);
+        }
         strip.setTag(FEED, feed);
         followTheList(strip);
 
@@ -255,6 +259,8 @@ public class SubredditBannerPatch extends PatchedditInterceptor {
         if (picture == null) {
             Logger.printDebug(() -> "banner: nothing to draw for r/" + subreddit + " yet");
             makeRoom(feed, 0);
+            lowerTheSpinner(feed, 0);
+            showing.setImageDrawable(null);
             showing.setVisibility(View.GONE);
             return;
         }
@@ -311,16 +317,24 @@ public class SubredditBannerPatch extends PatchedditInterceptor {
             return;
         }
         strip.setTag(FOLLOWING, Boolean.TRUE);
+        strip.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) {}
+            @Override public void onViewDetachedFromWindow(View view) {
+                Object feed = strip.getTag(FEED);
+                if (feed instanceof ViewGroup) lowerTheSpinner((ViewGroup) feed, 0);
+            }
+        });
 
         strip.getViewTreeObserver().addOnPreDrawListener(() -> {
             try {
                 Object feed = strip.getTag(FEED);
                 boolean belongs = feed instanceof ViewGroup && ((View) feed).isShown()
-                        && strip.getDrawable() != null;
+                        && strip.getDrawable() != null && SyncUpSettings.flag(SHOW_BANNER, true);
                 if (!belongs) {
                     // Not laid out away, merely not drawn: a view goes between shown and unshown
                     // on every change of tab, and asking for the container to be laid out again
                     // from inside a draw is both more than is needed and poor manners.
+                    if (feed instanceof ViewGroup) lowerTheSpinner((ViewGroup) feed, 0);
                     if (strip.getVisibility() != View.INVISIBLE) {
                         strip.setVisibility(View.INVISIBLE);
                         Logger.printDebug(() -> "banner: the feed is not the screen; strip away");
@@ -340,12 +354,42 @@ public class SubredditBannerPatch extends PatchedditInterceptor {
                 if (gone >= 0) {
                     strip.setTranslationY(-gone);
                 }
+                ViewGroup currentFeed = (ViewGroup) feed;
+                int below = Math.max(0, Math.round(strip.getY() + strip.getHeight() - currentFeed.getY()));
+                lowerTheSpinner(currentFeed, below);
             } catch (Throwable ex) {
                 Logger.printDebug(() -> "banner: could not follow the list: " + ex);
             }
             return true;
         });
         Logger.printDebug(() -> "banner: the strip will now move with the posts");
+    }
+
+    // The base APK uses CircleImageView (androidx.swiperefreshlayout.widget.a)
+    // for its refresh spinner. Only this exact child is translated; not media views.
+    // Preserve its original translation and restore it when the banner disappears.
+    private static final java.util.Map<View, Float> spinnerOrigins = new java.util.WeakHashMap<>();
+
+    private static void lowerTheSpinner(ViewGroup feed, int below) {
+        for (int at = 0; at < feed.getChildCount(); at++) {
+            View child = feed.getChildAt(at);
+            if (!(child instanceof ImageView) ||
+                    !"androidx.swiperefreshlayout.widget.a".equals(child.getClass().getName())) continue;
+            Float origin = spinnerOrigins.get(child);
+            if (below == 0) {
+                if (origin != null) {
+                    child.setTranslationY(origin);
+                    spinnerOrigins.remove(child);
+                }
+            } else {
+                if (origin == null) {
+                    origin = child.getTranslationY();
+                    spinnerOrigins.put(child, origin);
+                }
+                float next = origin + below;
+                if (child.getTranslationY() != next) child.setTranslationY(next);
+            }
+        }
     }
 
     /** Whether the strip is drawn rounded and set in, as it was last shaped. */

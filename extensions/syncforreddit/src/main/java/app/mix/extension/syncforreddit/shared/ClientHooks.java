@@ -6,6 +6,7 @@ import app.mix.extension.syncforreddit.chat.data.InboxInterceptor;
 import app.mix.extension.syncforreddit.subreddit.HighlightsInterceptor;
 import app.mix.extension.syncforreddit.subreddit.WeeklyStatsInterceptor;
 import app.mix.extension.syncforreddit.subreddit.SubredditInfoInterceptor;
+import app.mix.extension.syncforreddit.subreddit.SubredditRestrictionInterceptor;
 import app.mix.extension.syncforreddit.api.ThreadPathInterceptor;
 import app.mix.extension.syncforreddit.web.WebSessionFallbackInterceptor;
 import app.mix.extension.syncforreddit.media.preview.WebpagePreviewInterceptor;
@@ -20,6 +21,7 @@ public final class ClientHooks {
     public static boolean useHighlightsInterceptor() { return false; }
     public static boolean useWeeklyStatsInterceptor() { return false; }
     public static boolean useSubredditInfoInterceptor() { return false; }
+    public static boolean useSubredditRestrictionInterceptor() { return false; }
     public static boolean useThreadPathInterceptor() { return false; }
     public static boolean useWebSessionFallbackInterceptor() { return false; }
     public static boolean useWebpagePreviewInterceptor() { return false; }
@@ -34,6 +36,7 @@ public final class ClientHooks {
 
     public static void api(OkHttpClient.Builder builder) {
         if (useDeletedContentInterceptor() && missing(builder, DeletedContentInterceptor.class)) DeletedContentInterceptor.install(builder);
+        if (useSubredditRestrictionInterceptor() && missing(builder, SubredditRestrictionInterceptor.class)) SubredditRestrictionInterceptor.install(builder);
         if (useInboxInterceptor() && missing(builder, InboxInterceptor.class)) InboxInterceptor.install(builder);
         if (useHighlightsInterceptor() && missing(builder, HighlightsInterceptor.class)) HighlightsInterceptor.install(builder);
         if (useWeeklyStatsInterceptor() && missing(builder, WeeklyStatsInterceptor.class)) WeeklyStatsInterceptor.install(builder);

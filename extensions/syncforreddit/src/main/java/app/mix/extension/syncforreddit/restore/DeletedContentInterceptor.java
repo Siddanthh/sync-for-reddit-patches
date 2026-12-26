@@ -34,6 +34,7 @@ import okhttp3.ResponseBody;
 
 @SuppressWarnings("unused")
 public final class DeletedContentInterceptor implements Interceptor {
+    public static final String UNRECOVERED_HEADER = "X-Mix-Unrecovered";
     private static final String FEED_LOG_TAG = "MixFeedRestore";
     private static final String LOG_TAG = "MixThreadRestore";
     private static final String MORE_CHILDREN = "/api/morechildren";
@@ -199,14 +200,20 @@ public final class DeletedContentInterceptor implements Interceptor {
             String restored = about ? BannedSubredditRestorer.about(subreddit, userAgent)
                     : rules ? BannedSubredditRestorer.rules(subreddit, userAgent)
                     : BannedSubredditRestorer.posts(request, subreddit, userAgent);
-            if (restored == null) return response;
+            if (restored == null) return unrecovered(request, response, listing || about);
             Log.i("MixSync", "Recovered subreddit " + subreddit + " after HTTP " + response.code());
             response.close();
             return jsonResponse(request, restored);
         } catch (Exception error) {
             Log.w("MixSync", "Subreddit recovery failed for " + subreddit, error);
-            return response;
+            return unrecovered(request, response, listing || about);
         }
+    }
+
+    private static Response unrecovered(Request request, Response response, boolean feed) {
+        String after = request.url().queryParameter("after");
+        return feed && (after == null || after.isEmpty() || "null".equals(after))
+                ? response.newBuilder().header(UNRECOVERED_HEADER, "1").build() : response;
     }
 
     /** Other post lists, such as the front page, search or saved: only deleted accounts' names. */

@@ -1225,9 +1225,24 @@
     "local": "app/mix/patches/reddit/sync/subreddit/SubredditHighlightsPatch.kt",
     "sharedTargets": []
   },
+  "Show subreddit restrictions": {
+    "candidates": [
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/subreddit/SubredditRestrictionPatch.kt",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/subreddit/SubredditRestrictionInterceptor.java",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/subreddit/SubredditRestrictionView.java",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/web/WebPages.java"
+    ],
+    "implementation": "Mix + Unified",
+    "local": "app/mix/patches/reddit/sync/subreddit/SubredditRestrictionPatch.kt",
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/ui/fragments/posts/BasePostsFragment;->Q(ZZ)V",
+      "Lcom/laurencedawson/reddit_sync/ui/fragments/posts/BasePostsFragment;->l0(Lcom/android/volley/VolleyError;)V"
+    ]
+  },
   "Show subreddit weekly stats": {
     "candidates": [
-      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/subreddit/SubredditWeeklyStatsPatch.kt"
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/subreddit/SubredditWeeklyStatsPatch.kt",
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/online/HideOnlineCountPatch.kt (redundant; weekly stats owns J)"
     ],
     "implementation": "Mix",
     "local": "app/mix/patches/reddit/sync/subreddit/SubredditWeeklyStatsPatch.kt",
@@ -1305,11 +1320,14 @@
   },
   "Stop comments ghosting as a thread folds": {
     "candidates": [
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/comments/CollapseSnapshot.java",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/CollapseAnimationPatch.kt"
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/comments/CollapseAnimationPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/ui/fragments/CommentsFragment;->R()V"
+    ]
   },
   "Stop the toolbar menus closing the app": {
     "candidates": [

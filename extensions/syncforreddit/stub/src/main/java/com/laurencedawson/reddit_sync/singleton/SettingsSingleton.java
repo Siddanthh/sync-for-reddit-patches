@@ -52,5 +52,7 @@ public class SettingsSingleton {
 
         /** {@code Use colorful backgrounds}, behind a picture in the viewer. */
         public boolean imageColorfulBackground;
+        /** Collapse the parent body along with replies. */
+        public boolean collapseParent;
     }
 }

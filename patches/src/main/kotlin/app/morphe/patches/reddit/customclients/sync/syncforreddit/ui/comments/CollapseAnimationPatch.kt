@@ -12,6 +12,7 @@ import app.morphe.patches.util.requireExtensionMethods
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -141,6 +142,32 @@ val collapseAnimationPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->$REMEMBERING_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$AS_FAR_METHOD",
         )
+
+        // Capture only inside the native animation-enabled branch, immediately after
+        // it reads the actual comments recycler, not on ignored collapse requests.
+        // The snapshot is an optional refinement; unfamiliar variants keep the fold fix.
+        Fingerprint(
+            definingClass = "Lcom/laurencedawson/reddit_sync/ui/fragments/CommentsFragment;",
+            parameters = emptyList(),
+            returnType = "V",
+            strings = listOf("Setting CollapseAnimation"),
+        ).methodOrNull?.apply {
+            val code = instructions.toList()
+            val marker = code.indexOfFirst {
+                it.getReference<StringReference>()?.string == "Setting CollapseAnimation"
+            }
+            val recycler = code.indices.firstOrNull { i ->
+                i > marker && marker >= 0 && code[i].opcode == Opcode.IGET_OBJECT &&
+                    code[i].getReference<FieldReference>()?.name == "mRecyclerView" &&
+                    code.getOrNull(i + 1)?.getReference<TypeReference>()?.type ==
+                    "${ANIMATORS}CommentsCollapseAnimator;"
+            }
+            if (recycler != null) {
+                val register = (code[recycler] as OneRegisterInstruction).registerA
+                addInstructions(recycler + 1, "invoke-static/range {v$register .. v$register}, " +
+                    "Lapp/morphe/extension/syncforreddit/ui/comments/CollapseSnapshot;->collapsing(Landroid/view/View;)V")
+            }
+        }
 
         val easing = dispatchesOneRowFingerprint.method.theEasing()
 

@@ -129,6 +129,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Show polls | Sync Up | true | Shows poll choices, results and closing time with a link to vote. |
 | Show posts hidden from a profile | Sync Up | true | Adds a chip to a profile that fills in the posts and comments its author has taken off it, from Project Arctic Shift. |
 | Show subreddit highlights | Mix | true | Pins the subreddit's community highlights atop its hot feed, as on the website. |
+| Show subreddit restrictions | Mix + Unified | true | Explains confirmed subreddit restrictions when a feed has no posts. |
 | Show subreddit weekly stats | Mix | true | Shows weekly visitors and contributions when available. Otherwise shows members only. Requires Use Reddit web session. |
 | Show the feed while a post is swiped away | Sync Up | true | Draws the screen behind a post as it is dragged aside, which is otherwise left black. |
 | Show videos posted in comments | Sync Up | true | Draws a video posted in a comment in the comment, and plays it when tapped. |
