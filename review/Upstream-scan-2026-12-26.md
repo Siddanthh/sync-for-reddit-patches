@@ -36,10 +36,16 @@ All eight configured branches were checked using Git. Two have moved since the 2
 - Adapted the banner spinner fix to its existing pre-draw listener. The base SwipeRefreshLayout's CircleImageView is androidx.swiperefreshlayout.widget.a; only that child is translated, original translation restored when the banner is hidden/rebound/detached. The existing banner settings and shape behavior remain.
 - Sync Up's new Hide the online count targets LargeToolbarDescription.J(int,int), the exact method Mix's weekly stats patch already replaces for both the header and About page. Weekly stats already displays members alone when unavailable. Do not import the redundant patch.
 
+## Fourth stage: media badges
+
+- Adapt Sync Up's Media badges update into the existing patch. The native badge is restored before a recycled row is rebound; only the latest pending post metadata is settled before pre-draw. The listener is registered on attach and removed on detach. Existing stock badges remain the default; the new Show how long and how many preference defaults to true but has an effect only for the optional corner styles.
+- Show known video duration and gallery image counts. Check `xa.d.E0()I` and the `IndicatorView.b(xa.d,int)` entry against the decoded base APK. The post-ID metadata cache is bounded, and the existing shared OkHttp hook now inspects only Reddit JSON responses, using a bounded 4 MiB peek rather than consuming and rebuilding the body. No separate networking hook or extra network fetch for each visible card. GIFs lacking listing duration remain undetailed until the GIF/media playback reconciliation, rather than introducing upstream's separate unbounded download queue/MP4 reader.
+- Hidden preview reveal/thread options still require reconciliation: upstream sets a replacement touch listener and couples separate view calls through a global last-view reference. Do not import these unchanged; retain the existing blur/spoiler behavior while checking safe per-view hooks.
+
 ## Next stages
 
 - Mix: remaining profile/paging differences (especially archive-only overview with a failed stream) and final audit.
-- Sync Up: media badge durations and rebind, hidden preview coverage; browser handoff, missing-media explanation, album peek, GIF handling, customization sheets and mature content/setup changes. Review each against existing fingerprints and settings before adopting. A new separate Hide online count patch overlaps the already selected weekly stats replacement; do not restore the redundant patch without checking coverage.
+- Sync Up: GIF durations without listing metadata, hidden preview coverage; browser handoff, missing-media explanation, album peek, GIF handling, customization sheets and mature content/setup changes. Review each against existing fingerprints and settings before adopting. A new separate Hide online count patch overlaps the already selected weekly stats replacement; do not restore the redundant patch without checking coverage.
 - Outstanding source-changing revisions from prior scans are not yet accepted. Compare all remaining modified source files; then final dependency/shared-hook review.
 
 Existing public patch defaults unchanged; new Fix profile links and Show subreddit restrictions use their upstream true defaults. No build or runtime test was performed.

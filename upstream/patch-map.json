@@ -848,11 +848,13 @@
   },
   "Media badges": {
     "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/MediaBadgesPatch.kt"
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/MediaBadgesPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/previews/MediaBadges.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/previews/GalleryCounts.java"
     ],
-    "implementation": "Sync Up",
+    "implementation": "Sync Up (adapted)",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/MediaBadgesPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": ["OkHttpRequestHook"]
   },
   "Modify login WebView": {
     "candidates": [

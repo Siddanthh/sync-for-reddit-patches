@@ -92,7 +92,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Lock an account with a PIN | Sync Up | true | Protects individual accounts with a PIN and optionally locks Sync at startup. |
 | Make an address in a post tappable | Sync Up | true | Draws a bare address in a post's body as a link. |
 | Make room for a superscript | Sync Up | true | Stops a comment written as superscript being drawn with its top cut off by the author's name above it. |
-| Media badges | Sync Up | true | Optionally draws media badges in a corner as words or icons; stock badges remain default. |
+| Media badges | Sync Up | true | Optionally draws media badges in a corner as words or icons with known durations and gallery counts; stock badges remain default. |
 | Modify login WebView | Sync Up | true | Modify the WebView used for logging into reddit to prevent login issues |
 | More actions on the floating button | Sync Up | true | Puts up to four of Sync's own actions beside the feed's floating button. |
 | More theme colors | Sync Up | true | Adds link, background, card, chip, icon, bar, selected tab, rail, pane divider, and navigation pill colors to Theme management, set separately for dark and light mode, and lets its preview show two panes and the navigation pill. |

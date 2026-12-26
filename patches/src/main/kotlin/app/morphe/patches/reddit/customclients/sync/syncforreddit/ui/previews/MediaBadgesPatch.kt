@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.returnEarly
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.http.interceptHttpRequests
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.settings.GatheredSettings
 import app.morphe.patches.util.requireExtensionMethods
 import org.w3c.dom.Element
@@ -23,6 +24,9 @@ private const val LIST =
     "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncListPreference"
 
 private const val KEY = "sync_up_media_badge"
+private const val DETAILS_KEY = "sync_up_media_badge_details"
+private const val CHECK_BOX =
+    "com.laurencedawson.reddit_sync.ui.preferences.defaults.SyncCheckBoxPreference"
 
 private val STYLES = listOf(
     "sync" to "In the middle, as Sync draws them",
@@ -38,7 +42,7 @@ private val mediaBadgesSettingsPatch = resourcePatch(
         GatheredSettings.gather(
             "Media badges",
             "Where a picture's badge for a video, a GIF, or an album is drawn",
-            ours = listOf(KEY),
+            ours = listOf(KEY, DETAILS_KEY),
             icon = "outline_image_24",
         )
         document("res/xml/cat_images.xml").use { document ->
@@ -54,6 +58,14 @@ private val mediaBadgesSettingsPatch = resourcePatch(
                 row.setAttribute("android:entryValues", "@array/${KEY}_values")
                 row.setAttribute("android:defaultValue", STYLES.first().first)
                 row.setAttribute("android:summary", "%s")
+                category.appendChild(row)
+            }
+            document.createElement(CHECK_BOX).let { row ->
+                row.setAttribute("android:key", DETAILS_KEY)
+                row.setAttribute("android:title", "Show how long and how many")
+                row.setAttribute("android:summary", "A badge in a corner says how long a video " +
+                        "runs and how many pictures a gallery holds")
+                row.setAttribute("android:defaultValue", "true")
                 category.appendChild(row)
             }
             document.documentElement.appendChild(category)
@@ -86,7 +98,7 @@ val mediaBadgesPatch = bytecodePatch(
     dependsOn(app.unified.credits.attributionPatch)
     category("2. Media")
 
-    dependsOn(sharedExtensionPatch, mediaBadgesSettingsPatch)
+    dependsOn(sharedExtensionPatch, interceptHttpRequests, mediaBadgesSettingsPatch)
 
     compatibleWith(*SyncForRedditCompatible)
 

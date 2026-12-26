@@ -45,6 +45,7 @@ public final class MediaBadges {
     static final String SYNC = "sync";
     static final String WORDS = "words";
     static final String ICONS = "icons";
+    static final String DETAILS = "sync_up_media_badge_details";
 
     /** Each of Sync's badges by its drawable's name, with the kind it stands for. */
     private static final String[][] KINDS = {
@@ -73,16 +74,55 @@ public final class MediaBadges {
     /** Called as Sync sets a badge view up; settled a frame later, after anything else has. */
     public static void settled(View badge, @Nullable xa.d post) {
         if (!isPatchIncluded() || !(badge instanceof ImageView)) return;
+        giveBack((ImageView) badge);
         // A spoiler hidden as NSFW previews are says so, where Sync's own badge names only the
         // media's host once there is one.
         boolean spoiler = post != null && HiddenPreviews.spoilerHidden(post);
-        badge.post(() -> settle((ImageView) badge, spoiler));
+        // How long a video runs and how many pictures a gallery holds, where known: the badge
+        // decides which applies once it knows what kind it is.
+        int seconds = 0;
+        int pictures = 0;
+        String id = null;
+        if (post != null && !SYNC.equals(style()) && SyncUpSettings.flag(DETAILS, true)) {
+            try {
+                seconds = post.E0();
+                id = post.U();
+                if (id != null) {
+                    pictures = GalleryCounts.of(id);
+                    // Sync keeps a length only for a video Reddit hosts; a GIF's or a RedGifs'
+                    // is what the listing said, or what its MP4 says once read.
+                    if (seconds <= 0) seconds = GalleryCounts.seconds(id);
+                }
+            } catch (Throwable ignored) {
+                // Without the detail.
+            }
+        }
+        // Settled before the next frame is drawn, from the badge's pre-draw listener: settling a
+        // posted moment later let a rebound row, such as one just voted on, draw a frame of
+        // Sync's own badge in the middle first. The post is there for a badge not on the screen.
+        PENDING.put(badge, new Object[] {spoiler, seconds, pictures});
+        badge.post(() -> settlePending((ImageView) badge));
         follow((ImageView) badge);
     }
 
-    private static void settle(ImageView badge, boolean spoiler) {
+    /** What each badge view was last set up with, until it is settled. */
+    private static final Map<View, Object[]> PENDING =
+            new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+
+    private static void settlePending(ImageView badge) {
+        Object[] pending = PENDING.remove(badge);
+        if (pending == null) return;
+        settle(badge, (Boolean) pending[0], (Integer) pending[1], (Integer) pending[2]);
+    }
+
+    static String style() {
+        return SyncUpSettings.word(STYLE, SYNC);
+    }
+
+    private static void settle(ImageView badge, boolean spoiler, int seconds, int pictures) {
         try {
             String style = SyncUpSettings.word(STYLE, SYNC);
+            if (showingLabel(badge)) giveBack(badge);
             if (spoiler) {
                 Bitmap own = decoded(badge.getContext()).get("spoiler");
                 if (own != null && !(badge.getDrawable() instanceof Label)) {
@@ -91,11 +131,6 @@ public final class MediaBadges {
                 }
             }
             Drawable showing = badge.getDrawable();
-            if (showing instanceof Label) {
-                if (SYNC.equals(style)) giveBack(badge);
-                else place(badge);
-                return;
-            }
             String kind = showing instanceof BitmapDrawable
                     ? kindOf(badge.getContext(), ((BitmapDrawable) showing).getBitmap()) : null;
             if (SYNC.equals(style) || kind == null || badge.getVisibility() != View.VISIBLE) {
@@ -110,12 +145,15 @@ public final class MediaBadges {
             }
             had[3] = showing;
             badge.setScaleType(ImageView.ScaleType.CENTER);
-            badge.setImageDrawable(new Label(badge.getContext(), kind, ICONS.equals(style)));
+            badge.setImageDrawable(new Label(badge.getContext(), kind, ICONS.equals(style),
+                    detailFor(kind, seconds, pictures)));
             place(badge);
         } catch (Throwable ex) {
             Logger.printInfo(() -> "badges: could not settle a badge: " + ex);
         }
     }
+
+    private static boolean showingLabel(ImageView badge) { return badge.getDrawable() instanceof Label; }
 
     /** Sync's own picture and place back, where nothing of ours is wanted. */
     private static void giveBack(ImageView badge) {
@@ -133,13 +171,21 @@ public final class MediaBadges {
     private static void follow(ImageView badge) {
         if (badge.getTag(FOLLOWING) != null) return;
         badge.setTag(FOLLOWING, Boolean.TRUE);
-        badge.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                if (CHANGED.containsKey(badge)) place(badge);
-                return true;
+        ViewTreeObserver.OnPreDrawListener listener = () -> {
+            settlePending(badge);
+            if (CHANGED.containsKey(badge)) place(badge);
+            return true;
+        };
+        badge.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) {
+                view.getViewTreeObserver().addOnPreDrawListener(listener);
+            }
+            @Override public void onViewDetachedFromWindow(View view) {
+                ViewTreeObserver observer = view.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnPreDrawListener(listener);
             }
         });
+        if (badge.isAttachedToWindow()) badge.getViewTreeObserver().addOnPreDrawListener(listener);
     }
 
     private static final int FOLLOWING = 0x7E00000B;
@@ -215,6 +261,25 @@ public final class MediaBadges {
         return all;
     }
 
+    /** How long a video runs, or how many pictures a gallery holds; null where neither. */
+    @Nullable
+    static String detailFor(String kind, int seconds, int pictures) {
+        if ((isVideo(kind) || kind.equals("gif") || kind.equals("giphy")) && seconds > 0) {
+            int hours = seconds / 3600;
+            int minutes = seconds / 60 % 60;
+            int rest = seconds % 60;
+            return hours > 0 ? String.format(java.util.Locale.US, "%d:%02d:%02d", hours, minutes, rest)
+                    : String.format(java.util.Locale.US, "%d:%02d", minutes, rest);
+        }
+        if (kind.equals("album") && pictures > 1) return String.valueOf(pictures);
+        return null;
+    }
+
+    static boolean isVideo(String kind) {
+        return kind.equals("video") || kind.equals("reddit") || kind.equals("streamable")
+                || kind.equals("redgifs") || kind.equals("gfycat");
+    }
+
     /** What a kind says in words. */
     static String wordsFor(String kind) {
         switch (kind) {
@@ -249,13 +314,21 @@ public final class MediaBadges {
         private final int width;
         private final int height;
 
-        Label(Context context, String kind, boolean icons) {
+        Label(Context context, String kind, boolean icons, @Nullable String detail) {
             density = context.getResources().getDisplayMetrics().density;
-            boolean video = kind.equals("video") || kind.equals("reddit")
-                    || kind.equals("streamable") || kind.equals("redgifs") || kind.equals("gfycat");
+            boolean video = isVideo(kind);
             icon = !icons ? null : video ? "play" : kind.equals("album") ? "album"
                     : kind.equals("external") ? "link" : kind.equals("text") ? "text" : null;
-            words = wordsFor(kind);
+            String named = wordsFor(kind);
+            if (icon != null) {
+                words = detail == null ? "" : detail;
+            } else if (detail == null) {
+                words = named;
+            } else if (video) {
+                words = named.replace(" \u25B6", "") + " " + detail + " \u25B6";
+            } else {
+                words = named + " \u00B7 " + detail;
+            }
             fill.setColor(kind.equals("nsfw") ? 0xE6D32F2F : 0xB3000000);
             ink.setColor(0xFFFFFFFF);
             ink.setTextSize(11 * density);
@@ -263,8 +336,9 @@ public final class MediaBadges {
             ink.setStrokeCap(Paint.Cap.ROUND);
             ink.setStrokeJoin(Paint.Join.ROUND);
             height = Math.round(20 * density);
-            width = icon != null ? Math.round(24 * density)
-                    : Math.round(ink.measureText(words) + 12 * density);
+            width = icon == null ? Math.round(ink.measureText(words) + 12 * density)
+                    : words.isEmpty() ? Math.round(24 * density)
+                    : Math.round(20 * density + ink.measureText(words) + 8 * density);
         }
 
         @Override public int getIntrinsicWidth() { return width; }
@@ -287,6 +361,15 @@ public final class MediaBadges {
             }
             float s = 5 * density;
             shape.reset();
+            if (!words.isEmpty()) {
+                // The icon at the start of the pill and the detail after it.
+                ink.setStyle(Paint.Style.FILL);
+                Paint.FontMetrics metrics = ink.getFontMetrics();
+                float baseline = cy - (metrics.ascent + metrics.descent) / 2f;
+                ink.setTextAlign(Paint.Align.LEFT);
+                canvas.drawText(words, pill.left + 20 * density, baseline, ink);
+                cx = pill.left + 11 * density;
+            }
             switch (icon) {
                 case "play":
                     ink.setStyle(Paint.Style.FILL);

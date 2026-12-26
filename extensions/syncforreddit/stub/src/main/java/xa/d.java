@@ -140,4 +140,5 @@ public abstract class d {
     public boolean T0() {
         throw new UnsupportedOperationException("stub");
     }
+    public int E0() { throw new UnsupportedOperationException(); }
 }
