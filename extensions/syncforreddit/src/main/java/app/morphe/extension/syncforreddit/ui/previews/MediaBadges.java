@@ -22,11 +22,14 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.syncforreddit.settings.SyncUpSettings;
+import app.morphe.extension.syncforreddit.ui.video.GifVideos;
+import app.morphe.extension.syncforreddit.ui.video.GifDuration;
 
 /**
  * Sync's media badges moved off the middle of the picture into a corner, as a small label in
@@ -75,6 +78,7 @@ public final class MediaBadges {
     public static void settled(View badge, @Nullable xa.d post) {
         if (!isPatchIncluded() || !(badge instanceof ImageView)) return;
         giveBack((ImageView) badge);
+        BINDINGS.remove(badge);
         // A spoiler hidden as NSFW previews are says so, where Sync's own badge names only the
         // media's host once there is one.
         boolean spoiler = post != null && HiddenPreviews.spoilerHidden(post);
@@ -83,6 +87,7 @@ public final class MediaBadges {
         int seconds = 0;
         int pictures = 0;
         String id = null;
+        String mp4 = null;
         if (post != null && !SYNC.equals(style()) && SyncUpSettings.flag(DETAILS, true)) {
             try {
                 seconds = post.E0();
@@ -92,6 +97,8 @@ public final class MediaBadges {
                     // Sync keeps a length only for a video Reddit hosts; a GIF's or a RedGifs'
                     // is what the listing said, or what its MP4 says once read.
                     if (seconds <= 0) seconds = GalleryCounts.seconds(id);
+                    // Do not start optional background media requests for a hidden preview.
+                    if (seconds <= 0 && !spoiler && !post.Y()) mp4 = GifVideos.previewForPost(id);
                 }
             } catch (Throwable ignored) {
                 // Without the detail.
@@ -103,6 +110,26 @@ public final class MediaBadges {
         PENDING.put(badge, new Object[] {spoiler, seconds, pictures});
         badge.post(() -> settlePending((ImageView) badge));
         follow((ImageView) badge);
+        if (mp4 != null) requestDuration((ImageView) badge, mp4, spoiler, pictures);
+    }
+
+    private static final Map<View, Object> BINDINGS =
+            new app.morphe.extension.syncforreddit.ui.ScreenMap<>();
+
+    private static void requestDuration(ImageView badge, String url, boolean spoiler, int pictures) {
+        Object binding = new Object();
+        BINDINGS.put(badge, binding);
+        WeakReference<ImageView> reference = new WeakReference<>(badge);
+        GifDuration.request(url, seconds -> {
+            ImageView view = reference.get();
+            if (view == null) return;
+            view.post(() -> {
+                if (BINDINGS.get(view) != binding || SYNC.equals(style())
+                        || !SyncUpSettings.flag(DETAILS, true)) return;
+                PENDING.put(view, new Object[] {spoiler, seconds, pictures});
+                settlePending(view);
+            });
+        });
     }
 
     /** What each badge view was last set up with, until it is settled. */

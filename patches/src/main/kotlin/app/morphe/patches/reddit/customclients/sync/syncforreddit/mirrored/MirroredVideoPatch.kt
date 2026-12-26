@@ -1,17 +1,16 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.mirrored
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.util.getReference
-import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.returnEarly
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.video.VIEWER_ROUTE
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.video.viewerVideoDispatchPatch
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.http.instagram.PLAYS_IT_PLAINLY
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.http.instagram.THE_VIEWER
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.http.instagram.mediaAddressFingerprint
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.http.instagram.viewerDispatchFingerprint
 import app.morphe.patches.util.requireExtensionMethods
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.Opcode
@@ -24,8 +23,6 @@ private const val VIEWS_CLASS_DESCRIPTOR =
 
 private const val READS_AS_REDDIT_VIDEO_METHOD =
     "readsAsRedditVideo(Ljava/lang/String;)Z"
-
-private const val PLAYS_DIRECTLY_METHOD = "playsDirectly(Ljava/lang/String;)Z"
 
 /** The host Sync reads a Reddit video by, which a mirrored one borrows to be drawn at all. */
 private const val A_REDDIT_VIDEO = "v.redd.it"
@@ -58,12 +55,12 @@ internal val mirroredVideoPatch = bytecodePatch(
 ) {
     compatibleWith(*SyncForRedditCompatible)
 
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedExtensionPatch, viewerVideoDispatchPatch)
 
     execute {
         requireExtensionMethods(
             "$VIEWS_CLASS_DESCRIPTOR->$READS_AS_REDDIT_VIDEO_METHOD",
-            "$VIEWS_CLASS_DESCRIPTOR->$PLAYS_DIRECTLY_METHOD",
+            "$VIEWER_ROUTE->mirroredIncluded()Z",
         )
 
         // The rebuild itself, which is the one that matters: with it answered, a mirrored
@@ -89,29 +86,7 @@ internal val mirroredVideoPatch = bytecodePatch(
             )
         }
 
-        // And before the viewer dispatches by host at all. It knows Reddit, Twitter,
-        // Streamable, Gfycat and Redgifs, and anything else falls through to being fetched as a
-        // picture — which for a video is answered with `GLIDE FAILED TO GRAB THIS IMAGE`. A
-        // mirrored video is a plain file on the reader's own instance, so it is sent straight
-        // to the method the viewer already keeps for playing one.
-        //
-        // At index 0, where nothing can branch over it and the address is still the parameter.
-        viewerDispatchFingerprint.method.apply {
-            if (definingClass != THE_VIEWER) {
-                throw PatchException("$THE_VIEWER is not the fragment that shows media")
-            }
-            addInstructionsWithLabels(
-                0,
-                """
-                    invoke-static { p1 }, $VIEWS_CLASS_DESCRIPTOR->$PLAYS_DIRECTLY_METHOD
-                    move-result v0
-                    if-eqz v0, :sync_up_not_a_mirror
-                    invoke-direct { p0, p1 }, $THE_VIEWER->$PLAYS_IT_PLAINLY(Ljava/lang/String;)V
-                    return-void
-                    :sync_up_not_a_mirror
-                    nop
-                """,
-            )
-        }
+        // Enable the mirror branch in the common native viewer dispatch hook.
+        Fingerprint(definingClass = VIEWER_ROUTE, name = "mirroredIncluded").method.returnEarly(true)
     }
 }

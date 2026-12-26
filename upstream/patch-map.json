@@ -1000,6 +1000,8 @@
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/instagram/InstagramPatch.kt",
     "sharedTargets": [
+        "ImageViewerFragment.X3(String)",
+        "ViewerVideoDispatchPatch",
       "Lpa/d;->t3(I)V",
       "Ly7/b;->b(Landroid/content/Context;Ljava/lang/String;)Z",
       "Ly7/b;->a(Lxa/d;)Ljava/lang/String;"
@@ -1013,6 +1015,8 @@
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/x/XPatch.kt",
     "sharedTargets": [
+        "ImageViewerFragment.X3(String)",
+        "ViewerVideoDispatchPatch",
       "Lpa/d;->t3(I)V",
       "Ly7/b;->b(Landroid/content/Context;Ljava/lang/String;)Z"
     ]
@@ -1120,6 +1124,20 @@
     "sharedTargets": [
       "Lcom/laurencedawson/reddit_sync/singleton/b;-><init>()V",
       "Lkc/a;->K()V"
+    ]
+  },
+  "Scrub through GIFs": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/GifVideosPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/video/GifVideos.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/video/GifVideosPatch.kt",
+    "sharedTargets": [
+      "ImageViewerFragment.X3(String)",
+      "ViewerVideoDispatchPatch",
+      "OkHttpRequestHook",
+      "GalleryCounts"
     ]
   },
   "Send a message without a subject": {
