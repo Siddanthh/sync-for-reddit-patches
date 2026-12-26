@@ -164,6 +164,7 @@ public final class OkHttpRequestHook {
         interceptors.add(new app.morphe.extension.syncforreddit.http.posts.FlairListPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.http.comments.PostedCommentPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.http.imgbb.ImgbbFullSizePatch());
+        interceptors.add(new app.morphe.extension.syncforreddit.ui.mature.MatureNotice());
         interceptors.add(new FixMoreCommentsPatch());
         interceptors.add(new app.morphe.extension.syncforreddit.http.random.RandomSubredditPatch());
         interceptors.add(new SubmitPicturePatch());

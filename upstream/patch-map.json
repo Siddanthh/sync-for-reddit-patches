@@ -1300,6 +1300,20 @@
       "Lc9/c;->a(Landroid/content/Context;ILorg/json/JSONObject;Ljava/util/ArrayList;IZZLjava/lang/String;)V"
     ]
   },
+  "Show mature content": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/mature/MatureContentPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/mature/MatureContent.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/mature/MatureContentDialog.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/mature/MatureNotice.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/mature/MatureContentPatch.kt",
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V (via settingsRowsHook)",
+      "OkHttpRequestHook (existing interceptor chain)"
+    ]
+  },
   "Show posts hidden from a profile": {
     "candidates": [
       "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/profile/ProfileArchiveInterceptor.java",

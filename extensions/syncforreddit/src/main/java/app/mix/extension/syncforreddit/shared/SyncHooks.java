@@ -54,6 +54,8 @@ public final class SyncHooks {
     }
 
     public static void settle(pa.d screen) {
+        if (app.morphe.extension.syncforreddit.ui.mature.MatureContentDialog.isPatchIncluded())
+            app.morphe.extension.syncforreddit.ui.mature.MatureContentDialog.settle(screen);
         if (useContentFilters()) ContentFilters.settle(screen);
         if (useIconSets()) IconSets.settle(screen);
         if (useViewModes()) ViewModes.settle(screen);

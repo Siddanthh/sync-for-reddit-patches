@@ -132,6 +132,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Show downloads as a Live Update | Sync Up | true | Shows a download's progress at the top of the notifications, on the lock screen, and in the status bar, on Android 16 and later. |
 | Show media in a comment where it sits | Sync Up + AfterSync + Mix + Wallaby | true | Draws inline media, recovers preview dimensions, preserves signed links, fits images, refreshes bounded video posters, recognizes embedded post videos, and offers experimental inline playback. |
 | Show polls | Sync Up | true | Shows poll choices, results and closing time with a link to vote. |
+| Show mature content | Sync Up + Unified | true | Explains Reddit's mature-content placeholder and provides explicitly confirmed account settings changes under Filters; private community creation requires separate consent. |
 | Show posts hidden from a profile | Sync Up | true | Adds a chip to a profile that fills in the posts and comments its author has taken off it, from Project Arctic Shift. |
 | Show subreddit highlights | Mix | true | Pins the subreddit's community highlights atop its hot feed, as on the website. |
 | Show subreddit restrictions | Mix + Unified | true | Explains confirmed subreddit restrictions when a feed has no posts. |
