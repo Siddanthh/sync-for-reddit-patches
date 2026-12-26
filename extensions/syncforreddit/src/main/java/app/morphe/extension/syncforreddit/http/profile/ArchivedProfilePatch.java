@@ -117,7 +117,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             if (!refused && !isEmptyListing(original)) {
                 // Reddit is listing this profile, so it is left as it sent it unless the reader
                 // has asked what is being kept off it.
-                return merged(response, request, contentType, original, tab);
+                return merged(response, request, contentType, original, tab, chain);
             }
 
             String requestedAfter = request.url().queryParameter("after");
@@ -154,22 +154,23 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             // a cursor that would come back empty.
             return served(response, request, contentType,
                     listing(tab, archived, archived.length() >= PAGE));
-        } catch (JSONException ex) {
-            Logger.printInfo(() -> "Could not read the archived profile of " + tab.author, ex);
-            return rebuilt(response, request, contentType, original);
-        } catch (IOException ex) {
-            Logger.printInfo(() -> "Could not reach the archive for " + tab.author + ": " + ex);
-            String after = request.url().queryParameter("after");
-            if (after == null || after.isEmpty()) {
-                // The first page: what Reddit gave is all there is to show, and a refresh asks
-                // again from the top.
+        } catch (JSONException | IOException ex) {
+            Logger.printInfo(() -> "Archive profile request failed for " + tab.author, ex);
+            if (!tab.current() || chain.call().isCanceled() || Thread.currentThread().isInterrupted()) {
                 return rebuilt(response, request, contentType, original);
             }
-            // A later page. Reddit's own answer here is an empty listing, which Sync reads as
-            // the end of the profile and never asks past -- so one busy moment at the archive
-            // ended the reader's history wherever it happened to fall. A failure is said as one
-            // instead, which leaves the list where it was and lets the next scroll ask again.
-            return failed(response, request, contentType);
+            String after = request.url().queryParameter("after");
+            if (after == null || after.isEmpty()) {
+                // Preserve Reddit's original status and listing; report the archive
+                // failure separately rather than substituting an empty success.
+                HiddenPosts.couldNotReach(tab.author);
+                return rebuilt(response, request, contentType, original);
+            }
+            HiddenPosts.partialHistory(tab.author);
+            // An actual Reddit refusal remains an actual refusal. Only replace a
+            // successful empty native page with a retryable archive error.
+            return refused ? rebuilt(response, request, contentType, original)
+                    : failed(response, request, contentType);
         }
     }
 
@@ -195,7 +196,7 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
      * as it arrived, and the chip says that it is.
      */
     private Response merged(Response response, Request request, MediaType contentType,
-                            String original, Tab tab) {
+                            String original, Tab tab, Chain chain) {
         if (!isNewest(request.url().queryParameter("sort"))) {
             return rebuilt(response, request, contentType, original);
         }
@@ -299,15 +300,16 @@ public class ArchivedProfilePatch extends PatchedditInterceptor {
             Logger.printInfo(() -> "hidden: put back " + put.length() + " of " + tab.author
                     + "'s that the profile was not listing");
             return rebuilt(response, request, contentType, tab.current() ? listing.toString() : original);
-        } catch (JSONException ex) {
-            Logger.printInfo(() -> "hidden: could not read the profile of " + tab.author, ex);
-            if (tab.current()) HiddenPosts.couldNotReach(tab.author);
-        } catch (IOException ex) {
-            // The archive being unreachable leaves the profile exactly as Reddit gave it, and
-            // the chip has to stop saying otherwise — a 422 under load is ordinary here.
-            Logger.printInfo(() -> "hidden: could not reach the archive for " + tab.author
-                    + ": " + ex);
-            if (tab.current()) HiddenPosts.couldNotReach(tab.author);
+        } catch (JSONException | IOException ex) {
+            // Keep the native list intact. On later pages the previous recovered
+            // entries may still be visible, so warn about partial history without
+            // turning off the reader's opt-in.
+            Logger.printInfo(() -> "hidden: archive request failed for " + tab.author, ex);
+            if (tab.current() && !chain.call().isCanceled() && !Thread.currentThread().isInterrupted()) {
+                String after = request.url().queryParameter("after");
+                if (after != null && !after.isEmpty()) HiddenPosts.partialHistory(tab.author);
+                else HiddenPosts.couldNotReach(tab.author);
+            }
         }
         return rebuilt(response, request, contentType, original);
     }

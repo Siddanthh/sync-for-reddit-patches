@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -15,6 +16,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -48,7 +50,7 @@ public final class HiddenPosts {
     /** And once the archive is being merged in. */
     private static final String SHOWING = "Hidden posts shown";
     private static final String NEW_ONLY_OFFER = "Hidden posts (New only)";
-    private static final String PARTIAL = "Some hidden history may be missing (archive scan limit)";
+    private static final String PARTIAL = "Some hidden history may be missing (archive limit or request failed)";
 
     /**
      * Said once, where the reader moves off New having asked. The archive can only be read
@@ -63,6 +65,15 @@ public final class HiddenPosts {
      * is then a retry.
      */
     private static final String UNREACHABLE = "The archive could not be reached";
+    // Multiple profile tabs may fail together. Keep retries visible without a
+    // notification from each tab or an unbounded map of authors.
+    private static final long FAILURE_NOTICE_MS = 5000L;
+    private static final Map<String, Long> recentFailures =
+            new LinkedHashMap<String, Long>(16, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<String, Long> eldest) {
+                    return size() > 64;
+                }
+            };
 
     /**
      * Said where a profile Reddit will not list at all is asked for in an order the archive
@@ -277,6 +288,12 @@ public final class HiddenPosts {
             return;
         }
         asked.remove(named);
+        synchronized (recentFailures) {
+            long now = SystemClock.elapsedRealtime();
+            Long previous = recentFailures.get(named);
+            if (previous != null && now - previous < FAILURE_NOTICE_MS) return;
+            recentFailures.put(named, now);
+        }
         Utils.runOnMainThread(() -> gb.p.d(UNREACHABLE));
     }
 

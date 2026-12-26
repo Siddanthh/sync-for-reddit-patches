@@ -49,6 +49,7 @@ Fix OAuth rate-limit date parsing,Mix,true,Reads Reddit's rate-limit response da
 Fix opening albums,Sync Up + ReVanced RedditSync,true,Checks the requested post ID and inherits gallery media only from a matching crosspost parent.,app/morphe/patches/reddit/customclients/sync/syncforreddit/http/posts/FixPostLookupPatch.kt
 Fix Other discussions,Mix,true,Uses Reddit search for Other discussions and applies the selected sort.,app/mix/patches/reddit/sync/discussions/FixOtherDiscussionsPatch.kt
 Fix post thumbnails,Sync Up,true,Fixes loading post thumbnails by correcting their URLs.,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/thumbnail/FixPostThumbnailsPatch.kt
+Fix profile links,Mix + Unified,true,Opens usernames ending with a hyphen in Sync and prevents deleted-author links from opening the browser.,app/mix/patches/reddit/sync/fixes/FixProfileLinksPatch.kt
 Fix r/random,Sync Up + Unified,true,Restores random subreddit selection using RedditRand with a Reddit-search fallback or Reddit search only.,app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/random/FixRandomSubredditPatch.kt
 Fix Reddit Video Links,Mix + Unified,true,Fixes reddit video links (reddit.com/link/.../video) so they open in the native video player.,app/mix/patches/reddit/sync/upstream/humzakh/fix/redditvideolink/RedditVideoLinkPatch.kt
 Fix Redgifs API,Sync Up,true,"Fixes loading RedGifs media, which RedGifs otherwise refuses.",app/morphe/patches/reddit/customclients/FixRedgifsApiPatch.kt

@@ -7,6 +7,7 @@
 
 package app.mix.extension.reddit;
 
+import android.net.Uri;
 import com.android.volley.NetworkResponse;
 
 import java.text.ParseException;
@@ -44,7 +45,7 @@ public final class ArcticShiftRateLimit {
 
     public static synchronized void observe(String url, int statusCode,
                                              String reset, String resetAtHeader) {
-        if (url == null || !url.contains(HOST) || statusCode != 429) {
+        if (url == null || statusCode != 429 || !HOST.equalsIgnoreCase(Uri.parse(url).getHost())) {
             return;
         }
         long now = System.currentTimeMillis();

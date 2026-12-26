@@ -7,7 +7,11 @@
 
 package app.mix.extension.reddit;
 
+import android.content.Context;
+import android.net.ConnectivityManager;
 import android.net.Uri;
+import android.os.SystemClock;
+import android.widget.Toast;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -30,6 +34,8 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 
+import app.morphe.extension.shared.Utils;
+
 public final class ArcticShiftApi {
     private static final String LOG_TAG = "MixArchive";
     private static final String HOST = "arctic-shift.photon-reddit.com";
@@ -37,6 +43,9 @@ public final class ArcticShiftApi {
     private static final int HTTP_TIMEOUT = 422;
     private static final int LISTING_RETRIES = Integer.parseInt(ArchivePolicy.listingRetries());
     private static final int FIRST_RETRY_DELAY_MS = 500;
+    private static final long NOTICE_INTERVAL_MS = 10 * 60_000L;
+    private static long lastRateNotice = -NOTICE_INTERVAL_MS;
+    private static long lastOutageNotice = -NOTICE_INTERVAL_MS;
     // ID calls may contain up to 500 records; a tree can contain 25,000 comments.
     // Keep the larger tree allowance separate from ordinary archive responses.
     private static final int MAX_RESPONSE_CHARS = 16 * 1024 * 1024;
@@ -166,7 +175,7 @@ public final class ArcticShiftApi {
         if (fields != null) url += "&fields=" + Uri.encode(fields, ",");
         // ID batches already have independent positive and negative TTLs in ArchiveRecords.
         // A cached partial response must never extend the lifetime of a missing ID.
-        JSONArray data = get(url, userAgent, 0, false);
+        JSONArray data = get(url, userAgent, 0, false, !fresh);
         if (data == null) return null;
         Map<String, JSONObject> fetched = new HashMap<>();
         for (String id : missing) fetched.put(id, null);
@@ -214,7 +223,7 @@ public final class ArcticShiftApi {
     }
 
     private static JSONArray get(String url, String userAgent, int retries) throws Exception {
-        return get(url, userAgent, retries, true);
+        return get(url, userAgent, retries, true, true);
     }
 
     // An explicit retry may bypass a cached miss. Keep rate limiting and the
@@ -248,7 +257,32 @@ public final class ArcticShiftApi {
         }
     }
 
-    private static JSONArray get(String url, String userAgent, int retries, boolean cacheResponse) throws Exception {
+    // The manual comment/post actions already report their own failures. Background
+    // archive callers share one notice per failure category, not a toast per ID.
+    private static synchronized void notifyFailure(int status, boolean automatic) {
+        if (!automatic || Thread.currentThread().isInterrupted()) return;
+        boolean rate = status == 429;
+        if (!rate && status != 403 && status != HTTP_TIMEOUT && status < 500 && status != 0) return;
+        try {
+            Context context = Utils.getContext();
+            if (context == null) return;
+            ConnectivityManager connectivity = (ConnectivityManager)
+                    context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivity != null && connectivity.getActiveNetwork() == null) return;
+            long now = SystemClock.elapsedRealtime();
+            if (now - (rate ? lastRateNotice : lastOutageNotice) < NOTICE_INTERVAL_MS) return;
+            if (rate) lastRateNotice = now;
+            else lastOutageNotice = now;
+            Utils.runOnMainThread(() -> Toast.makeText(context, rate
+                    ? "Arctic Shift rate-limited" : "Arctic Shift unavailable", Toast.LENGTH_SHORT).show());
+        } catch (RuntimeException ignored) {
+            // Missing network-state permission or an uninitialized context must not
+            // alter archive recovery behavior.
+        }
+    }
+
+    private static JSONArray get(String url, String userAgent, int retries,
+                                 boolean cacheResponse, boolean automatic) throws Exception {
         URL endpoint = new URL(url);
         if (!"https".equalsIgnoreCase(endpoint.getProtocol())
                 || !HOST.equalsIgnoreCase(endpoint.getHost())
@@ -265,9 +299,13 @@ public final class ArcticShiftApi {
             }
         }
         for (int attempt = 0; ; attempt++) {
-            if (ArcticShiftRateLimit.isThrottled()) return null;
-            HttpURLConnection connection = (HttpURLConnection) endpoint.openConnection();
+            if (ArcticShiftRateLimit.isThrottled()) {
+                notifyFailure(429, automatic);
+                return null;
+            }
+            HttpURLConnection connection = null;
             try {
+                connection = (HttpURLConnection) endpoint.openConnection();
                 connection.setInstanceFollowRedirects(false);
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(10_000);
@@ -284,15 +322,22 @@ public final class ArcticShiftApi {
                             ? MAX_TREE_CHARS : MAX_RESPONSE_CHARS;
                     JSONObject json = readResponse(connection, limit);
                     JSONArray data = json.optJSONArray("data");
+                    if (data == null) notifyFailure(0, automatic);
                     if (cacheResponse && data != null) ArchiveResponseCache.RESPONSES.put(url,
                             json.toString().getBytes(StandardCharsets.UTF_8),
                             data.length() == 0 ? ArchivePolicy.MISS_MS : ArchivePolicy.HIT_MS);
                     return data;
                 }
                 Log.w(LOG_TAG, "Arctic Shift HTTP " + status + " at " + endpoint.getPath());
-                if (status != HTTP_TIMEOUT || attempt >= retries) return null;
+                if (status != HTTP_TIMEOUT || attempt >= retries) {
+                    notifyFailure(status, automatic);
+                    return null;
+                }
+            } catch (IOException | org.json.JSONException failure) {
+                notifyFailure(0, automatic);
+                throw failure;
             } finally {
-                connection.disconnect();
+                if (connection != null) connection.disconnect();
             }
             Diagnostics.trace(LOG_TAG, "banned feed retry=" + (attempt + 1));
             try {

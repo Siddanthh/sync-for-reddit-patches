@@ -52,9 +52,13 @@ public class ArcticShift {
             ArchiveRequests.Said said = ArchiveRequests.getEvenIfRefused(url, "application/json");
             if (said.answered()) {
                 if (said.body == null || said.body.isEmpty()) {
-                    return null;
+                    throw new IOException("Empty archive response");
                 }
-                return new JSONObject(said.body);
+                JSONObject response = new JSONObject(said.body);
+                if (response.optJSONArray("data") == null) {
+                    throw new IOException("Archive response missing data array");
+                }
+                return response;
             }
             if (!isBusy(said.code) || retried >= PAUSES_WHEN_BUSY_MS.length) {
                 throw new IOException("The archive answered " + said.code);
@@ -73,7 +77,8 @@ public class ArcticShift {
 
     /** What the archive answers under load, as against a request it will never answer. */
     private static boolean isBusy(int code) {
-        return code == 422 || code == 429 || code >= 500;
+        // A server-supplied 429 is observed by ArchiveRequests; do not retry until reset.
+        return code == 422 || code >= 500;
     }
 
     /**

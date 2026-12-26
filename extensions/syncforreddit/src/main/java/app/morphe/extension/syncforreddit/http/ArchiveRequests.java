@@ -12,6 +12,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import app.morphe.extension.shared.Logger;
+import app.mix.extension.reddit.ArcticShiftRateLimit;
 import app.morphe.extension.syncforreddit.mirror.MirrorAddress;
 import app.morphe.extension.syncforreddit.mirror.MirrorServer;
 import app.morphe.extension.syncforreddit.mirror.MirrorSite;
@@ -159,6 +160,10 @@ public final class ArchiveRequests {
     public static String get(String url, String accept, Map<String, String> alsoSend, int waitMs)
             throws IOException {
         String host = hostOf(url);
+        boolean arcticShift = "arctic-shift.photon-reddit.com".equalsIgnoreCase(host);
+        if (arcticShift && ArcticShiftRateLimit.isThrottled()) {
+            throw new Refused(429, "Arctic Shift rate-limited");
+        }
         // An archive that has just failed twice is not asked again for a while. Without this an
         // outage is paid for over and over — once per thread holding anything removed, every
         // one of them waiting out the timeout before the comments appear.
@@ -176,6 +181,11 @@ public final class ArchiveRequests {
 
         try {
             space();
+            // A previous in-flight request may have received a rate limit while this
+            // one waited. A local refusal is not a network outage.
+            if (arcticShift && ArcticShiftRateLimit.isThrottled()) {
+                throw new Refused(429, "Arctic Shift rate-limited");
+            }
 
             HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
             connection.setRequestMethod("GET");
@@ -199,6 +209,11 @@ public final class ArchiveRequests {
             connection.setReadTimeout(waitMs);
 
             int code = connection.getResponseCode();
+            if (arcticShift) {
+                ArcticShiftRateLimit.observe(url, code,
+                        connection.getHeaderField("X-RateLimit-Reset"),
+                        connection.getHeaderField("X-RateLimit-Reset-At"));
+            }
             if (code != HttpURLConnection.HTTP_OK) {
                 // Read before disconnecting: what a refusal says is the only thing that
                 // explains it, and `getEvenIfRefused` hands it to whoever asked.

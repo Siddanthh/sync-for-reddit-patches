@@ -54,6 +54,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Fix opening albums | Sync Up + ReVanced RedditSync | true | Checks the requested post ID and inherits gallery media only from a matching crosspost parent. |
 | Fix Other discussions | Mix | true | Uses Reddit search for Other discussions and applies the selected sort. |
 | Fix post thumbnails | Sync Up | true | Fixes loading post thumbnails by correcting their URLs. |
+| Fix profile links | Mix + Unified | true | Opens usernames ending with a hyphen in Sync and prevents deleted-author links from opening the browser. |
 | Fix r/random | Sync Up + Unified | true | Restores random subreddit selection using RedditRand with a Reddit-search fallback or Reddit search only. |
 | Fix Reddit Video Links | Mix + Unified | true | Fixes reddit video links (reddit.com/link/.../video) so they open in the native video player. |
 | Fix Redgifs API | Sync Up | true | Fixes loading RedGifs media, which RedGifs otherwise refuses. |

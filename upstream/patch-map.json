@@ -483,7 +483,9 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/links/FixEscapedLinksPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Ly7/b;->c(Landroid/content/Context;[Lr0/d;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZ)Z"
+    ]
   },
   "Fix loading more comments": {
     "candidates": [
@@ -526,6 +528,19 @@
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/thumbnail/FixPostThumbnailsPatch.kt",
     "sharedTargets": []
+  },
+  "Fix profile links": {
+    "candidates": [
+      "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/fixes/FixProfileLinksPatch.kt",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/profile/DeletedAuthor.java"
+    ],
+    "implementation": "Mix + Unified",
+    "local": "app/mix/patches/reddit/sync/fixes/FixProfileLinksPatch.kt",
+    "sharedTargets": [
+      "Ly7/b;->c(Landroid/content/Context;[Lr0/d;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZ)Z",
+      "Ly7/a;->L(Landroid/content/Context;Ljava/lang/String;)V",
+      "Lj9/c;-><clinit>()V"
+    ]
   },
   "Fix r/random": {
     "candidates": [
@@ -670,7 +685,9 @@
     ],
     "implementation": "Mix + Unified",
     "local": "app/mix/patches/reddit/sync/upstream/humzakh/customfeeds/hackernews/HackerNewsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Ly7/b;->c(Landroid/content/Context;[Lr0/d;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZ)Z"
+    ]
   },
   "Hand off retired messaging to Reddit Chat": {
     "candidates": [
@@ -1084,6 +1101,8 @@
   "Restore deleted content": {
     "candidates": [
       "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/restore/RestoreCommentInterceptor.java (manual recovery feedback)",
+      "mix-patches/extensions/shared-reddit/library/src/main/java/app/mix/extension/reddit/ArcticShiftApi.java",
+      "mix-patches/extensions/shared-reddit/library/src/main/java/app/mix/extension/reddit/ArcticShiftRateLimit.java",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/RemovalIndicatorPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/restore/RestoreDeletedContentPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/ultra/RestoreCommentPatch.kt",
@@ -1110,6 +1129,9 @@
   },
   "Show a hidden profile from the archive": {
     "candidates": [
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/profile/ProfileArchiveInterceptor.java",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/profile/ProfileFeedMerger.java",
+      "mix-patches/extensions/shared-reddit/library/src/main/java/app/mix/extension/reddit/ArcticShiftApi.java",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/profile/ArchivedProfilePatch.java",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/http/profile/ArchivedProfilePatch.kt"
     ],
@@ -1182,6 +1204,9 @@
   },
   "Show posts hidden from a profile": {
     "candidates": [
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/profile/ProfileArchiveInterceptor.java",
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/profile/ProfileFeedMerger.java",
+      "mix-patches/extensions/shared-reddit/library/src/main/java/app/mix/extension/reddit/ArcticShiftApi.java",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/profile/UnhideProfileFeedPatch.kt",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/profile/HiddenPostsPatch.kt"
     ],

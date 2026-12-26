@@ -21,10 +21,17 @@ All eight configured branches were checked using Git. Two have moved since the 2
 - Mix's new manual comment error feedback is adapted to the existing interceptor, with a 5-second notification cooldown, cancellation guard, and a distinct rate-limit message. No competing manual comment request or archive transport. A missing/invalid archive copy and a request failure share a generic message because the existing batch API returns null for both.
 - The upstream impact report now strips trailing descriptive notes from candidate paths, so annotated source files match their actual paths. Repository-only notes are not mistaken for paths.
 
+## Second stage: profiles and archive failure feedback
+
+- Added one modular, upstream-enabled patch, Fix profile links. Mix's exact username regex is present in the base APK's Lj9/c; static initializer; the end-of-string alternative restores profiles ending in a hyphen. The existing LinkRouterPatch owns the LinkHelper target Ly7/b;->c(Context, Pair[], String, String, String, String, String, boolean, boolean, boolean). The new feature flag consumes only literal deleted usernames or exact Reddit profile links, not third-party URLs with the same final path. The second native entry is Ly7/a;->L(Context,String), with two locals; the guarded early return is confined to that method. The relative-Markdown and /user/ API fixes still handle different cases.
+- Mix's native-listing fallback is adapted to the existing native-first profile implementation, not imported as a second profile merger. Empty/malformed archive responses are errors, not successful empty histories; first-page failures preserve native status/body and report the failure. Later failure retains an actual Reddit refusal or reports a retryable 503 for an otherwise empty successful native page. In a mixed listing, native rows and cursors are retained; a later failure does not turn off the reader's request to show hidden posts. Profile notices are coalesced across tabs for five seconds; the partial-history message now also covers an archive failure rather than only the scan cap.
+- Both existing archive transports share ArcticShiftRateLimit for the exact Arctic Shift host; profile calls no longer retry 429 immediately. The native profile transport's short timeout, request spacing and outage backoff remain. Automatic Mix recovery now has separately throttled rate-limit and outage notices (10 minutes per category), suppressed when offline or interrupted. Explicit manual retries retain the existing separate feedback rather than adding a second background notice.
+- Checked exact native targets against the decoded v23.06.30-13:39 base APK and recorded shared target mapping. Other variants and runtime behavior are unverified.
+
 ## Next stages
 
-- Mix: general archive outage notices, profile paging/error semantics (our native listing-first implementation already preserves successful Reddit listings), profile link handling, subreddit restriction UI.
+- Mix: subreddit restriction UI, remaining profile/paging differences (especially archive-only overview with a failed stream) and final audit.
 - Sync Up: collapse snapshot, banner spinner, media badge durations and rebind, hidden preview coverage; browser handoff, missing-media explanation, album peek, GIF handling, customization sheets and mature content/setup changes. Review each against existing fingerprints and settings before adopting. A new separate Hide online count patch overlaps the already selected weekly stats replacement; do not restore the redundant patch without checking coverage.
 - Outstanding source-changing revisions from prior scans are not yet accepted. Compare all remaining modified source files; then final dependency/shared-hook review.
 
-No public patch defaults changed. No build or runtime test was performed.
+Existing public patch defaults unchanged; new Fix profile links uses its upstream true default. No build or runtime test was performed.
