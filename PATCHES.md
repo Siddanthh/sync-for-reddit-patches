@@ -77,7 +77,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Hand off retired messaging to Reddit Chat | TheLastWallaby + Unified | true | Offers Reddit Chat when a private message or reply fails because Reddit retired its messaging endpoint. |
 | Handle unavailable award data | TheLastWallaby + Unified | true | Handles missing or changed award metadata without breaking listings or the awards sheet. |
 | Haptic feedback (Experimental) | Sync Up | true | Adds shaped haptics, as Android's own apps have, when you vote, save, refresh, swipe, scroll, send, or open things, each of which can be turned off. They are off until turned on in Settings > General. |
-| Hidden previews | Sync Up | true | Optional blurred NSFW previews and hidden spoiler previews; original solid cover and spoiler behavior remain default. |
+| Hidden previews | Sync Up | true | Optional blurred NSFW and spoiler previews plus thread coverage and tap-to-reveal; original behavior remains default. |
 | Hide the card dropdown button | SyncIt | true | Hides the expand button in compact layouts to give post text more room. |
 | Icon sets | Sync Up | true | Lets you choose the icons Sync draws from ten sets: Sync's own, Tabler, Lucide, Phosphor, Material Symbols, Material Design Icons, Heroicons, Fluent, Bootstrap, and Iconoir, with a preview of each. Starts on Sync's own. Votes and saves are drawn filled. |
 | Keep the feed's header when the screen changes | Sync Up | true | Restores the feed app bar after rotation and folding. |

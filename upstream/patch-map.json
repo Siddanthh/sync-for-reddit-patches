@@ -717,11 +717,12 @@
   },
   "Hidden previews": {
     "candidates": [
-      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/HiddenPreviewsPatch.kt"
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/HiddenPreviewsPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/previews/HiddenPreviews.java"
     ],
-    "implementation": "Sync Up",
+    "implementation": "Sync Up (adapted)",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/HiddenPreviewsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": ["PostThumbnailView.H", "kc/a.K", "CustomImageView.getColorFilter"]
   },
   "Hide the card dropdown button": {
     "candidates": [
