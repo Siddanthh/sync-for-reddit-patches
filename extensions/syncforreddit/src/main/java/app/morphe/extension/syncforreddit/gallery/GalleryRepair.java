@@ -267,7 +267,8 @@ public final class GalleryRepair {
         return previews != null && previews.length() > 0;
     }
 
-    private static boolean expired(String url) {
+    /** Shared with preview consumers; identifies an explicitly expired Reddit image URL. */
+    public static boolean expired(String url) {
         if (url == null || url.isEmpty()) return false;
         try {
             URI uri = new URI(url.replace("&amp;", "&"));

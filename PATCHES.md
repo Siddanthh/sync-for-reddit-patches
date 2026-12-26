@@ -138,6 +138,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Skip onboarding | sazap10 | true | Opens the main feed on first launch instead of Sync's welcome and setup screens. |
 | Skip retired media hosts | TheLastWallaby + Unified | true | Avoids failed native resolvers for retired media services; links can still open normally. |
 | Spoof client | Sync Up | true | Restores functionality of the app by using custom client ID. |
+| Slide through a gallery while peeking | Sync Up + Unified | true | Slide a held finger through a gallery with cached ordered metadata, showing the page number. |
 | Stack a link post's picture over its title in columns | Sync Up | true | Places the image above the title on link cards in multi-column feeds. |
 | Stop comments ghosting as a thread folds | Sync Up | true | Collapsing or expanding a comment draws the thread twice over for a moment, one copy sliding across the other. |
 | Stop the toolbar menus closing the app | Sync Up | true | Keeps Sync open when the sort or overflow button in the toolbar is tapped, which closes it on some devices. |

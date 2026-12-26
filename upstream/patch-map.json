@@ -1331,6 +1331,15 @@
       "Lpa/d;->t3(I)V"
     ]
   },
+  "Slide through a gallery while peeking": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/AlbumPeekPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/previews/AlbumPeek.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/AlbumPeekPatch.kt",
+    "sharedTargets": ["ImagePeekDialogFragment$f.onGlobalLayout", "ImagePeekDialogFragment.V3", "GalleryCounts", "GalleryRepair", "BaseActivity.dispatchTouchEvent"]
+  },
   "Stack a link post's picture over its title in columns": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/cards/NarrowLinkCardsPatch.kt"

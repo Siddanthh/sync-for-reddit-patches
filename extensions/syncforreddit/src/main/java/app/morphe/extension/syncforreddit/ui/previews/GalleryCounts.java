@@ -55,7 +55,7 @@ public final class GalleryCounts extends PatchedditInterceptor {
 
     @Override
     public boolean isPatchIncluded() {
-        return MediaBadges.isPatchIncluded() || GifVideos.isPatchIncluded();
+        return MediaBadges.isPatchIncluded() || GifVideos.isPatchIncluded() || AlbumPeek.isPatchIncluded();
     }
 
     @NonNull
@@ -67,7 +67,8 @@ public final class GalleryCounts extends PatchedditInterceptor {
         boolean badges = MediaBadges.isPatchIncluded() && !MediaBadges.SYNC.equals(MediaBadges.style())
                 && app.morphe.extension.syncforreddit.settings.SyncUpSettings.flag(MediaBadges.DETAILS, true);
         boolean gifs = GifVideos.isPatchIncluded();
-        if (!(host.equals("reddit.com") || host.endsWith(".reddit.com")) || (!badges && !gifs)) return response;
+        boolean peeking = AlbumPeek.enabled();
+        if (!(host.equals("reddit.com") || host.endsWith(".reddit.com")) || (!badges && !gifs && !peeking)) return response;
         final long limit = 4L * 1024 * 1024;
         ResponseBody body = response.body();
         if (!response.isSuccessful() || body == null || body.contentLength() > limit) return response;
@@ -77,7 +78,8 @@ public final class GalleryCounts extends PatchedditInterceptor {
             if (peek.contentLength() > limit) return response;
             String text = peek.string();
             if ((badges && (text.contains("\"gallery_data\"") || text.contains("\"reddit_video_preview\"")))
-                    || ((gifs || badges) && text.contains("\"mp4\""))) note(text, badges, gifs || badges);
+                    || ((gifs || badges) && text.contains("\"mp4\""))
+                    || (peeking && text.contains("\"gallery_data\""))) note(text, badges, gifs || badges, peeking);
         } catch (Exception ex) {
             Logger.printInfo(() -> "gallery counts: could not read a listing: " + ex);
         }
@@ -91,17 +93,17 @@ public final class GalleryCounts extends PatchedditInterceptor {
         if (seconds > 0) synchronized (SECONDS) { SECONDS.put(id, seconds); }
     }
 
-    static void note(String text, boolean badges, boolean gifs) throws Exception {
+    static void note(String text, boolean badges, boolean gifs, boolean peeking) throws Exception {
         Object root = text.trim().startsWith("[") ? new JSONArray(text) : new JSONObject(text);
-        walk(root, 0, new int[] { 20000 }, badges, gifs);
+        walk(root, 0, new int[] { 20000 }, badges, gifs, peeking);
     }
 
-    private static void walk(Object node, int depth, int[] remaining, boolean badges, boolean gifs) {
+    private static void walk(Object node, int depth, int[] remaining, boolean badges, boolean gifs, boolean peeking) {
         if (depth > 32 || remaining[0]-- <= 0) return;
         if (node instanceof JSONArray) {
             JSONArray array = (JSONArray) node;
             for (int at = 0; at < array.length() && remaining[0] > 0; at++)
-                walk(array.opt(at), depth + 1, remaining, badges, gifs);
+                walk(array.opt(at), depth + 1, remaining, badges, gifs, peeking);
             return;
         }
         if (!(node instanceof JSONObject)) return;
@@ -118,11 +120,12 @@ public final class GalleryCounts extends PatchedditInterceptor {
             }
         }
         if (badges && !id.isEmpty()) noteLength(object, id);
+        if (peeking && (gallery != null || object.has("crosspost_parent_list"))) GalleryPeekMetadata.note(object, id);
         if (gifs && (object.has("media_metadata") || object.has("preview"))) GifVideos.note(object, id);
         for (String key : new String[] {"data", "children", "replies", "json", "things", "crosspost_parent_list"}) {
             Object child = object.opt(key);
             if (child instanceof JSONObject || child instanceof JSONArray)
-                walk(child, depth + 1, remaining, badges, gifs);
+                walk(child, depth + 1, remaining, badges, gifs, peeking);
         }
     }
 }
