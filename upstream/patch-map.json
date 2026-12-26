@@ -506,6 +506,19 @@
       "Lc9/c;->a(Landroid/content/Context;ILorg/json/JSONObject;Ljava/util/ArrayList;IZZLjava/lang/String;)V"
     ]
   },
+  "Fix Open in browser": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/links/OpenInBrowserPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/links/OpenInBrowser.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/api/Browsers.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/links/OpenInBrowserPatch.kt",
+    "sharedTargets": [
+      "Ly7/a;->X(Landroid/content/Context;Ljava/lang/String;)V",
+      "Ly7/a;->W(Landroid/content/Context;Ljava/lang/String;)V"
+    ]
+  },
   "Fix opening albums": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/api/FixInfoEndpointPatch.kt",
@@ -722,7 +735,11 @@
     ],
     "implementation": "Sync Up (adapted)",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/HiddenPreviewsPatch.kt",
-    "sharedTargets": ["PostThumbnailView.H", "kc/a.K", "CustomImageView.getColorFilter"]
+    "sharedTargets": [
+      "PostThumbnailView.H",
+      "kc/a.K",
+      "CustomImageView.getColorFilter"
+    ]
   },
   "Hide the card dropdown button": {
     "candidates": [
@@ -855,7 +872,9 @@
     ],
     "implementation": "Sync Up (adapted)",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/MediaBadgesPatch.kt",
-    "sharedTargets": ["OkHttpRequestHook"]
+    "sharedTargets": [
+      "OkHttpRequestHook"
+    ]
   },
   "Modify login WebView": {
     "candidates": [
@@ -1000,8 +1019,8 @@
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/instagram/InstagramPatch.kt",
     "sharedTargets": [
-        "ImageViewerFragment.X3(String)",
-        "ViewerVideoDispatchPatch",
+      "ImageViewerFragment.X3(String)",
+      "ViewerVideoDispatchPatch",
       "Lpa/d;->t3(I)V",
       "Ly7/b;->b(Landroid/content/Context;Ljava/lang/String;)Z",
       "Ly7/b;->a(Lxa/d;)Ljava/lang/String;"
@@ -1015,8 +1034,8 @@
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/http/x/XPatch.kt",
     "sharedTargets": [
-        "ImageViewerFragment.X3(String)",
-        "ViewerVideoDispatchPatch",
+      "ImageViewerFragment.X3(String)",
+      "ViewerVideoDispatchPatch",
       "Lpa/d;->t3(I)V",
       "Ly7/b;->b(Landroid/content/Context;Ljava/lang/String;)Z"
     ]
@@ -1338,7 +1357,13 @@
     ],
     "implementation": "Sync Up + Unified",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/previews/AlbumPeekPatch.kt",
-    "sharedTargets": ["ImagePeekDialogFragment$f.onGlobalLayout", "ImagePeekDialogFragment.V3", "GalleryCounts", "GalleryRepair", "BaseActivity.dispatchTouchEvent"]
+    "sharedTargets": [
+      "ImagePeekDialogFragment$f.onGlobalLayout",
+      "ImagePeekDialogFragment.V3",
+      "GalleryCounts",
+      "GalleryRepair",
+      "BaseActivity.dispatchTouchEvent"
+    ]
   },
   "Stack a link post's picture over its title in columns": {
     "candidates": [

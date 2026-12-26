@@ -51,6 +51,7 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Fix links broken by Reddit's escaping | Sync Up | true | Opens a link whose address contains an underscore or other punctuation. |
 | Fix loading more comments | Sync Up + TheLastWallaby + Patcheddit + Unified | true | Loads missing comments in bounded parallel batches, preserves sort and verified parent placement, and respects rate limits. |
 | Fix OAuth rate-limit date parsing | Mix | true | Reads Reddit's rate-limit response dates on devices using non-English locales. |
+| Fix Open in browser | Sync Up + Unified | true | Prevents external web links from opening Sync again while retaining native URL rewrites, browser selection and custom-tab extras. |
 | Fix opening albums | Sync Up + ReVanced RedditSync | true | Checks the requested post ID and inherits gallery media only from a matching crosspost parent. |
 | Fix Other discussions | Mix | true | Uses Reddit search for Other discussions and applies the selected sort. |
 | Fix post thumbnails | Sync Up | true | Fixes loading post thumbnails by correcting their URLs. |
