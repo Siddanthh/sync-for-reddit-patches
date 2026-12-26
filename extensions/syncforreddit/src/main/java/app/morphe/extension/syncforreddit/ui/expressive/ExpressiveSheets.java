@@ -74,6 +74,7 @@ public final class ExpressiveSheets {
         boolean drops = ExpressiveConfig.dropdowns();
         if (!styled && !drops) return false;
         try {
+            if (styled) Spinners.watch(view, false);
             boolean top = fromTheTop(fragment);
             if (drops) {
                 // Opened from a button in the toolbar: a dropdown from that button stands in for
@@ -783,9 +784,11 @@ public final class ExpressiveSheets {
 
     /** The preview a picture opens when held in a feed, as Sync makes it. */
     public static void peekDialog(@androidx.annotation.Nullable Dialog dialog) {
-        if (dialog == null || !ExpressiveConfig.styled() || !ExpressiveConfig.dialogs) return;
+        if (dialog == null || !ExpressiveConfig.styled()) return;
         Window window = dialog.getWindow();
-        if (window != null) peek(window);
+        if (window == null) return;
+        Spinners.watch(window.getDecorView(), true);
+        if (ExpressiveConfig.dialogs) peek(window);
     }
 
     private static final String PEEK_OPTIONS = "peek_options";

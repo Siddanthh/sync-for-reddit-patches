@@ -42,7 +42,7 @@ final class WavyRing extends android.graphics.drawable.Drawable {
     @Override
     public void draw(@NonNull Canvas canvas) {
         ProgressBar progress = bar.get();
-        if (progress == null) return;
+        if (progress == null || !progress.isShown() || !progress.isAttachedToWindow()) return;
         Rect bounds = getBounds();
         float cx = bounds.exactCenterX();
         float cy = bounds.exactCenterY();
@@ -50,8 +50,11 @@ final class WavyRing extends android.graphics.drawable.Drawable {
         float amplitude = 1.6f * density;
         float radius = Math.min(bounds.width(), bounds.height()) / 2f - stroke - amplitude;
         if (radius <= 0) return;
-        int max = Math.max(1, progress.getMax());
-        float done = Math.max(0f, Math.min(1f, progress.getProgress() / (float) max));
+        int min = android.os.Build.VERSION.SDK_INT >= 26 ? progress.getMin() : 0;
+        int max = Math.max(1, progress.getMax() - min);
+        float done = Math.max(0f, Math.min(1f, (progress.getProgress() - min) / (float) max));
+        boolean animate = android.os.Build.VERSION.SDK_INT < 26
+                || android.animation.ValueAnimator.areAnimatorsEnabled();
         paint.setStrokeWidth(stroke);
         double circumference = 2 * Math.PI * radius;
         float gap = (float) Math.toDegrees((4 * density + stroke) / radius);
@@ -64,7 +67,7 @@ final class WavyRing extends android.graphics.drawable.Drawable {
         }
         if (sweep > 0.5f) {
             int waves = Math.max(3, (int) Math.round(circumference / (15 * density)));
-            double phase = (SystemClock.uptimeMillis() - started) / 1000.0 * 2;
+            double phase = animate ? (SystemClock.uptimeMillis() - started) / 1000.0 * 2 : 0;
             path.reset();
             int points = Math.max(12, Math.round(sweep * 2));
             for (int at = 0; at <= points; at++) {
@@ -78,7 +81,7 @@ final class WavyRing extends android.graphics.drawable.Drawable {
             paint.setColor(active);
             canvas.drawPath(path, paint);
         }
-        invalidateSelf();
+        if (animate && done < 1f) invalidateSelf();
     }
 
     @Override

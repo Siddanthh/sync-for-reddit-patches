@@ -149,7 +149,7 @@ private val PAGE = listOf(
         Switch("${KEY}_split_sort", "Sort as a split button",
             "The sort chip split into the sort and a menu button", true),
         Switch("${KEY}_wavy", "Wavy progress",
-            "A download's progress as a wavy line around the circle. Needs Loading indicator",
+            "A download's progress and a web page's loading bar as wavy lines. Needs Loading indicator",
             true),
         Switch("${KEY}_viewer", "Viewer controls",
             "The video's position as Material's slider, and its buttons as icon buttons", true),
