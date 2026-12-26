@@ -65,6 +65,8 @@ public final class InlineMediaRows {
 
     private static void showWhatApplies(pa.d screen) {
         int size = SyncUpSettings.number(MEDIA_SIZE, ITS_OWN_SIZE);
+        enable(screen, InlineVideoPlayback.SETTING, InlineVideoPlayback.included()
+                && SyncUpSettings.flag("sync_up_inline_comment_media", false));
         enable(screen, MAX_WIDTH, size == ITS_OWN_SIZE);
         enable(screen, FIXED_WIDTH, size == SAME_WIDTH);
         enable(screen, FIXED_HEIGHT, size == SAME_HEIGHT);
@@ -87,7 +89,7 @@ public final class InlineMediaRows {
             settings.unregisterOnSharedPreferenceChangeListener(watching);
         }
         watching = (changed, key) -> {
-            if (MEDIA_SIZE.equals(key)) {
+            if (MEDIA_SIZE.equals(key) || "sync_up_inline_comment_media".equals(key)) {
                 showWhatApplies(screen);
             }
         };

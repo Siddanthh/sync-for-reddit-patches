@@ -135,6 +135,7 @@ val inlineCommentMediaPatch = bytecodePatch(
     dependsOn(
         sharedExtensionPatch,
         inlineCommentMediaSettingsPatch,
+        inlineVideoPlaybackHooks,
         interceptHttpRequests,
         fadeDisabledRowsPatch,
         commentColumnPatch,

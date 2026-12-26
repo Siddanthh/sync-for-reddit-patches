@@ -284,6 +284,11 @@ public final class VideoPosters {
         } catch (Exception ignored) { return null; }
     }
 
+    static String imgurPlaybackSource(String link) {
+        String id = imgurId(link);
+        return id == null ? null : "https://i.imgur.com/" + id + ".mp4";
+    }
+
     private static String imgurId(String link) {
         if (link == null) return null;
         URI u = https(link);

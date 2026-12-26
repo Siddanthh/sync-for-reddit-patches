@@ -210,6 +210,17 @@ public final class InlineCommentMediaPatch {
         return room == null ? width : Math.max(room, width);
     }
 
+    /** The actual picture, excluding the reserved caption and bottom gap. */
+    static android.graphics.Rect videoBounds(nb.c span, float x, int baseline) {
+        if (!playable.contains(span)) return null;
+        int width = span.e(), height = heightOf(span);
+        Integer under = gaps.get(span);
+        int bottomGap = under == null ? 0 : under;
+        if (width <= 0 || height <= bottomGap) return null;
+        int left = Math.round(x) + centerOffset(span, width);
+        return new android.graphics.Rect(left, baseline - height, left + width, baseline - bottomGap);
+    }
+
     private static int centerOffset(nb.c span, int width) {
         return (centeredWidth(span, width) - width) / 2;
     }
@@ -942,11 +953,13 @@ public final class InlineCommentMediaPatch {
             // Drawn from the still where it is a video; the link itself is what a tap opens,
             // which is the player.
             nb.c picture = pictureOf(drawn, drawWide, drawTall, caption);
+            mb.d click = new mb.d(link);
             if (isVideo(link)) {
                 playable.add(picture);
                 if (VideoPosters.isPlaceholder(drawn)) VideoPosters.track(picture, link);
+                InlineVideoPlayback.mark(click, picture, link);
             }
-            return new Object[]{ picture, new mb.d(link) };
+            return new Object[]{ picture, click };
         } catch (Throwable ex) {
             Logger.printInfo(() -> "inline comments: could not draw " + link + ": " + ex);
             return spans;

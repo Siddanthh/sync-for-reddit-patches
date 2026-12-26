@@ -90,6 +90,15 @@ internal val inlineCommentMediaSettingsPatch = resourcePatch(
                 ),
             )
             add(
+                CHECK_BOX,
+                mapOf(
+                    "android:key" to "sync_up_inline_video_playback",
+                    "android:title" to "Play videos inline (Experimental)",
+                    "android:summary" to "Tap a visible video to play it here instead of opening the player",
+                    "android:defaultValue" to "false",
+                ),
+            )
+            add(
                 LIST,
                 mapOf(
                     "android:key" to "sync_up_inline_media_size",
