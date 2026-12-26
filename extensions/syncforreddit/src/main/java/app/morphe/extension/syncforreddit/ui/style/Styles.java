@@ -88,6 +88,10 @@ public final class Styles {
      * behind the toolbar once the page has scrolled under it.
      */
     public static void statusBand(View coordinator) {
+        if (glass()) {
+            GlassLook.statusBand(coordinator);
+            return;
+        }
         try {
             app.morphe.extension.syncforreddit.ui.expressive.ExpressiveLook.statusBand(coordinator);
         } catch (Throwable ex) {

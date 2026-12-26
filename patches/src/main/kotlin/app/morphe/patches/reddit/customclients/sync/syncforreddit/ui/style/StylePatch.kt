@@ -1,5 +1,7 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style
 
+import app.mix.patches.reddit.sync.shared.enableSyncHook
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.fabAppearanceHook
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -122,7 +124,11 @@ internal fun MutableMethod.callBeforeEachReturn(call: String) {
         .filter { it.value.opcode == Opcode.RETURN_VOID }
         .map { it.index }
         .reversed()
-    returns.forEach { addInstruction(it, call) }
+    returns.forEach { at ->
+        // Replace the old return in place: branches targeting it must not skip the hook.
+        replaceInstruction(at, call)
+        addInstruction(at + 1, "return-void")
+    }
 }
 
 /**
@@ -244,7 +250,7 @@ internal val stylePagePatch = resourcePatch(
 internal val styleHooksPatch = bytecodePatch(
     description = "Hands Sync's sheets, dialogs, floating button, and votes to the style chosen.",
 ) {
-    dependsOn(sharedExtensionPatch, stylePagePatch)
+    dependsOn(sharedExtensionPatch, stylePagePatch, fabAppearanceHook)
 
     execute {
         requireExtensionMethods(
@@ -340,10 +346,6 @@ internal val styleHooksPatch = bytecodePatch(
             "invoke-static { p0, p1 }, $STYLES->composer(Ljava/lang/Object;Landroid/view/View;)V",
         )
 
-        // The floating button, straight after Sync colors it.
-        fabIsColoredFingerprint.method.callBeforeEachReturn(
-            "invoke-static { p0 }, $STYLES->fab(Landroid/view/View;)V",
-        )
 
         // The band Sync's coordinator draws under the status bar, and behind a settings page's
         // toolbar, once the page scrolls under it: as it is colored and as it is faded.
@@ -491,5 +493,6 @@ internal val styleHooksPatch = bytecodePatch(
                 "invoke-static { p0, p1 }, $STYLES->voteColored(Landroid/view/View;Z)V",
             )
         }
+        enableSyncHook("StyleFab")
     }
 }

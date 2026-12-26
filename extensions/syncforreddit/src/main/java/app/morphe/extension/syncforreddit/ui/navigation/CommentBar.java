@@ -98,8 +98,10 @@ public final class CommentBar {
             public boolean onPreDraw() {
                 if (!bar.isAttachedToWindow()) {
                     bar.getViewTreeObserver().removeOnPreDrawListener(this);
+                    watched.remove(bar);
                     return true;
                 }
+                if (!SyncUpSettings.flag(PREFIX + "_enabled", false)) return true;
                 foot(bar);
                 String now = key();
                 if (!now.equals(dressedFor.get(bar))) {

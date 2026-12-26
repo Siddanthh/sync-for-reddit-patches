@@ -1,5 +1,7 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.fab
 
+import app.mix.patches.reddit.sync.shared.settingsRowsHook
+import app.mix.patches.reddit.sync.shared.enableSyncHook
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -31,7 +33,7 @@ val extraFabActionsPatch = bytecodePatch(
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")
 
-    dependsOn(sharedExtensionPatch, extraFabActionsSettingsPatch, syncUpActionsPatch)
+    dependsOn(sharedExtensionPatch, extraFabActionsSettingsPatch, syncUpActionsPatch, settingsRowsHook)
 
     compatibleWith(*SyncForRedditCompatible)
 
@@ -41,18 +43,6 @@ val extraFabActionsPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->$ATTACH_METHOD",
         )
 
-        // The extra actions' row, wired as any settings screen finishes loading its rows.
-        Fingerprint(
-            definingClass = "Lpa/d;",
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                instructions.count() - 1,
-                "invoke-static { p0 }, $BUTTONS_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
-            )
-        }
 
         Fingerprint(
             definingClass = EXTENSION_CLASS_DESCRIPTOR,
@@ -71,5 +61,6 @@ val extraFabActionsPatch = bytecodePatch(
             0,
             "invoke-static { p0, p2 }, $EXTENSION_CLASS_DESCRIPTOR->$ATTACH_METHOD"
         )
+        enableSyncHook("FabButtons")
     }
 }

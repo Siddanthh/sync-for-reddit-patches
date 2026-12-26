@@ -1,15 +1,14 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.nav
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.mix.patches.reddit.sync.shared.enableSyncHook
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.navigationAppearanceHook
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.fabAppearanceHook
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.settings.GatheredSettings
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.callBeforeEachReturn
-import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.style.fabIsColoredFingerprint
 import app.morphe.patches.util.requireExtensionMethods
 import org.w3c.dom.Element
 
@@ -219,7 +218,7 @@ val floatingBarPatch = bytecodePatch(
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")
 
-    dependsOn(sharedExtensionPatch, floatingBarSettingsPatch)
+    dependsOn(sharedExtensionPatch, floatingBarSettingsPatch, navigationAppearanceHook, fabAppearanceHook)
 
     compatibleWith(*SyncForRedditCompatible)
 
@@ -230,27 +229,6 @@ val floatingBarPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->alone(Landroid/view/View;)V",
         )
 
-        // Every floating button as Sync paints it, so one on a screen with no bar, such as the
-        // inbox, is round and glass as the one beside the bar is.
-        fabIsColoredFingerprint.method.callBeforeEachReturn(
-            "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->alone(Landroid/view/View;)V",
-        )
-
-        // At the end of the method that paints the bar, which runs as it is built and again
-        // whenever the theme or the settings change. Its single return is reached by every path.
-        // The same, on the rail tablet mode draws down the side instead.
-        railDressesItselfFingerprint.method.apply {
-            addInstruction(
-                instructions.lastIndex,
-                "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$RAIL_METHOD",
-            )
-        }
-
-        bottomBarDressesItselfFingerprint.method.apply {
-            addInstruction(
-                instructions.lastIndex,
-                "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$DRESS_METHOD",
-            )
-        }
+        enableSyncHook("FloatingBar")
     }
 }

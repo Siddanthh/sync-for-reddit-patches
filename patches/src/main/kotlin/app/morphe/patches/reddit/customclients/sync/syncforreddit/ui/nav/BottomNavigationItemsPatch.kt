@@ -1,5 +1,8 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.nav
 
+import app.mix.patches.reddit.sync.shared.settingsRowsHook
+import app.mix.patches.reddit.sync.shared.enableSyncHook
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.navigationAppearanceHook
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -12,6 +15,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.reddit.customclients.sync.SyncForRedditCompatible
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.extension.sharedExtensionPatch
 import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.actions.syncUpActionsPatch
+import app.morphe.patches.util.requireExtensionMethods
 import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val BUTTONS_CLASS_DESCRIPTOR =
@@ -49,39 +53,21 @@ val bottomNavigationItemsPatch = bytecodePatch(
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")
 
-    dependsOn(sharedExtensionPatch, bottomNavigationItemsSettingsPatch, syncUpActionsPatch)
+    dependsOn(sharedExtensionPatch, bottomNavigationItemsSettingsPatch, syncUpActionsPatch, settingsRowsHook, navigationAppearanceHook)
 
     compatibleWith(*SyncForRedditCompatible)
 
     execute {
-        // The rows choosing the bars' buttons, wired as any settings screen finishes loading.
-        Fingerprint(
-            definingClass = "Lpa/d;",
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                instructions.count() - 1,
-                "invoke-static { p0 }, $BUTTONS_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
-            )
-        }
+        requireExtensionMethods(
+            "$EXTENSION_CLASS_DESCRIPTOR->$ATTACH_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->$BADGES_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->$CLAIMED_METHOD",
+            "$BUTTONS_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
+        )
 
         REACHED_ON_THE_BAR.forEach { (what, fingerprint: Fingerprint) ->
             if (fingerprint.method.accessFlags and AccessFlags.PUBLIC.value == 0) {
                 throw PatchException("The navigation bar's $what cannot be reached from outside Material")
-            }
-        }
-
-        // Called at the end, where the bar is dressed and the app has already taken off whatever
-        // it did not want. Both methods hold a single return that every path reaches, so nothing
-        // can branch over the call.
-        listOf(bottomBarDressesItselfFingerprint, railDressesItselfFingerprint).forEach {
-            it.method.apply {
-                addInstruction(
-                    instructions.lastIndex,
-                    "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$ATTACH_METHOD",
-                )
             }
         }
 
@@ -124,5 +110,6 @@ val bottomNavigationItemsPatch = bytecodePatch(
                 ExternalLabel("sync_answers_it", getInstruction(0)),
             )
         }
+        enableSyncHook("NavButtons")
     }
 }

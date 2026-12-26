@@ -34,6 +34,12 @@ public final class SyncHooks {
     public static boolean useProblemSettings() { return false; }
     public static boolean useInstagramSettings() { return false; }
     public static boolean useXSettings() { return false; }
+    public static boolean useNavButtons() { return false; }
+    public static boolean useFloatingBar() { return false; }
+    public static boolean useStyleFab() { return false; }
+    public static boolean useFabButtons() { return false; }
+    public static boolean useCommentBar() { return false; }
+    public static boolean useNavigationPill() { return false; }
     public static boolean useMirrors() { return false; }
     public static boolean useFeeds() { return false; }
 
@@ -61,6 +67,30 @@ public final class SyncHooks {
         if (useProblemSettings()) ProblemSettings.settle(screen);
         if (useInstagramSettings()) InstagramSettings.settle(screen);
         if (useXSettings()) XSettings.settle(screen);
+        if (useNavButtons()) app.morphe.extension.syncforreddit.ui.nav.NavButtons.settle(screen);
+        if (useFabButtons()) app.morphe.extension.syncforreddit.ui.fab.FabButtons.settle(screen);
+        if (useCommentBar()) app.morphe.extension.syncforreddit.ui.navigation.CommentBar.settle(screen);
+        if (useNavigationPill()) app.morphe.extension.syncforreddit.ui.navigation.PillButtons.settle(screen);
+    }
+
+    public static void bottomDressed(android.view.View bar) {
+        if (useNavButtons()) app.morphe.extension.syncforreddit.ui.nav.BottomNavigationItems.attach(bar);
+        if (useFloatingBar()) app.morphe.extension.syncforreddit.ui.nav.FloatingBar.dress(bar);
+    }
+
+    public static void railDressed(android.view.View bar) {
+        if (useNavButtons()) app.morphe.extension.syncforreddit.ui.nav.BottomNavigationItems.attach(bar);
+        if (useFloatingBar()) app.morphe.extension.syncforreddit.ui.nav.FloatingBar.dressRail(bar);
+    }
+
+    public static void fabColored(android.view.View button) {
+        if (useStyleFab()) app.morphe.extension.syncforreddit.ui.style.Styles.fab(button);
+        if (useFloatingBar()) app.morphe.extension.syncforreddit.ui.nav.FloatingBar.alone(button);
+    }
+
+    public static void commentsShown(Object fragment, android.view.View view) {
+        if (useCommentBar()) app.morphe.extension.syncforreddit.ui.navigation.CommentBar.commentsShown(fragment, view);
+        if (useNavigationPill()) app.morphe.extension.syncforreddit.ui.navigation.NavigationPill.commentsShown(fragment, view);
     }
 
     public static boolean archived(xa.d post) {

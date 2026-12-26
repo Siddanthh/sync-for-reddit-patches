@@ -1,5 +1,8 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.navigation
 
+import app.mix.patches.reddit.sync.shared.settingsRowsHook
+import app.mix.patches.reddit.sync.shared.enableSyncHook
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.commentNavigationHook
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
@@ -182,13 +185,14 @@ val commentBarPatch = bytecodePatch(
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")
 
-    dependsOn(sharedExtensionPatch, commentBarSettingsPatch)
+    dependsOn(sharedExtensionPatch, commentBarSettingsPatch, settingsRowsHook, commentNavigationHook)
 
     compatibleWith(*SyncForRedditCompatible)
 
     execute {
         requireExtensionMethods(
             "$EXTENSION_CLASS_DESCRIPTOR->$DRESS_METHOD",
+            "$EXTENSION_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
             "$EXTENSION_CLASS_DESCRIPTOR->$COMMENTS_METHOD",
             "$EXTENSION_CLASS_DESCRIPTOR->$ANIMATE_IN_METHOD",
         )
@@ -244,27 +248,7 @@ val commentBarPatch = bytecodePatch(
             """,
         )
 
-        // The order's row, wired as any settings screen finishes loading its rows.
-        Fingerprint(
-            definingClass = "Lpa/d;",
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                instructions.count() - 1,
-                "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
-            )
-        }
+        enableSyncHook("CommentBar")
 
-        // A thread as it is given its view, for Top and Refresh to find their thread by.
-        mutableClassDefBy(COMMENTS_FRAGMENT).methods.singleOrNull {
-            it.name == "o2" && it.returnType == "V" &&
-                it.parameterTypes.map { type -> type.toString() } ==
-                listOf("Landroid/view/View;", "Landroid/os/Bundle;")
-        }?.addInstructions(
-            0,
-            "invoke-static { p0, p1 }, $EXTENSION_CLASS_DESCRIPTOR->$COMMENTS_METHOD",
-        ) ?: throw PatchException("The comments have no onViewCreated")
     }
 }

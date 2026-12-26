@@ -31,8 +31,6 @@ private const val EXTENSION_CLASS_DESCRIPTOR =
 private const val WATCH_METHOD = "watch(Landroid/app/Application;)V"
 private const val CHIP_METHOD = "chip(Landroid/view/View;)V"
 private const val CHOSEN_CHIP_METHOD = "chosenChip(Landroid/view/View;)V"
-private const val STATUS_METHOD = "statusBand(Landroid/view/View;)V"
-
 private const val SHEETS = "Lapp/morphe/extension/syncforreddit/ui/glass/GlassSheets;"
 
 private const val DIALOGS = "Lapp/morphe/extension/syncforreddit/ui/glass/GlassDialogs;"
@@ -41,8 +39,6 @@ private const val VOTES = "Lapp/morphe/extension/syncforreddit/ui/glass/GlassVot
 
 private const val MATERIAL_CHIP = "Lcom/google/android/material/chip/Chip;"
 private const val CONTENT_CHIP = "Lcom/laurencedawson/reddit_sync/ui/views/responsive/chips/ContentChip;"
-private const val COORDINATOR =
-    "Lcom/laurencedawson/reddit_sync/ui/views/transparent_status/CustomCoordinatorLayout;"
 
 /** Where Sync colors one of its chips: `ContentChip.l0(Z)V`, which hands Material its colors. */
 private val chipIsColoredFingerprint = Fingerprint(
@@ -86,22 +82,6 @@ private val chosenChipIsColoredFingerprint = Fingerprint(
     definingClass = CONTENT_CHIP,
     name = "n0",
     parameters = listOf("Z"),
-    returnType = "V",
-)
-
-/** Where Sync's coordinator colors the band it draws under the status bar. */
-private val statusBandIsColoredFingerprint = Fingerprint(
-    definingClass = COORDINATOR,
-    name = "n0",
-    parameters = emptyList(),
-    returnType = "V",
-)
-
-/** Where it fades that band in or out as the header scrolls. */
-private val statusBandIsFadedFingerprint = Fingerprint(
-    definingClass = COORDINATOR,
-    name = "l0",
-    parameters = listOf("F"),
     returnType = "V",
 )
 
@@ -506,7 +486,6 @@ val glassLookPatch = bytecodePatch(
             "$EXTENSION_CLASS_DESCRIPTOR->flairColor(Landroid/view/View;Ljava/lang/String;)V",
             "$EXTENSION_CLASS_DESCRIPTOR->flair(Landroid/view/View;)V",
             "$EXTENSION_CLASS_DESCRIPTOR->indentLine(Landroid/graphics/Canvas;FFFFLandroid/graphics/Paint;)V",
-            "$EXTENSION_CLASS_DESCRIPTOR->$STATUS_METHOD",
             "$VOTES->tapped(Landroid/view/View;)V",
         )
 
@@ -607,13 +586,6 @@ val glassLookPatch = bytecodePatch(
             """)
         }
 
-        // The band Sync's coordinator draws under the status bar, as it is colored and as it is
-        // faded in with the header scrolling away. Both set the paints' opacity afresh.
-        listOf(statusBandIsColoredFingerprint, statusBandIsFadedFingerprint).forEach {
-            it.method.callBeforeEachReturn(
-                "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$STATUS_METHOD",
-            )
-        }
 
 
         // A vote on a card, the moment it is tapped: Sync plays its flash first and votes

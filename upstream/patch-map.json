@@ -114,7 +114,11 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/BottomNavigationItemsPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/main/SyncBottomNavigationView;->R()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/main/SyncNavigationRailView;->Z()V"
+    ]
   },
   "Clone Sync app": {
     "candidates": [
@@ -186,7 +190,10 @@
     ],
     "implementation": "Sync Up + Unified",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/CommentBarPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V",
+      "Lcom/laurencedawson/reddit_sync/ui/fragments/CommentsFragment;->o2(Landroid/view/View;Landroid/os/Bundle;)V"
+    ]
   },
   "Diagnostics and crash logging": {
     "candidates": [
@@ -271,7 +278,12 @@
     ],
     "implementation": "Sync Up + Unified",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/expressive/ExpressiveLookPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/ui/views/monet/MonetFab;->O()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/transparent_status/CustomCoordinatorLayout;->n0()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/transparent_status/CustomCoordinatorLayout;->l0(F)V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/comments/a;->c(Landroid/graphics/Canvas;)V"
+    ]
   },
   "Filter comments": {
     "candidates": [
@@ -616,7 +628,11 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/nav/FloatingBarPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/ui/views/main/SyncBottomNavigationView;->R()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/main/SyncNavigationRailView;->Z()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/monet/MonetFab;->O()V"
+    ]
   },
   "Gather this bundle's settings in one place": {
     "candidates": [
@@ -640,7 +656,12 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/glass/GlassLookPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lcom/laurencedawson/reddit_sync/ui/views/monet/MonetFab;->O()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/transparent_status/CustomCoordinatorLayout;->n0()V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/transparent_status/CustomCoordinatorLayout;->l0(F)V",
+      "Lcom/laurencedawson/reddit_sync/ui/views/comments/a;->c(Landroid/graphics/Canvas;)V"
+    ]
   },
   "Hacker News Feed": {
     "candidates": [
@@ -837,7 +858,8 @@
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/fab/ExtraFabActionsPatch.kt",
     "sharedTargets": [
-      "Lcom/laurencedawson/reddit_sync/ui/views/posts/PostsFab;->Q(ILjava/lang/String;)V"
+      "Lcom/laurencedawson/reddit_sync/ui/views/posts/PostsFab;->Q(ILjava/lang/String;)V",
+      "Lpa/d;->t3(I)V"
     ]
   },
   "More theme colors": {
@@ -870,7 +892,10 @@
     ],
     "implementation": "Sync Up",
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/navigation/NavigationPillPatch.kt",
-    "sharedTargets": []
+    "sharedTargets": [
+      "Lpa/d;->t3(I)V",
+      "Lcom/laurencedawson/reddit_sync/ui/fragments/CommentsFragment;->o2(Landroid/view/View;Landroid/os/Bundle;)V"
+    ]
   },
   "Offer reasons when reporting": {
     "candidates": [

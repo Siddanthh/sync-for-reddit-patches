@@ -1,5 +1,8 @@
 package app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.navigation
 
+import app.mix.patches.reddit.sync.shared.settingsRowsHook
+import app.mix.patches.reddit.sync.shared.enableSyncHook
+import app.morphe.patches.reddit.customclients.sync.syncforreddit.ui.commentNavigationHook
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -229,7 +232,7 @@ val navigationPillPatch = bytecodePatch(
     dependsOn(app.unified.credits.attributionPatch)
     category("5. Interface")
 
-    dependsOn(sharedExtensionPatch, navigationPillSettingsPatch)
+    dependsOn(sharedExtensionPatch, navigationPillSettingsPatch, settingsRowsHook, commentNavigationHook)
 
     compatibleWith(*SyncForRedditCompatible)
 
@@ -279,18 +282,6 @@ val navigationPillPatch = bytecodePatch(
             throw PatchException("$POST_HOLDER has no way to its feed's callback")
         }
 
-        // The buttons' row, wired as any settings screen finishes loading its rows.
-        Fingerprint(
-            definingClass = "Lpa/d;",
-            name = "t3",
-            parameters = listOf("I"),
-            returnType = "V",
-        ).method.apply {
-            addInstructions(
-                instructions.count() - 1,
-                "invoke-static { p0 }, $BUTTONS_CLASS_DESCRIPTOR->settle(Lpa/d;)V",
-            )
-        }
 
         // Before any window exists, so the first screen opened is watched too.
         applicationStartsFingerprint.method.addInstruction(
@@ -298,15 +289,6 @@ val navigationPillPatch = bytecodePatch(
             "invoke-static { p0 }, $EXTENSION_CLASS_DESCRIPTOR->$WATCH_METHOD",
         )
 
-        // A post's comments, as they are given their view: onViewCreated, at index 0, which
-        // nothing branches over, with the fragment and the view it was handed.
-        mutableClassDefBy(COMMENTS_FRAGMENT).methods.singleOrNull {
-            it.name == "o2" && it.returnType == "V" &&
-                it.parameterTypes.map { type -> type.toString() } ==
-                listOf("Landroid/view/View;", "Landroid/os/Bundle;")
-        }?.addInstructions(
-            0,
-            "invoke-static { p0, p1 }, $EXTENSION_CLASS_DESCRIPTOR->$COMMENTS_METHOD",
-        ) ?: throw PatchException("The comments have no onViewCreated")
+        enableSyncHook("NavigationPill")
     }
 }
