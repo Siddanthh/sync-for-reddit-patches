@@ -311,6 +311,97 @@ public final class GalleryRepair {
         return changed;
     }
 
+    /** A Reddit gallery whose ordered items or metadata have been stripped. */
+    public static boolean strippedGallery(JSONObject post) {
+        if (post == null) return false;
+        String id = post.optString("id");
+        if (!id.matches("[a-z0-9]{1,13}")) return false;
+        try {
+            URI uri = new URI(post.optString("url"));
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getRawUserInfo() != null
+                    || !("www.reddit.com".equalsIgnoreCase(host) || "reddit.com".equalsIgnoreCase(host))
+                    || (uri.getPort() != -1 && uri.getPort() != 443)
+                    || !(("/gallery/" + id).equals(uri.getPath())
+                         || ("/gallery/" + id + "/").equals(uri.getPath()))) return false;
+        } catch (java.net.URISyntaxException ex) {
+            return false;
+        }
+        JSONObject gallery = post.optJSONObject("gallery_data");
+        JSONArray items = gallery == null ? null : gallery.optJSONArray("items");
+        JSONObject meta = post.optJSONObject("media_metadata");
+        return items == null || items.length() == 0 || meta == null || meta.length() == 0;
+    }
+
+    /**
+     * Sync Up (RashKash103/sync-up, a08ec781): recover stripped gallery metadata from
+     * the already fetched archive post. Independent of the failed-image repair toggle:
+     * this is called only by archive recovery. No additional network requests.
+     */
+    public static boolean restoreArchivedGallery(JSONObject post, JSONObject archived) throws JSONException {
+        if (!strippedGallery(post) || archived == null
+                || !post.optString("id").equals(archived.optString("id"))) return false;
+        JSONObject archiveGallery = archived.optJSONObject("gallery_data");
+        JSONObject archiveMeta = archived.optJSONObject("media_metadata");
+        JSONObject liveGallery = post.optJSONObject("gallery_data");
+        JSONObject liveMeta = post.optJSONObject("media_metadata");
+        JSONArray liveItems = liveGallery == null ? null : liveGallery.optJSONArray("items");
+        boolean preserveOrder = liveItems != null && liveItems.length() != 0;
+        JSONArray items = preserveOrder ? liveItems
+                : archiveGallery == null ? null : archiveGallery.optJSONArray("items");
+        if (items == null || items.length() == 0) return false;
+
+        JSONObject keptMeta = liveMeta == null ? new JSONObject() : new JSONObject(liveMeta.toString());
+        JSONArray keptItems = new JSONArray();
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            String mediaId = item == null ? "" : item.optString("media_id");
+            if (!MEDIA_ID.matcher(mediaId).matches()) {
+                if (preserveOrder) return false;
+                continue;
+            }
+            JSONObject live = keptMeta.optJSONObject(mediaId);
+            JSONObject entry = live != null && readable(live) ? live
+                    : archiveEntry(mediaId, archiveMeta == null ? null : archiveMeta.optJSONObject(mediaId));
+            if (entry == null) {
+                // Do not discard any item belonging to an existing native ordered list.
+                if (preserveOrder) return false;
+                continue;
+            }
+            keptMeta.put(mediaId, entry);
+            keptItems.put(item);
+        }
+        if (keptItems.length() == 0) return false;
+        JSONObject gallery = liveGallery != null ? new JSONObject(liveGallery.toString())
+                : archiveGallery != null ? new JSONObject(archiveGallery.toString()) : new JSONObject();
+        gallery.put("items", keptItems);
+        post.put("is_gallery", true);
+        post.put("gallery_data", gallery);
+        post.put("media_metadata", keptMeta);
+        return true;
+    }
+
+    private static JSONObject archiveEntry(String id, JSONObject entry) throws JSONException {
+        if (entry == null || !"valid".equals(entry.optString("status", "valid"))) return null;
+        JSONObject source = entry.optJSONObject("s");
+        if (source == null) return null;
+        // Retain genuine animation metadata, not a guessed still image.
+        if (source.has("mp4")) return !source.optString("mp4").isEmpty() ? new JSONObject(entry.toString()) : null;
+        String mime = entry.optString("m");
+        if ("Image".equals(entry.optString("e", "Image"))
+                && ("image/jpeg".equals(mime) || "image/png".equals(mime)
+                    || "image/webp".equals(mime) || "image/jpg".equals(mime))) {
+            String url = "https://i.redd.it/" + id + "." + mime.substring(6);
+            JSONObject still = new JSONObject(source.toString()).put("u", url);
+            return new JSONObject(entry.toString()).put("s", still)
+                    .put("p", new JSONArray().put(new JSONObject(still.toString())));
+        }
+        JSONArray previews = entry.optJSONArray("p");
+        JSONObject first = previews == null ? null : previews.optJSONObject(0);
+        return first != null && !first.optString("u").isEmpty() && !source.optString("u").isEmpty()
+                ? new JSONObject(entry.toString()) : null;
+    }
+
     /** @return An entry for the picture behind the id, or nothing where it cannot be found. */
     private static JSONObject lookFor(String mediaId, Probe probe) {
         if (!MEDIA_ID.matcher(mediaId).matches()) {

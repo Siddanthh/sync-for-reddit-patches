@@ -112,11 +112,11 @@ public abstract class BaseFixRedgifsApiPatch extends PatchedditInterceptor {
     /**
      * Redgifs does not say that a token has stopped being usable, and it has not been
      * consistent about how it turns one down, so anything short of success is worth one attempt
-     * with a new token. The exception is a gif that is simply not there, which a new token
-     * would not conjure up.
+     * with a new token. A missing (404) or deleted (410) GIF cannot be restored by a new token.
      */
     private static boolean worthAnotherToken(Response response) {
         return !response.isSuccessful()
-                && response.code() != HttpURLConnection.HTTP_NOT_FOUND;
+                && response.code() != HttpURLConnection.HTTP_NOT_FOUND
+                && response.code() != HttpURLConnection.HTTP_GONE;
     }
 }

@@ -14,6 +14,7 @@ import android.util.Log;
 import app.mix.extension.syncforreddit.media.preview.PostPreviews;
 import app.mix.extension.syncforreddit.media.providers.ImgurMedia;
 import app.mix.extension.syncforreddit.shared.RedditListings;
+import app.morphe.extension.syncforreddit.gallery.GalleryRepair;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -142,7 +143,9 @@ final class DeletedPostRestorer {
             if (children == null) return body;
             List<JSONObject> removed = new ArrayList<>();
             List<JSONObject> authorless = new ArrayList<>();
+            List<JSONObject> strippedGalleries = new ArrayList<>();
             List<String> missing = new ArrayList<>();
+            boolean galleryNeedsNativeParse = false;
             for (int i = 0; i < children.length(); i++) {
                 JSONObject item = children.optJSONObject(i);
                 JSONObject post = item == null || !"t3".equals(item.optString("kind"))
@@ -151,17 +154,25 @@ final class DeletedPostRestorer {
                 String id = post == null ? "" : post.optString("id");
                 if (id.isEmpty()) continue;
                 if (reason == null || feed == null) {
-                    if (!deletedAuthor(post) || reason != null) continue;
-                    authorless.add(post);
+                    boolean gallery = reason == null && feed != null && GalleryRepair.strippedGallery(post);
+                    boolean author = reason == null && deletedAuthor(post);
+                    if (!gallery && !author) continue;
+                    if (gallery) strippedGalleries.add(post);
+                    if (author) authorless.add(post);
                 } else {
                     RemovalIndicator.remember(id, reason);
                     if (!UndeleteSettings.allows(reason, feed)) continue;
                     removed.add(post);
                 }
-                if (!isCached("t3_" + id)) missing.add(id);
+                if (!isCached("t3_" + id)) {
+                    missing.add(id);
+                    galleryNeedsNativeParse |= GalleryRepair.strippedGallery(post);
+                }
             }
-            if (removed.isEmpty() && authorless.isEmpty()) return body;
-            if (defer && !missing.isEmpty()) {
+            if (removed.isEmpty() && authorless.isEmpty() && strippedGalleries.isEmpty()) return body;
+            // Gallery rows need native parsing of the complete listing, not the lazy
+            // updater's limited set of display columns.
+            if (defer && !galleryNeedsNativeParse && !missing.isEmpty()) {
                 listing.put(LazyFeedRestore.FEED, feed);
                 listing.put(LazyFeedRestore.AGENT, userAgent);
                 listing.put(LazyFeedRestore.IDS, new JSONArray(missing));
@@ -197,6 +208,10 @@ final class DeletedPostRestorer {
             for (JSONObject post : authorless) {
                 JSONObject archived = lookup("t3_" + post.optString("id"));
                 if (archived != null) changed |= fillAuthor(post, archived);
+            }
+            for (JSONObject post : strippedGalleries) {
+                JSONObject archived = lookup("t3_" + post.optString("id"));
+                changed |= GalleryRepair.restoreArchivedGallery(post, archived);
             }
             return changed || listing.has(LazyFeedRestore.FEED) ? listing.toString() : body;
         } catch (Exception error) {
@@ -297,9 +312,15 @@ final class DeletedPostRestorer {
                 changed |= ArchiveMedia.stripKnown(post);
                 ArchiveMedia.schedule(post, userAgent);
             }
-            if (id.isEmpty() || !deletedAuthor(post)) return changed;
+            boolean gallery = GalleryRepair.strippedGallery(post);
+            boolean author = deletedAuthor(post);
+            if (id.isEmpty() || (!gallery && !author)) return changed;
             JSONObject archived = postById(id, userAgent);
-            return archived != null && fillAuthor(post, archived) || changed;
+            if (archived != null) {
+                if (gallery) changed |= GalleryRepair.restoreArchivedGallery(post, archived);
+                if (author) changed |= fillAuthor(post, archived);
+            }
+            return changed;
         }
         if (id.isEmpty()) return false;
         RemovalIndicator.remember(id, reason);
@@ -323,8 +344,13 @@ final class DeletedPostRestorer {
             }
         }
         changed |= clearLinkPostNotice(post);
+        boolean strippedGallery = GalleryRepair.strippedGallery(post);
+        if (strippedGallery) changed |= GalleryRepair.restoreArchivedGallery(post, archived);
         for (String field : new String[]{"preview", "gallery_data", "media_metadata",
                 "media", "secure_media", "post_hint", "is_gallery"}) {
+            // Do not independently copy the two halves of a stripped gallery.
+            if (strippedGallery && ("gallery_data".equals(field) || "media_metadata".equals(field)
+                    || "is_gallery".equals(field))) continue;
             if ((post.isNull(field) || !post.has(field)) && archived.has(field)
                     && !archived.isNull(field)) {
                 post.put(field, archived.get(field));

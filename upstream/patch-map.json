@@ -400,6 +400,7 @@
       "revanced-redditsync/tests/app/revanced/extension/syncforreddit/FixRedgifsApiPatch.java",
       "revanced-redditsync/upstream/revanced-patches-v6.1.0/extensions/syncforreddit/src/main/java/app/revanced/extension/syncforreddit/FixRedgifsApiPatch.java",
       "revanced-redditsync/upstream/revanced-patches-v6.1.0/patches/src/main/kotlin/app/revanced/patches/reddit/customclients/sync/syncforreddit/fix/redgifs/FixRedgifsApiPatch.kt",
+      "sync-up/extensions/shared/library/src/main/java/app/morphe/extension/shared/fixes/redgifs/BaseFixRedgifsApiPatch.java",
       "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/FixRedgifsApiPatch.java",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/FixRedgifsApiPatch.kt",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/redgifs/FixRedgifsApiPatch.kt"
@@ -1044,6 +1045,7 @@
   },
   "Repair a gallery Reddit says has failed": {
     "candidates": [
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/http/undelete/UndeleteRedditPatch.java (shared gallery JSON normalization)",
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/gallery/RepairGalleryPatch.kt"
     ],
     "implementation": "Sync Up",
@@ -1081,6 +1083,7 @@
   },
   "Restore deleted content": {
     "candidates": [
+      "mix-patches/extensions/reddit/sync/src/main/java/app/mix/extension/syncforreddit/restore/RestoreCommentInterceptor.java (manual recovery feedback)",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/cosmetics/RemovalIndicatorPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/restore/RestoreDeletedContentPatch.kt",
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/upstream/humzakh/fix/ultra/RestoreCommentPatch.kt",

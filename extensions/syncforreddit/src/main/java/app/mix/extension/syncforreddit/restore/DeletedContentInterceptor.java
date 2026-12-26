@@ -8,11 +8,16 @@
 
 package app.mix.extension.syncforreddit.restore;
 
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.widget.Toast;
 import android.util.Log;
 import androidx.annotation.NonNull;
 
 import app.mix.extension.reddit.ArchiveResponseCache;
+import app.mix.extension.reddit.ArcticShiftRateLimit;
 import app.mix.extension.reddit.Diagnostics;
 import app.morphe.extension.shared.Utils;
 
@@ -33,8 +38,22 @@ public final class DeletedContentInterceptor implements Interceptor {
     private static final String LOG_TAG = "MixThreadRestore";
     private static final String MORE_CHILDREN = "/api/morechildren";
     private static final long AUTHOR_SCAN_BYTES = 1L << 20;
+    private static long lastManualFailure = -5000L;
     // A deleted account's name field, whatever spacing the JSON uses. Text that only mentions it doesn't match.
     private static final Pattern DELETED_AUTHOR = Pattern.compile("\"author\"\\s*:\\s*\"\\[deleted\\]\"");
+
+    private static synchronized void manualFailure() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastManualFailure < 5000L) return;
+        lastManualFailure = now;
+        Context context = Utils.getContext();
+        if (context == null) return;
+        String message = ArcticShiftRateLimit.isThrottled()
+                ? "Arctic Shift rate-limited. Try again later."
+                : "Could not restore comment. Archive copy unavailable or request failed.";
+        new Handler(Looper.getMainLooper()).post(
+                () -> Toast.makeText(context, message, Toast.LENGTH_LONG).show());
+    }
 
     public static OkHttpClient.Builder install(OkHttpClient.Builder builder) {
         for (Interceptor existing : builder.interceptors()) {
@@ -76,6 +95,11 @@ public final class DeletedContentInterceptor implements Interceptor {
                 return jsonResponse(request, new org.json.JSONObject()
                         .put("data", new org.json.JSONArray().put(nativeRecord)).toString());
             } catch (Exception failure) {
+                // Mix's new error feedback, adapted to our shared manual/automatic archive
+                // client. Do not install the upstream second interceptor or retry again.
+                if (!chain.call().isCanceled() && !Thread.currentThread().isInterrupted()) {
+                    manualFailure();
+                }
                 throw new IOException("Comment recovery failed", failure);
             }
         }

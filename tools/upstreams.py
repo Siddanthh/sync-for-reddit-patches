@@ -49,7 +49,12 @@ def impact_index():
     siblings = collections.defaultdict(set)
     targets = collections.defaultdict(set)
     for title, info in read(DATA / "patch-map.json").items():
-        for path in info["candidates"]:
+        for candidate in info["candidates"]:
+            # Candidate entries may carry human-readable notes. A repository-only
+            # note is not a file path and cannot be assigned a sibling directory.
+            path = re.sub(r" \([^\n]*\)$", "", candidate)
+            if "/" not in path:
+                continue
             direct[path].add(title)
             siblings[path.rsplit("/", 1)[0]].add(title)
         targets[title].update(info["sharedTargets"])
