@@ -1159,6 +1159,33 @@
       "GalleryCounts"
     ]
   },
+  "Say why media is missing": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/missing/MissingMediaPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/MissingMedia.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/MissingAlbums.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/Cause.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/Asking.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/ImgurCause.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/RedditCause.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/RedgifsCause.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/missing/StreamableCause.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/missing/MissingMediaPatch.kt",
+    "sharedTargets": [
+      "galleryResponseFingerprint",
+      "GalleryRepair.process",
+      "ImageViewerFragment.q4(String,int)",
+      "ImagePeekDialogFragment.X3(String,int)",
+      "ImageViewerFragment.X3(String)",
+      "ImageViewerFragment.J4(String)",
+      "ImagePeekDialogFragment.V3(String)",
+      "MultiImageActivity.y1()",
+      "FixRedgifsApiPatch",
+      "MediaFallbackInterceptor"
+    ]
+  },
   "Send a message without a subject": {
     "candidates": [
       "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/fix/messages/SendWithoutSubjectPatch.kt"

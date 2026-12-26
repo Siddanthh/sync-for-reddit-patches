@@ -257,6 +257,10 @@ public final class MediaFallbackInterceptor implements Interceptor {
             }
         }
         if (archive == null) {
+            if (imgurUnavailable || (reddit && response.code() == 404)) {
+                app.morphe.extension.syncforreddit.ui.missing.MissingMedia.noteUnavailable(
+                        original, imgurUnavailable, WaybackArchive.confirmedMiss(original));
+            }
             if (reddit && response.code() == 404 && WaybackArchive.confirmedMiss(original)) {
                 ArchiveMedia.markMissing(request.url().toString());
             } else if (reddit) {

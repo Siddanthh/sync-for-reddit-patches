@@ -64,7 +64,9 @@ public class FixRedgifsApiPatch extends BaseFixRedgifsApiPatch {
             return emulateRemoteAddressResponse(request);
         }
 
-        return super.doIntercept(chain);
+        Response answer = super.doIntercept(chain);
+        app.morphe.extension.syncforreddit.ui.missing.MissingMedia.observeRedgifs(answer);
+        return answer;
     }
 
     private static Response emulateRemoteAddressResponse(Request request) {

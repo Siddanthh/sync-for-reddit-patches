@@ -93,6 +93,12 @@ public final class GalleryRepair {
      *
      * @return What Sync should parse: the response it was given, or a mended copy of it.
      */
+    public static String process(String response) {
+        String repaired = repair(response);
+        app.morphe.extension.syncforreddit.ui.missing.MissingAlbums.read(repaired);
+        return repaired;
+    }
+
     public static String repair(String response) {
         if (!isPatchIncluded() || response == null || response.isEmpty()) {
             return response;
