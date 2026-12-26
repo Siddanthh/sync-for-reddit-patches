@@ -178,6 +178,7 @@ public class AddArchiveLinksPatch {
 
     private static MaterialRow row(Context context, int icon, String title, String archive, String url) {
         MaterialRow row = new MaterialRow(context);
+        row.setTag(WAYBACK_MACHINE.equals(archive) ? "sync_up_post_menu_wayback" : "sync_up_post_menu_archive_today");
         if (icon != 0) {
             row.d(icon);
         }

@@ -100,6 +100,37 @@
     "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/pictures/PhotoPickerPatch.kt",
     "sharedTargets": []
   },
+  "Choose swipe actions in one sheet": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/swipe/SwipeChoicesPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/swipe/SwipeChoices.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/swipe/SwipeChoicesPatch.kt",
+    "sharedTargets": [
+      "SyncHooks.settle",
+      "androidx.preference.ListPreference",
+      "post_navigation_first/second/third",
+      "comment_navigation_first/second/third"
+    ]
+  },
+  "Choose the post menu's rows": {
+    "candidates": [
+      "sync-up/patches/src/main/kotlin/app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/sheet/PostMenuPatch.kt",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/sheet/PostMenu.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/settings/ButtonsEditor.java",
+      "sync-up/extensions/syncforreddit/src/main/java/app/morphe/extension/syncforreddit/ui/expressive/ButtonsSheet.java"
+    ],
+    "implementation": "Sync Up + Unified",
+    "local": "app/morphe/patches/reddit/customclients/sync/syncforreddit/ui/sheet/PostMenuPatch.kt",
+    "sharedTargets": [
+      "PostMoreBottomSheetFragment.o2(View,Bundle)",
+      "s9/f.m2()",
+      "SyncHooks.settle",
+      "ButtonsEditor",
+      "ButtonsSheet"
+    ]
+  },
   "Choose video quality": {
     "candidates": [
       "mix-patches/patches/src/main/kotlin/app/mix/patches/reddit/sync/videoquality/ChooseVideoQualityPatch.kt"

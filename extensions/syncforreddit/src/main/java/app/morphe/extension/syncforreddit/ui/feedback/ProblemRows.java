@@ -119,6 +119,7 @@ public final class ProblemRows {
             }
 
             MaterialRow row = new MaterialRow(context);
+            row.setTag("sync_up_post_menu_report_problem");
             if (icon != 0) {
                 row.d(icon);
             }

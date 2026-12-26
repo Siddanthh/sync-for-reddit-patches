@@ -15,7 +15,7 @@ import app.morphe.extension.shared.Logger;
  * <p>The buttons shown come first, each with a switch and a handle to drag it by, in the order
  * they stand in. Every other button that could be shown is listed beneath them with its switch
  * off. Turning one on puts it at the end of those shown; turning one off takes it down among the
- * rest. Where the set has a limit, the rest cannot be turned on once it is full, and the heading
+ * rest (or stays dimmed in the post-menu editor). Where the set has a limit, the rest cannot be turned on once it is full, and the heading
  * says why. It is drawn as the Customize actions sheet on More actions is, by
  * {@link app.morphe.extension.syncforreddit.ui.expressive.ButtonsSheet}.
  */
@@ -64,6 +64,8 @@ public final class ButtonsEditor {
         int most = Integer.MAX_VALUE;
         int least = 0;
         String full = "";
+        @Nullable String repeatable;
+        String adding = "";
 
         public String title() { return title; }
         public String note() { return note; }
@@ -95,6 +97,23 @@ public final class ButtonsEditor {
 
         /** How many buttons that count must stay shown. */
         public Spec least(int least) { this.least = least; return this; }
+
+        @Nullable public String repeatable() { return repeatable; }
+        public String adding() { return adding; }
+
+        /**
+         * One entry that may stand in the list any number of times, such as a divider: it is
+         * added with a button under the list and taken out with its own ×, rather than turned
+         * on and off, and is drawn as a thin row. It must also be among the choices.
+         *
+         * @param key    Its key, repeated in the list handed back once for each.
+         * @param adding The words on the button that adds one, such as "Add a divider".
+         */
+        public Spec repeatable(String key, String adding) {
+            this.repeatable = key;
+            this.adding = adding;
+            return this;
+        }
     }
 
     /** Hands back the buttons chosen, in order. */

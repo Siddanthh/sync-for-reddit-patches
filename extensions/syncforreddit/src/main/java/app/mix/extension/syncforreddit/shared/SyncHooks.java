@@ -71,6 +71,10 @@ public final class SyncHooks {
         if (useFabButtons()) app.morphe.extension.syncforreddit.ui.fab.FabButtons.settle(screen);
         if (useCommentBar()) app.morphe.extension.syncforreddit.ui.navigation.CommentBar.settle(screen);
         if (useNavigationPill()) app.morphe.extension.syncforreddit.ui.navigation.PillButtons.settle(screen);
+        if (app.morphe.extension.syncforreddit.ui.sheet.PostMenu.isPatchIncluded())
+            app.morphe.extension.syncforreddit.ui.sheet.PostMenu.settle(screen);
+        if (app.morphe.extension.syncforreddit.ui.swipe.SwipeChoices.isPatchIncluded())
+            app.morphe.extension.syncforreddit.ui.swipe.SwipeChoices.settle(screen);
     }
 
     public static void bottomDressed(android.view.View bar) {

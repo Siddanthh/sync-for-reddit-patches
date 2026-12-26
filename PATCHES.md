@@ -15,6 +15,8 @@ Source-level defaults. In-app settings and dependency selection can change behav
 | Back up settings to S3 | Sync Up | true | Backs up and restores settings using an S3-compatible storage provider. |
 | Center media in posts | AfterSync + Sync Up + Unified | true | Optionally centers inline picture spans (images, GIFs and video previews) in post bodies. Comments stay left-aligned. |
 | Choose pictures with the photo picker | Sync Up | true | Opens Android's photo picker instead of the file browser when choosing a picture to upload. |
+| Choose swipe actions in one sheet | Sync Up + Unified | true | Edit all three native post or comment swipe actions together, keeping their native choices and defaults. |
+| Choose the post menu's rows | Sync Up + Unified | true | Reorder or hide known post menu actions and add dividers, preserving unknown and inapplicable actions. |
 | Choose video quality | Mix | true | Replaces the viewer's HD button on Reddit videos with a choice of the video's renditions. |
 | Choose what the bottom bar shows | Sync Up | true | Hides, replaces or adds navigation buttons. |
 | Clone Sync app | Sync Up | false | Changes the app package name so that the app can be installed more than once, with ".morphe" appended to it unless another name is given. |
