@@ -114,12 +114,14 @@ public final class NativeLens {
             return;
         }
         FETCHING.execute(() -> {
-            final Uri held = fetched(context, address, kind);
-            MAIN.post(() -> {
-                if (held == null || !handedOver(context, held, kind, lens)) {
+            final Staged held = fetched(context, address, kind);
+            boolean posted = MAIN.post(() -> {
+                if (held == null || !handedOver(context, held.uri, kind, lens)) {
+                    if (held != null) held.file.delete();
                     otherwise.open();
                 }
             });
+            if (!posted && held != null) held.file.delete();
         });
     }
 
@@ -168,10 +170,21 @@ public final class NativeLens {
         }
     }
 
-    /** @return The content uri the picture was written to, or null where it could not be. */
+    private static final class Staged {
+        final File file;
+        final Uri uri;
+
+        Staged(File file, Uri uri) {
+            this.file = file;
+            this.uri = uri;
+        }
+    }
+
+    /** Each successful handoff needs its own cache file until Lens opens the URI. */
     @Nullable
-    private static Uri fetched(Context context, String address, String kind) {
+    private static Staged fetched(Context context, String address, String kind) {
         HttpURLConnection asking = null;
+        File pending = null;
         try {
             File cache = context.getExternalCacheDir();
             if (cache == null) {
@@ -182,10 +195,6 @@ public final class NativeLens {
             if (!where.isDirectory() && !where.mkdirs()) {
                 return null;
             }
-            // One file, rewritten each time: a picture handed to Lens is of no use afterwards,
-            // and this way nothing accumulates in the reader's storage.
-            File file = new File(where, "search" + endingOf(kind));
-
             asking = (HttpURLConnection) new URL(address).openConnection();
             asking.setConnectTimeout(10000);
             asking.setReadTimeout(20000);
@@ -196,9 +205,10 @@ public final class NativeLens {
                 return null;
             }
 
+            pending = File.createTempFile("search-", endingOf(kind), where);
             long written = 0;
             try (InputStream reading = asking.getInputStream();
-                 OutputStream writing = new FileOutputStream(file)) {
+                 OutputStream writing = new FileOutputStream(pending)) {
                 byte[] block = new byte[16384];
                 int read;
                 while ((read = reading.read(block)) > 0) {
@@ -213,11 +223,17 @@ public final class NativeLens {
 
             final long size = written;
             Logger.printDebug(() -> "lens: " + size + " bytes ready for Lens");
-            return shareable(context, file);
+            if (written == 0) return null;
+            Uri uri = shareable(context, pending);
+            if (uri == null) return null;
+            Staged ready = new Staged(pending, uri);
+            pending = null;
+            return ready;
         } catch (Throwable ex) {
             Logger.printInfo(() -> "lens: could not get the picture ready: " + ex);
             return null;
         } finally {
+            if (pending != null) pending.delete();
             if (asking != null) {
                 asking.disconnect();
             }
