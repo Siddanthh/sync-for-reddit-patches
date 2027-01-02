@@ -41,7 +41,7 @@ import app.morphe.extension.syncforreddit.ui.search.NativeLens;
  * @noinspection unused
  */
 public final class PictureDrag {
-    /** The folder in the external cache the picture is copied into, emptied on each drag. */
+    /** The folder in the external cache the picture is copied into. */
     private static final String FOLDER = "sync_up_dragged";
 
     /** The longest side of the picture drawn under the finger while dragging. */
@@ -99,6 +99,7 @@ public final class PictureDrag {
 
     @SuppressLint("NewApi")
     private static boolean pickUp(View view) {
+        File pending = null;
         try {
             Context context = view.getContext();
             File original = sourceOf(view);
@@ -111,8 +112,8 @@ public final class PictureDrag {
             BitmapFactory.decodeFile(original.getPath(), bounds);
             String kind = bounds.outMimeType == null ? "image/jpeg" : bounds.outMimeType;
 
-            File copy = copied(context, original, kind);
-            Uri address = copy == null ? null : NativeLens.shareable(context, copy);
+            pending = copied(context, original, kind);
+            Uri address = pending == null ? null : NativeLens.shareable(context, pending);
             if (address == null) {
                 Logger.printInfo(() -> "drag: the picture could not be published");
                 return false;
@@ -122,6 +123,8 @@ public final class PictureDrag {
             boolean started = view.startDragAndDrop(clip, new Shadow(view, original, bounds),
                     null, View.DRAG_FLAG_GLOBAL | View.DRAG_FLAG_GLOBAL_URI_READ);
             if (started) {
+                // The recipient may open this URI later. Leave successful copies to cache eviction.
+                pending = null;
                 app.morphe.extension.syncforreddit.ui.haptics.Haptics.perform(view,
                         app.morphe.extension.syncforreddit.ui.haptics.Haptics.DRAG_START,
                         app.morphe.extension.syncforreddit.ui.haptics.Haptics.DRAG_OUT);
@@ -131,6 +134,8 @@ public final class PictureDrag {
         } catch (Throwable ex) {
             Logger.printInfo(() -> "drag: could not pick the picture up: " + ex);
             return false;
+        } finally {
+            if (pending != null) pending.delete();
         }
     }
 
@@ -163,20 +168,19 @@ public final class PictureDrag {
         File cache = context.getExternalCacheDir();
         if (cache == null) return null;
         File folder = new File(cache, FOLDER);
-        File[] left = folder.listFiles();
-        if (left != null) {
-            for (File old : left) old.delete();
-        }
         if (!folder.isDirectory() && !folder.mkdirs()) return null;
 
         String ending = kind.startsWith("image/") ? kind.substring(6) : "jpg";
         if (ending.equals("jpeg")) ending = "jpg";
-        File copy = new File(folder, "picture." + ending);
+        File copy = File.createTempFile("picture-", "." + ending, folder);
         try (InputStream in = new java.io.FileInputStream(original);
              OutputStream out = new FileOutputStream(copy)) {
             byte[] block = new byte[64 * 1024];
             int read;
             while ((read = in.read(block)) > 0) out.write(block, 0, read);
+        } catch (Exception failure) {
+            copy.delete();
+            throw failure;
         }
         return copy;
     }
