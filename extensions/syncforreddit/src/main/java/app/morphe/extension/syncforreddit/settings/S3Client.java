@@ -187,6 +187,9 @@ final class S3Client {
 
             SortedMap<String, String> headers = new TreeMap<>();
             headers.put("host", hostHeader);
+            // Manual and automatic backups can choose the same timestamp. Let storage
+            // check for a collision atomically, including uploads from another device.
+            if ("PUT".equals(method)) headers.put("if-none-match", "*");
             headers.put("x-amz-content-sha256", payloadHash);
             headers.put("x-amz-date", amzDate);
 
@@ -199,6 +202,7 @@ final class S3Client {
             connection.setUseCaches(false);
             connection.setInstanceFollowRedirects(false);
             connection.setRequestMethod(method);
+            if ("PUT".equals(method)) connection.setRequestProperty("If-None-Match", "*");
             connection.setRequestProperty("Authorization", authorization);
             connection.setRequestProperty("x-amz-content-sha256", payloadHash);
             connection.setRequestProperty("x-amz-date", amzDate);
@@ -219,6 +223,9 @@ final class S3Client {
             int code = connection.getResponseCode();
             if (code >= 200 && code < 300) {
                 return readAll(connection.getInputStream());
+            }
+            if (code == 412 && "PUT".equals(method)) {
+                throw new Failure("A backup already exists for this time. Try again in a moment.");
             }
             byte[] error = readAll(connection.getErrorStream());
             throw new Failure(explain(code, error));
