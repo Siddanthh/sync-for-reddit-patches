@@ -241,7 +241,7 @@ public final class PrivateSettings {
         return "";
     }
 
-    public static void put(Context context, String key, @Nullable String value) {
+    public static synchronized void put(Context context, String key, @Nullable String value) {
         String home = REGISTERED.get(key);
         if (context == null || home == null) {
             Logger.printInfo(() -> "private: " + key + " has nowhere of its own to go");
@@ -251,7 +251,9 @@ public final class PrivateSettings {
             SharedPreferences.Editor editing =
                     context.getSharedPreferences(home, Context.MODE_PRIVATE).edit();
             if (value == null || value.trim().isEmpty()) {
-                editing.remove(key);
+                // An explicit clear must win over a legacy copy, including after a failed
+                // migration. An empty private string carries no secret and reads as unset.
+                editing.putString(key, "");
             } else {
                 editing.putString(key, value.trim());
             }
@@ -286,7 +288,7 @@ public final class PrivateSettings {
                         }
                         moveOut(syncs, app.getSharedPreferences(each.getValue(),
                                 Context.MODE_PRIVATE), each.getKey());
-                        moved++;
+                        if (!syncs.contains(each.getKey())) moved++;
                     }
                 }
                 if (moved > 0) {
@@ -300,12 +302,16 @@ public final class PrivateSettings {
         }, "sync-up-private").start();
     }
 
+    // A failed commit may still change SharedPreferences in memory. A second reader or the
+    // startup sweep must not treat that value as durable until a fresh process reloads it.
+    private static final java.util.Set<String> deferredKeys = new java.util.HashSet<>();
+
     /**
      * Takes a secret out of one of Sync's files and into ours, keeping what is already ours.
      *
      * @return What was moved, or the empty string where there was nothing.
      */
-    private static String moveOut(SharedPreferences syncs, SharedPreferences ours, String key) {
+    private static synchronized String moveOut(SharedPreferences syncs, SharedPreferences ours, String key) {
         if (!syncs.contains(key)) {
             return "";
         }
@@ -317,13 +323,17 @@ public final class PrivateSettings {
             // Not a string, which a secret of ours never is. It is removed all the same.
         }
         String already = ours.getString(key, "");
-        if (!left.isEmpty() && (already == null || already.isEmpty())) {
+        if (deferredKeys.contains(key)) return already == null ? "" : already;
+        if (!left.isEmpty() && !ours.contains(key)) {
             // Committed rather than applied: the copy in Sync's file goes next, and the two
             // must not be able to end in the other order.
-            ours.edit().putString(key, left).commit();
+            deferredKeys.add(key);
+            if (!ours.edit().putString(key, left).commit()) return left;
+            deferredKeys.remove(key);
+            already = left;
         }
         syncs.edit().remove(key).apply();
-        return already == null || already.isEmpty() ? left : already;
+        return already == null ? "" : already;
     }
 
     /** The signed-in account's file first, then the app-wide one: the order a key is wanted in. */
