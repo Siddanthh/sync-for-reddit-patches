@@ -81,8 +81,8 @@ public final class AutoBackup {
 
     private static final long A_DAY = 24L * 60 * 60 * 1000;
 
-    /** Once per process: the app's way in is built again by a fold and by an account change. */
-    private static boolean looked;
+    /** One check per account per process, including across activity recreation. */
+    private static final Set<String> checked = new java.util.HashSet<>();
 
     private AutoBackup() {}
 
@@ -150,7 +150,9 @@ public final class AutoBackup {
      *         waiting out the first's week before anything of theirs was ever written.
      */
     static long lastWritten() {
-        return lastWritten(SyncUpSettings.account());
+        long local = lastWritten(SyncUpSettings.account());
+        return S3Backup.isPatchIncluded() && S3Backup.wantedAutomatically()
+                ? Math.max(local, S3Backup.lastSent(S3Backup.captureAccount().account())) : local;
     }
 
     private static long lastWritten(String account) {
@@ -186,18 +188,17 @@ public final class AutoBackup {
      * and nothing else.
      */
     public static void atAppOpen(Activity activity) {
-        if (!isPatchIncluded() || looked) {
+        if (!isPatchIncluded()) {
             return;
         }
-        looked = true;
         Utils.runOnBackgroundThread(() -> {
             try {
+                String scheduledAccount = SyncUpSettings.account();
                 if (!wanted()) {
                     return;
                 }
                 S3BackupAccount<SharedPreferences> s3Account =
                         S3Backup.isPatchIncluded() ? S3Backup.captureAccount() : null;
-                String scheduledAccount = SyncUpSettings.account();
                 // The folder is chosen on Sync's own screen, through the system picker, and this
                 // has no business asking for it: a reader who has never set one up has not asked
                 // for a folder to be filled. S3 is the other place a backup can go, and either
@@ -208,16 +209,19 @@ public final class AutoBackup {
                     Logger.printInfo(() -> "backup: nowhere has been chosen, so none written");
                     return;
                 }
-                long since = System.currentTimeMillis() - lastWritten(scheduledAccount);
-                if (since < every()) {
-                    return;
+                long interval = every();
+                if (!Objects.equals(scheduledAccount, SyncUpSettings.account())) return;
+                String owner = s3Account == null ? scheduledAccount : s3Account.account();
+                synchronized (checked) {
+                    if (!checked.add(owner)) return;
                 }
-                boolean written = toFolder && writeOne(scheduledAccount);
-                if (toS3 && S3Backup.sendAutomatically(s3Account)) {
-                    written = true;
-                }
-                if (written) {
+                long now = System.currentTimeMillis();
+                // A failure at either destination must remain due on the next app start.
+                if (toFolder && now - lastWritten(scheduledAccount) >= interval && writeOne(scheduledAccount)) {
                     noteWritten(scheduledAccount, System.currentTimeMillis());
+                }
+                if (toS3 && now - S3Backup.lastSent(s3Account.account()) >= interval) {
+                    S3Backup.sendAutomatically(s3Account);
                 }
             } catch (Exception ex) {
                 Logger.printInfo(() -> "backup: could not be thought about: " + ex);
@@ -245,6 +249,7 @@ public final class AutoBackup {
 
             int keeping = keep(source);
             JSONObject carrying = settings(source);
+            if (carrying.length() == 0) return false;
             byte[] contents = carrying.toString(4).getBytes(Charset.forName("UTF-8"));
             // Stop a stale operation before creating a file. Keep this folder for cleanup too.
             if (source != t7.z.g(ASKING) || !tree.equals(h8.a.a())
@@ -284,7 +289,9 @@ public final class AutoBackup {
     static String asText(SharedPreferences from) throws org.json.JSONException {
         // Four spaces, as Sync writes it, so that a reader opening one of each cannot tell them
         // apart.
-        return settings(from).toString(4);
+        JSONObject carrying = settings(from);
+        if (carrying.length() == 0) throw new org.json.JSONException("No settings to back up.");
+        return carrying.toString(4);
     }
 
     /**
@@ -345,9 +352,14 @@ public final class AutoBackup {
             List<DocumentFile> backups = new ArrayList<>();
             for (DocumentFile one : held) {
                 String name = one.getName();
-                if (name != null && name.startsWith(PREFIX) && name.endsWith(SUFFIX)) {
-                    backups.add(one);
-                }
+                if (name == null || !name.matches("sync_backup_[0-9]{8}-[0-9]{6}\\.txt")) continue;
+                SimpleDateFormat stamp = new SimpleDateFormat(STAMP, Locale.US);
+                stamp.setLenient(false);
+                String date = name.substring(PREFIX.length(), name.length() - SUFFIX.length());
+                if (stamp.parse(date, new java.text.ParsePosition(0)) == null) continue;
+                // DocumentFile can also represent a directory. Never prune an unknown type.
+                String type = Utils.getContext().getContentResolver().getType(one.getUri());
+                if (type != null && !type.equals("vnd.android.document/directory")) backups.add(one);
             }
             if (backups.size() <= keeping) {
                 return;

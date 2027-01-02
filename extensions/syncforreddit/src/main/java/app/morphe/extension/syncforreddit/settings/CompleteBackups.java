@@ -64,6 +64,11 @@ public final class CompleteBackups {
         }
     }
 
+    /** Type hint for an unset preference, without constructing an export or its private markers. */
+    static Object defaultFor(String key) {
+        return defaults().get(key);
+    }
+
     /** Apply optional defaults first, then filter even when the table is empty or invalid. */
     public static Map<String, ?> withDefaults(Map<String, ?> stored) {
         Map<String, ?> candidate = stored;

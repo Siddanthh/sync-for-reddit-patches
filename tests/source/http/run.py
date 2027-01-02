@@ -25,16 +25,16 @@ for dep, digest in deps.items():
     classpath.append(str(jar))
 
 with tempfile.TemporaryDirectory() as tmp:
-    fixture = Path(__file__).with_name("HttpTest.java")
-    text = fixture.read_text(encoding="utf-8")
-    for line in text.splitlines():
-        if line.startswith("// include "):
-            name, start, stop = line[11:].split("|")
-            path, = Path("extensions").glob(name + ".java") if "/" in name else Path("extensions").rglob(name + ".java")
-            source = path.read_text(encoding="utf-8")
-            first = source.index(start)
-            last = source.index(stop, first) if stop else source.rindex("}")
-            text = text.replace(line, source[first:last])
-    target = Path(tmp) / fixture.name
-    target.write_text(text, encoding="utf-8")
-    subprocess.run(["java", "-ea", "-cp", os.pathsep.join(classpath), str(target)], check=True)
+    for fixture in sorted(Path(__file__).parent.glob("*Test.java")):
+        text = fixture.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if line.startswith("// include "):
+                name, start, stop = line[11:].split("|")
+                path, = Path("extensions").glob(name + ".java") if "/" in name else Path("extensions").rglob(name + ".java")
+                source = path.read_text(encoding="utf-8")
+                first = source.index(start)
+                last = source.index(stop, first) if stop else source.rindex("}")
+                text = text.replace(line, source[first:last])
+        target = Path(tmp) / fixture.name
+        target.write_text(text, encoding="utf-8")
+        subprocess.run(["java", "-ea", "-cp", os.pathsep.join(classpath), str(target)], check=True)
