@@ -335,8 +335,13 @@ public final class RedditUploads {
 
     private static String kindOf(Context context, Uri picture, String name) {
         String said = context.getContentResolver().getType(picture);
-        if (said != null && said.startsWith("image/")) {
-            return said;
+        if (said != null) {
+            // Picker filters such as image/* are not concrete upload types. Use the same
+            // filename fallback as a provider that did not supply a type.
+            int separator = said.indexOf(';');
+            String base = separator < 0 ? said : said.substring(0, separator);
+            String type = base.trim().toLowerCase(java.util.Locale.ROOT);
+            if (type.matches("image/[a-z0-9][a-z0-9!#$&^_.+-]*")) return type;
         }
         String ending = endingOf(name, "");
         switch (ending) {
